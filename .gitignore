@@ -1,0 +1,40 @@
+# OS & Editors
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node / Web Apps
+node_modules/
+dist/
+build/
+.next/
+
+# Android / Rokid Glasses APK
+.gradle/
+local.properties
+*.apk
+*.aab
+*.keystore
+
+# Local Media & Generated Artifacts
+uploads/
+outputs/
+*.mp4
+*.mov
+*.webm
