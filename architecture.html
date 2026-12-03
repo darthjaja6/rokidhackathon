@@ -87,7 +87,19 @@
       padding: 2px 8px;
       border-radius: 6px;
     }
+    .detail-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
     .detail-hint { font-size: 12px; color: #64748b; }
+    .nav-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .nav-link:hover { text-decoration: underline; }
     .detail-desc { font-size: 14px; line-height: 1.55; color: #334155; }
     .detail-stack {
       margin-top: 8px;
@@ -122,13 +134,13 @@
       </g>
 
       <g class="node-hit" onclick="selectNode('post_proc')">
-        <rect id="box-post_proc" class="region-box" x="590" y="10" width="184" height="264" rx="12" />
-        <text x="602" y="31" font-size="12" font-weight="700" fill="#0f172a">3. Video Post-Processing</text>
+        <rect id="box-post_proc" class="region-box" x="590" y="10" width="168" height="264" rx="12" />
+        <text x="602" y="31" font-size="12" font-weight="700" fill="#0f172a">3. Post-Processing</text>
       </g>
 
       <g class="node-hit" onclick="selectNode('ai_lab_side')">
-        <rect id="box-ai_lab_side" class="region-box" x="830" y="10" width="138" height="264" rx="12" />
-        <text x="842" y="31" font-size="12" font-weight="700" fill="#0f172a">4. AI Lab Side</text>
+        <rect id="box-ai_lab_side" class="region-box" x="824" y="10" width="144" height="264" rx="12" />
+        <text x="836" y="31" font-size="12" font-weight="700" fill="#0f172a">4. AI Lab Side</text>
       </g>
 
       <!-- ================= DATA-FLOW ARROWS ================= -->
@@ -143,20 +155,17 @@
       <text x="258" y="190" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">Instructions</text>
 
       <line x1="212" y1="236" x2="329" y2="236" stroke="#475569" stroke-width="1.7" marker-end="url(#arr)" />
-      <text x="272" y="227" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">Recorded Video</text>
+      <text x="272" y="227" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">Video + IMU</text>
 
       <line x1="416" y1="190" x2="416" y2="120" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
       <text x="452" y="159" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Pass / Fail</text>
 
-      <path d="M 500 219 L 551 219 L 551 77 L 599 77" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr)" />
-      <rect x="519" y="138" width="64" height="19" rx="9.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
-      <text x="551" y="151" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">If Passed</text>
+      <path d="M 500 219 L 551 219 L 551 148 L 599 148" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr)" />
+      <rect x="519" y="174" width="64" height="19" rx="9.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+      <text x="551" y="187" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">If Passed</text>
 
-      <line x1="682" y1="102" x2="682" y2="127" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)" />
-      <line x1="682" y1="180" x2="682" y2="205" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)" />
-
-      <path d="M 762 233 L 802 233 L 802 148 L 839 148" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr)" />
-      <text x="802" y="248" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">Episodes</text>
+      <line x1="746" y1="148" x2="833" y2="148" stroke="#475569" stroke-width="1.7" marker-end="url(#arr)" />
+      <text x="791" y="139" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">Episodes</text>
 
       <!-- ================= LEVEL 2: UNIFORM COMPONENT CARDS ================= -->
       <g class="node-hit" onclick="event.stopPropagation(); selectNode('user_web')">
@@ -170,7 +179,7 @@
         <rect id="box-glasses" class="card-box" x="24" y="176" width="188" height="84" rx="8" />
         <text x="118" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Rokid Glasses</text>
         <text x="118" y="221" text-anchor="middle" font-size="10.5" fill="#64748b">HUD: Step-by-step Instruction</text>
-        <text x="118" y="239" text-anchor="middle" font-size="10.5" fill="#64748b">Recording &amp; Video Upload</text>
+        <text x="118" y="239" text-anchor="middle" font-size="10.5" fill="#64748b">Video &amp; IMU Upload</text>
       </g>
 
       <g class="node-hit" onclick="event.stopPropagation(); selectNode('task_service')">
@@ -183,26 +192,18 @@
         <text x="416" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Video Quality Check</text>
       </g>
 
-      <g class="node-hit" onclick="event.stopPropagation(); selectNode('step_label')">
-        <rect id="box-step_label" class="card-box" x="602" y="52" width="160" height="50" rx="8" />
-        <text x="682" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Action Step Labeling</text>
-      </g>
-
-      <g class="node-hit" onclick="event.stopPropagation(); selectNode('hand_traj')">
-        <rect id="box-hand_traj" class="card-box" x="602" y="130" width="160" height="50" rx="8" />
-        <text x="682" y="159" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Hand Trajectory Extraction</text>
-      </g>
-
-      <g class="node-hit" onclick="event.stopPropagation(); selectNode('episode_pkg')">
-        <rect id="box-episode_pkg" class="card-box" x="602" y="208" width="160" height="50" rx="8" />
-        <text x="682" y="237" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Episode Packaging</text>
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('post_pipeline')">
+        <rect id="box-post_pipeline" class="card-box" x="602" y="106" width="144" height="84" rx="8" />
+        <text x="674" y="131" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Post-Processing</text>
+        <text x="674" y="151" text-anchor="middle" font-size="10.5" fill="#64748b">3D Action Extraction</text>
+        <text x="674" y="169" text-anchor="middle" font-size="10.5" fill="#64748b">Episode Packaging</text>
       </g>
 
       <g class="node-hit" onclick="event.stopPropagation(); selectNode('ai_lab_app')">
-        <rect id="box-ai_lab_app" class="card-box" x="842" y="106" width="114" height="84" rx="8" />
-        <text x="899" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">AI Lab Web App</text>
-        <text x="899" y="151" text-anchor="middle" font-size="10.5" fill="#64748b">Training Dataset</text>
-        <text x="899" y="169" text-anchor="middle" font-size="10.5" fill="#64748b">3D Trajectory Demo</text>
+        <rect id="box-ai_lab_app" class="card-box" x="836" y="106" width="120" height="84" rx="8" />
+        <text x="896" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">AI Lab Web App</text>
+        <text x="896" y="151" text-anchor="middle" font-size="10.5" fill="#64748b">Training Dataset</text>
+        <text x="896" y="169" text-anchor="middle" font-size="10.5" fill="#64748b">3D Trajectory Demo</text>
       </g>
     </svg>
 
@@ -212,7 +213,10 @@
           <div class="detail-title" id="detail-title"></div>
           <span class="detail-badge" id="detail-group"></span>
         </div>
-        <div class="detail-hint">Click any region or card in the diagram</div>
+        <div class="detail-meta">
+          <span class="detail-hint">Click any region or card in the diagram</span>
+          <a class="nav-link" href="post_processing.html">Post-Processing Workflow &rarr;</a>
+        </div>
       </div>
       <div class="detail-desc" id="detail-desc"></div>
       <div class="detail-stack">
@@ -226,73 +230,61 @@
       user_side: {
         title: '1. User Side',
         group: 'Subsystem',
-        desc: 'Pairs the user account with Rokid Glasses via QR code, manages tasks and earnings on the web, and records guided first-person video.',
+        desc: 'Pairs contributor accounts with Rokid Glasses via QR code, manages tasks and payouts on the web, and captures guided first-person video with synchronized IMU logs.',
         stack: 'User Web App (React) + Rokid Glasses APK (Kotlin)'
       },
       user_web: {
         title: 'User Web App',
         group: '1. User Side',
-        desc: 'Allows users to sign in, show a pairing QR code for their glasses, claim tasks, review uploaded clips, and manage earnings.',
+        desc: 'Allows contributors to sign in, display a pairing QR code for their glasses, claim tasks, review uploaded clips, and track earnings.',
         stack: 'React · Tailwind CSS · Google OAuth'
       },
       glasses: {
         title: 'Rokid Glasses',
         group: '1. User Side',
-        desc: 'Scans the pairing QR code once, displays step-by-step instructions on the 640×480 HUD during recording, and uploads MP4 clips over Wi-Fi.',
-        stack: 'Kotlin Standalone APK (YodaOS-Sprite) · CameraX · QR Scanner'
+        desc: 'Scans the pairing QR code once, displays step-by-step instructions on the 480×640 HUD with capped shutter exposure, and uploads MP4 clips plus synchronized 6-axis IMU logs over Wi-Fi.',
+        stack: 'Kotlin Standalone APK (YodaOS-Sprite) · CameraX · SensorManager'
       },
       quality_service: {
         title: '2. User & Quality Service',
         group: 'Subsystem',
-        desc: 'Manages user-device sessions, dispatches instructions, checks uploaded video quality, and gates post-processing on approval.',
-        stack: 'Python · FastAPI · SQLite · Vision-Language Model API'
+        desc: 'Manages device sessions, dispatches HUD instructions, screens uploaded clips for physical and semantic validity, and gates post-processing on approval.',
+        stack: 'Python · FastAPI · SQLite · OpenCV · Vision-Language Model API'
       },
       task_service: {
         title: 'Task & Account Service',
         group: '2. User & Quality Service',
-        desc: 'Links paired glasses to user accounts, serves step-by-step task instructions, and updates earnings upon quality approval.',
+        desc: 'Links paired glasses to contributor accounts, serves step-by-step task instructions, and releases payouts upon quality approval.',
         stack: 'Python · FastAPI · SQLite'
       },
       quality_check: {
         title: 'Video Quality Check',
         group: '2. User & Quality Service',
-        desc: 'Evaluates sampled frames to verify task completion and clear hand visibility before approving payout and downstream processing.',
-        stack: 'Vision-Language Model API (e.g., OpenRouter) · OpenCV'
+        desc: 'Rejects clips with severe motion blur or low hand-in-frame coverage before verifying task completion on sampled keyframes.',
+        stack: 'OpenCV · Vision-Language Model API'
       },
       post_proc: {
-        title: '3. Video Post-Processing',
+        title: '3. Post-Processing',
         group: 'Subsystem',
-        desc: 'Independent pipeline triggered only for approved videos, turning raw clips into structured robotics training episodes.',
-        stack: 'Python · Step Segmentation · 3D Hand Pose Estimation'
+        desc: 'Asynchronous GPU pipeline triggered only for approved clips, turning monocular video and IMU streams into standardized robotics training episodes.',
+        stack: 'Python · PyTorch · LeRobot Episode Schema'
       },
-      step_label: {
-        title: 'Action Step Labeling',
-        group: '3. Video Post-Processing',
-        desc: 'Segments approved videos into timestamped action steps (e.g., pick up dish, scrub, rinse).',
-        stack: 'Vision-Language Model · Temporal Keyframe Sampling'
-      },
-      hand_traj: {
-        title: 'Hand Trajectory Extraction',
-        group: '3. Video Post-Processing',
-        desc: 'Extracts per-frame 3D wrist positions, hand keypoints, and finger open/close state from the video.',
-        stack: 'MediaPipe Hands · OpenCV'
-      },
-      episode_pkg: {
-        title: 'Episode Packaging',
-        group: '3. Video Post-Processing',
-        desc: 'Aligns RGB frames, action step labels, and 3D hand poses into standardized robotics episodes.',
-        stack: 'Python · Robotics Episode Schema (e.g., LeRobot)'
+      post_pipeline: {
+        title: 'Post-Processing Pipeline',
+        group: '3. Post-Processing',
+        desc: 'Rectifies wide-angle frames using fixed Rokid intrinsics, extracts camera trajectory, metric scale, 3D MANO hand poses, and subtask labels in parallel, and packages relative world-space action chunks.',
+        stack: 'VGGT / MegaSaM · UniDepth v2 · WiLoR & HaWoR · VLM'
       },
       ai_lab_side: {
         title: '4. AI Lab Side',
         group: 'Subsystem',
-        desc: 'Delivers packaged robotics episodes and interactive 3D trajectory visualizations to AI lab buyers.',
+        desc: 'Delivers packaged robotics training datasets and interactive world-space 3D trajectory visualizations to robotics lab buyers.',
         stack: 'React · Three.js'
       },
       ai_lab_app: {
         title: 'AI Lab Web App',
         group: '4. AI Lab Side',
-        desc: 'Dedicated web view for exploring packaged training datasets and replaying extracted 3D hand trajectories.',
+        desc: 'Dedicated web portal for exploring packaged training datasets and replaying extracted world-space 3D hand trajectories.',
         stack: 'React · Three.js (3D Trajectory Viewer)'
       }
     };
@@ -315,7 +307,7 @@
       if (active) active.classList.add('is-selected');
     }
 
-    selectNode('glasses');
+    selectNode('post_pipeline');
   </script>
 </body>
 </html>
