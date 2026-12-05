@@ -1,76 +1,33 @@
-export type DifficultyTier = 'S' | 'A' | 'B';
+export type ActiveTab = 'bounties' | 'status' | 'glasses';
 
-export type ActiveTab = 'board' | 'audit' | 'payouts';
+export type DataStatus = 'CHECKING' | 'READY' | 'REJECTED';
 
 export interface BountyTask {
   id: string;
-  code: string;
   title: string;
-  description: string;
-  buyerLab: string;
-  tier: DifficultyTier;
-  basePayout: number;
-  xpReward: number;
-  urgent: boolean;
-  episodesCollected: number;
-  episodesTarget: number;
-  handMode: 'BIMANUAL';
-  estDurationSec: number;
-  minHandCoveragePct: number;
-  maxShutter: string;
+  summary: string;
+  duration: string;
+  payout: number;
   thumbnail: string;
   hudSteps: string[];
 }
 
-export interface ClipSubmission {
+export interface TaskSubmission {
   id: string;
   taskId: string;
-  taskCode: string;
-  taskTitle: string;
-  recordedAt: string;
-  durationSec: number;
-  imuHz: number;
-  sharpnessScore: number;
-  handCoveragePct: number;
-  vlmStepsVerified: number | null;
-  totalSteps: number;
-  status: 'PASSED' | 'FAILED';
-  grade: 'S-RANK' | 'REJECTED';
-  payoutEarned: number;
-  xpEarned: number;
-  failureReason?: string;
-  thumbnail: string;
+  title: string;
+  submittedAt: string;
+  payout: number;
+  dataStatus: DataStatus;
+  statusDetail: string;
 }
 
-export interface GlassesSession {
-  paired: boolean;
-  deviceId: string;
-  osVersion: string;
-  batteryPct: number;
-  imuHz: number;
+export interface UserSession {
+  signedIn: boolean;
+  name: string;
+  email: string;
+  glassesPaired: boolean;
+  glassesDevice: string;
   pairingToken: string;
   activeTaskId: string | null;
-}
-
-export interface OperatorProfile {
-  signedIn: boolean;
-  handle: string;
-  displayName: string;
-  email: string;
-  level: number;
-  xp: number;
-  nextLevelXp: number;
-  streakCount: number;
-  walletBalance: number;
-  lifetimeEarned: number;
-  totalApprovedClips: number;
-}
-
-export interface LeaderboardEntry {
-  handle: string;
-  rankLabel: string;
-  approvedClips: number;
-  cleanStreak: number;
-  totalEarned: number;
-  isCurrentUser?: boolean;
 }

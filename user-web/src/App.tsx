@@ -1,322 +1,229 @@
 import { useEffect, useRef, useState } from 'react';
-import { BountyBoardView } from './components/BountyBoardView';
-import { OperatorAuthModal } from './components/OperatorAuthModal';
-import { PayoutsRankView } from './components/PayoutsRankView';
-import { QrPairingModal } from './components/QrPairingModal';
-import { QualityAuditView, type ActiveAuditProgress } from './components/QualityAuditView';
-import { TopTelemetryBar } from './components/TopTelemetryBar';
-import {
-  getStreakMultiplier,
-  INITIAL_BOUNTIES,
-  INITIAL_GLASSES,
-  INITIAL_OPERATOR,
-  INITIAL_SUBMISSIONS,
-} from './data/mockData';
-import type {
-  ActiveTab,
-  BountyTask,
-  ClipSubmission,
-  GlassesSession,
-  OperatorProfile,
-} from './types';
+import { BountyListPanel } from './components/BountyListPanel';
+import { GlassesPanel } from './components/GlassesPanel';
+import { LoginScreen } from './components/LoginScreen';
+import { StatusPanel } from './components/StatusPanel';
+import { BOUNTY_LIST, INITIAL_SUBMISSIONS, INITIAL_USER } from './data/mockData';
+import type { ActiveTab, BountyTask, TaskSubmission, UserSession } from './types';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('board');
-  const [operator, setOperator] = useState<OperatorProfile>(INITIAL_OPERATOR);
-  const [glasses, setGlasses] = useState<GlassesSession>(INITIAL_GLASSES);
-  const [bounties, setBounties] = useState<BountyTask[]>(INITIAL_BOUNTIES);
-  const [submissions, setSubmissions] = useState<ClipSubmission[]>(INITIAL_SUBMISSIONS);
-  const [selectedTaskId, setSelectedTaskId] = useState<string>(INITIAL_BOUNTIES[0].id);
-
-  const [showPairingModal, setShowPairingModal] = useState<boolean>(false);
-  const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
-  const [auditProgress, setAuditProgress] = useState<ActiveAuditProgress | null>(null);
+  const [user, setUser] = useState<UserSession>(INITIAL_USER);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('bounties');
+  const [submissions, setSubmissions] = useState<TaskSubmission[]>(INITIAL_SUBMISSIONS);
+  const [isChecking, setIsChecking] = useState<boolean>(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
-  const auditTimersRef = useRef<number[]>([]);
-
-  function clearAuditTimers() {
-    auditTimersRef.current.forEach((id) => window.clearTimeout(id));
-    auditTimersRef.current = [];
-  }
+  const checkTimerRef = useRef<number | null>(null);
+  const retryingSubmissionIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-      clearAuditTimers();
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (checkTimerRef.current !== null) window.clearTimeout(checkTimerRef.current);
     };
   }, []);
 
-  function showToast(message: string) {
-    setToast(message);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
-    }, 3600);
+  function showToast(msg: string) {
+    setToast(msg);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
   }
 
-  function handleDeployToGlasses(task: BountyTask) {
-    if (!operator.signedIn) {
-      setShowAuthModal(true);
-      return;
-    }
-    if (!glasses.paired) {
-      setShowPairingModal(true);
-      return;
-    }
-
-    setGlasses((prev) => ({ ...prev, activeTaskId: task.id }));
-    setSelectedTaskId(task.id);
-    showToast(`HUD SYNCED // "${task.title}" deployed to ${glasses.deviceId}`);
+  function handleConfirmClaim(task: BountyTask) {
+    retryingSubmissionIdRef.current = null;
+    setUser((prev) => ({ ...prev, activeTaskId: task.id }));
+    setActiveTab('status');
+    showToast(`Sent "${task.title}" to Rokid Glasses HUD`);
   }
 
-  function handleRunAuditSimulation(task: BountyTask, willPass: boolean) {
-    if (auditProgress !== null) return;
-    if (!operator.signedIn) {
-      setShowAuthModal(true);
-      return;
-    }
-    if (!glasses.paired || glasses.activeTaskId !== task.id) {
-      setShowPairingModal(true);
-      return;
-    }
+  function handleUploadClip(pass: boolean) {
+    if (isChecking) return;
+    const currentTask = BOUNTY_LIST.find((b) => b.id === user.activeTaskId);
+    if (!currentTask) return;
 
-    clearAuditTimers();
-    setActiveTab('audit');
-    const stepCount = task.hudSteps.length;
-    setAuditProgress({ taskTitle: task.title, stepCount, stage: 'opencv' });
+    const replacedRejectedId = retryingSubmissionIdRef.current;
+    retryingSubmissionIdRef.current = null;
 
-    if (!willPass) {
-      // Stage 1 physical screening short-circuits before VLM & GPU post-processing
-      const tFail = window.setTimeout(() => {
-        setAuditProgress({ taskTitle: task.title, stepCount, stage: 'rejected_opencv' });
-        const failedSub: ClipSubmission = {
-          id: `sub-${Date.now().toString().slice(-4)}`,
-          taskId: task.id,
-          taskCode: task.code,
-          taskTitle: task.title,
-          recordedAt: 'Just now · Wi-Fi Upload',
-          durationSec: task.estDurationSec,
-          imuHz: glasses.imuHz,
-          sharpnessScore: 62,
-          handCoveragePct: 58,
-          vlmStepsVerified: null,
-          totalSteps: stepCount,
-          status: 'FAILED',
-          grade: 'REJECTED',
-          payoutEarned: 0,
-          xpEarned: 0,
-          failureReason: `Stage 01 Physical Gate: 00:11–00:17 motion blur & hands exited 109° FOV (58% coverage < ${task.minHandCoveragePct}% required). VLM & GPU post-processing skipped.`,
-          thumbnail: task.thumbnail,
-        };
+    const subId = `rec-${Date.now().toString().slice(-4)}`;
+    const pendingItem: TaskSubmission = {
+      id: subId,
+      taskId: currentTask.id,
+      title: currentTask.title,
+      submittedAt: 'Just now',
+      payout: currentTask.payout,
+      dataStatus: 'CHECKING',
+      statusDetail: 'Checking frame sharpness, hand visibility & step completion...',
+    };
 
-        setSubmissions((prev) => [failedSub, ...prev]);
-        setOperator((prev) => ({ ...prev, streakCount: 0 }));
-        showToast('STAGE 01 REJECTED // Low hand-in-FOV coverage; streak reset to 0x.');
+    setIsChecking(true);
+    // Clear active HUD session once clip is uploaded from glasses
+    setUser((prev) => ({ ...prev, activeTaskId: null }));
+    setSubmissions((prev) => [
+      pendingItem,
+      ...prev.filter((item) => item.id !== replacedRejectedId),
+    ]);
 
-        const tClear = window.setTimeout(() => {
-          setAuditProgress(null);
-        }, 1600);
-        auditTimersRef.current.push(tClear);
-      }, 650);
-
-      auditTimersRef.current.push(tFail);
-      return;
-    }
-
-    const tVlm = window.setTimeout(() => {
-      setAuditProgress({ taskTitle: task.title, stepCount, stage: 'vlm' });
-    }, 650);
-
-    const tPass = window.setTimeout(() => {
-      setAuditProgress({ taskTitle: task.title, stepCount, stage: 'passed' });
-
-      const mult = getStreakMultiplier(operator.streakCount);
-      const earnedUsd = +(task.basePayout * mult).toFixed(2);
-      const earnedXp = task.xpReward;
-
-      const passedSub: ClipSubmission = {
-        id: `sub-${Date.now().toString().slice(-4)}`,
-        taskId: task.id,
-        taskCode: task.code,
-        taskTitle: task.title,
-        recordedAt: 'Just now · Wi-Fi Upload',
-        durationSec: task.estDurationSec,
-        imuHz: glasses.imuHz,
-        sharpnessScore: 97,
-        handCoveragePct: 95,
-        vlmStepsVerified: stepCount,
-        totalSteps: stepCount,
-        status: 'PASSED',
-        grade: 'S-RANK',
-        payoutEarned: earnedUsd,
-        xpEarned: earnedXp,
-        thumbnail: task.thumbnail,
-      };
-
-      setSubmissions((prev) => [passedSub, ...prev]);
-      setGlasses((prev) => ({ ...prev, activeTaskId: null }));
-
-      setOperator((prev) => {
-        const totalXp = prev.xp + earnedXp;
-        const leveledUp = totalXp >= prev.nextLevelXp;
-        return {
-          ...prev,
-          walletBalance: +(prev.walletBalance + earnedUsd).toFixed(2),
-          lifetimeEarned: +(prev.lifetimeEarned + earnedUsd).toFixed(2),
-          streakCount: prev.streakCount + 1,
-          totalApprovedClips: prev.totalApprovedClips + 1,
-          level: leveledUp ? prev.level + 1 : prev.level,
-          xp: leveledUp ? totalXp - prev.nextLevelXp : totalXp,
-          nextLevelXp: leveledUp ? prev.nextLevelXp + 500 : prev.nextLevelXp,
-        };
-      });
-
-      setBounties((prev) =>
-        prev.map((item) =>
-          item.id === task.id
-            ? { ...item, episodesCollected: Math.min(item.episodesTarget, item.episodesCollected + 1) }
-            : item
-        )
+    checkTimerRef.current = window.setTimeout(() => {
+      setSubmissions((prev) =>
+        prev.map((item) => {
+          if (item.id !== subId) return item;
+          if (pass) {
+            return {
+              ...item,
+              dataStatus: 'READY',
+              statusDetail: 'Quality passed · 3D hand trajectory extracted & added to dataset',
+            };
+          }
+          return {
+            ...item,
+            payout: 0,
+            dataStatus: 'REJECTED',
+            statusDetail: 'Rejected: severe motion blur / hands left camera frame · Please re-record',
+          };
+        })
       );
 
-      showToast(`S-RANK PASS // +$${earnedUsd.toFixed(2)} & +${earnedXp} XP credited!`);
+      if (pass) {
+        showToast(`Approved! +$${currentTask.payout.toFixed(2)} added to your balance`);
+      } else {
+        showToast('Clip rejected by quality check — click Retry to re-record');
+      }
 
-      const tClear = window.setTimeout(() => {
-        setAuditProgress(null);
-      }, 1600);
-      auditTimersRef.current.push(tClear);
-    }, 1350);
-
-    auditTimersRef.current.push(tVlm, tPass);
+      setIsChecking(false);
+    }, 1100);
   }
 
-  function handleRetryRejectedTask(taskId: string) {
-    const target = bounties.find((b) => b.id === taskId);
-    if (!target) return;
-    handleDeployToGlasses(target);
-    setActiveTab('board');
-  }
-
-  function handleCashOut() {
-    if (!operator.signedIn) {
-      setShowAuthModal(true);
+  function handleRetryTask(submissionId: string, taskId: string) {
+    if (!user.glassesPaired) {
+      setActiveTab('glasses');
       return;
     }
-    const amount = operator.walletBalance;
-    if (amount <= 0) return;
-    setOperator((prev) => ({ ...prev, walletBalance: 0 }));
-    showToast(`PAYOUT SENT // $${amount.toFixed(2)} transferred to linked account.`);
+    const target = BOUNTY_LIST.find((b) => b.id === taskId);
+    if (!target) return;
+    retryingSubmissionIdRef.current = submissionId;
+    setUser((prev) => ({ ...prev, activeTaskId: target.id }));
+    showToast(`Sent "${target.title}" back to Rokid Glasses HUD`);
   }
 
-  const activeHudTask =
-    operator.signedIn && glasses.paired && glasses.activeTaskId
-      ? bounties.find((b) => b.id === glasses.activeTaskId) ?? null
-      : null;
+  if (!user.signedIn) {
+    return (
+      <LoginScreen
+        onSignIn={() => {
+          setUser((prev) => ({ ...prev, signedIn: true }));
+          setActiveTab('bounties');
+        }}
+      />
+    );
+  }
 
-  const openContractCount = bounties.filter((b) => b.episodesCollected < b.episodesTarget).length;
+  const activeTask =
+    user.glassesPaired && user.activeTaskId
+      ? BOUNTY_LIST.find((b) => b.id === user.activeTaskId) ?? null
+      : null;
 
   return (
     <div className="app-shell">
-      <TopTelemetryBar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        openContractCount={openContractCount}
-        submissionCount={submissions.length}
-        glasses={glasses}
-        operator={operator}
-        onOpenPairing={() => setShowPairingModal(true)}
-        onOpenAuth={() => setShowAuthModal(true)}
-      />
+      <header className="top-bar">
+        <div className="top-bar-inner">
+          <div className="brand-row">
+            <div className="brand-badge">R</div>
+            <span className="brand-label">ROKID // BOUNTY</span>
+          </div>
 
-      <main className="main-content">
-        <div className="container">
-          {activeTab === 'board' && (
-            <BountyBoardView
-              bounties={bounties}
-              submissions={submissions}
-              selectedTaskId={selectedTaskId}
-              onSelectTask={setSelectedTaskId}
-              glasses={glasses}
-              operator={operator}
-              isAuditing={auditProgress !== null}
-              onDeployToGlasses={handleDeployToGlasses}
-              onSimulateUpload={(task) => handleRunAuditSimulation(task, true)}
-              onOpenPairing={() => setShowPairingModal(true)}
-              onOpenAuth={() => setShowAuthModal(true)}
-            />
-          )}
+          <nav className="center-tabs" aria-label="Main Tabs">
+            <button
+              type="button"
+              id="tab-bounties"
+              className={`tab-btn ${activeTab === 'bounties' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('bounties')}
+            >
+              Bounties
+            </button>
 
-          {activeTab === 'audit' && (
-            <QualityAuditView
-              submissions={submissions}
-              activeHudTask={activeHudTask}
-              auditProgress={auditProgress}
-              onRunAuditSimulation={handleRunAuditSimulation}
-              onRetryRejectedTask={handleRetryRejectedTask}
-              onGoToBoard={() => setActiveTab('board')}
-            />
-          )}
+            <button
+              type="button"
+              id="tab-status"
+              className={`tab-btn ${activeTab === 'status' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('status')}
+            >
+              <span>My Status</span>
+              {activeTask && <span className="tab-dot" />}
+            </button>
 
-          {activeTab === 'payouts' && (
-            <PayoutsRankView
-              operator={operator}
-              onCashOut={handleCashOut}
-              onOpenAuth={() => setShowAuthModal(true)}
-            />
-          )}
+            <button
+              type="button"
+              id="tab-glasses"
+              className={`tab-btn ${activeTab === 'glasses' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('glasses')}
+            >
+              Glasses
+            </button>
+          </nav>
+
+          <div className="user-right">
+            <span>{user.name}</span>
+            <button
+              type="button"
+              id="signout-btn"
+              className="signout-link"
+              onClick={() => {
+                if (checkTimerRef.current !== null) {
+                  window.clearTimeout(checkTimerRef.current);
+                  checkTimerRef.current = null;
+                }
+                setIsChecking(false);
+                setUser((prev) => ({ ...prev, signedIn: false }));
+              }}
+            >
+              Sign out
+            </button>
+          </div>
         </div>
+      </header>
+
+      <main className="stage-wrap">
+        {activeTab === 'bounties' && (
+          <BountyListPanel
+            bounties={BOUNTY_LIST}
+            activeTaskId={activeTask?.id ?? null}
+            glassesPaired={user.glassesPaired}
+            onConfirmClaim={handleConfirmClaim}
+            onGoToStatus={() => setActiveTab('status')}
+            onGoToGlasses={() => setActiveTab('glasses')}
+          />
+        )}
+
+        {activeTab === 'status' && (
+          <StatusPanel
+            activeTask={activeTask}
+            submissions={submissions}
+            isChecking={isChecking}
+            onUploadClip={handleUploadClip}
+            onRetryTask={handleRetryTask}
+            onGoToBounties={() => setActiveTab('bounties')}
+          />
+        )}
+
+        {activeTab === 'glasses' && (
+          <GlassesPanel
+            user={user}
+            onPair={() => {
+              setUser((prev) => ({ ...prev, glassesPaired: true }));
+              showToast('Rokid Glasses connected');
+            }}
+            onUnpair={() => {
+              retryingSubmissionIdRef.current = null;
+              setUser((prev) => ({ ...prev, glassesPaired: false, activeTaskId: null }));
+              showToast('Rokid Glasses disconnected');
+            }}
+          />
+        )}
       </main>
 
-      {showPairingModal && operator.signedIn && (
-        <QrPairingModal
-          glasses={glasses}
-          operator={operator}
-          onClose={() => setShowPairingModal(false)}
-          onCompletePairing={() => {
-            setGlasses((prev) => ({ ...prev, paired: true, batteryPct: 96 }));
-            setShowPairingModal(false);
-            showToast(`ROKID GLASSES LINKED // ${glasses.deviceId} online`);
-          }}
-          onUnpair={() => {
-            setGlasses((prev) => ({ ...prev, paired: false, activeTaskId: null }));
-            showToast('OPTICAL LINK TERMINATED // Glasses unpaired');
-          }}
-          onRotateToken={() => {
-            const nextToken = `rkd_pair_${Math.random().toString(16).slice(2, 12)}`;
-            setGlasses((prev) => ({ ...prev, pairingToken: nextToken }));
-          }}
-        />
-      )}
-
-      {showAuthModal && (
-        <OperatorAuthModal
-          operator={operator}
-          onClose={() => setShowAuthModal(false)}
-          onSignInGoogle={() => {
-            setOperator((prev) => ({ ...prev, signedIn: true }));
-            setShowAuthModal(false);
-            showToast(`SIGNED IN // Welcome back, ${operator.displayName}`);
-          }}
-          onSignOut={() => {
-            setOperator((prev) => ({ ...prev, signedIn: false }));
-            setGlasses((prev) => ({ ...prev, paired: false, activeTaskId: null }));
-            setShowAuthModal(false);
-            showToast('SESSION CLOSED // Signed out');
-          }}
-        />
-      )}
-
       {toast && (
-        <div className="cyber-toast" role="status" aria-live="polite">
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-primary)' }}>
-            {toast}
-          </div>
+        <div className="toast-bar" role="status" aria-live="polite">
+          {toast}
         </div>
       )}
     </div>
