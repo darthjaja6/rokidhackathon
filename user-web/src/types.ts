@@ -8,6 +8,9 @@ export interface BountyTask {
   summary: string;
   duration: string;
   payout: number;
+  tag: 'HIGH REWARD' | 'HOT QUEST' | 'QUICK CLIP';
+  slotsLeft: number;
+  totalSlots: number;
   thumbnail: string;
   hudSteps: string[];
 }
@@ -20,6 +23,7 @@ export interface TaskSubmission {
   payout: number;
   dataStatus: DataStatus;
   statusDetail: string;
+  thumbnail: string;
 }
 
 export interface UserSession {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { CheckCircle2, Unplug } from 'lucide-react';
+import { CheckCircle2, ScanLine, Unplug } from 'lucide-react';
 import type { UserSession } from '../types';
 
 interface GlassesPanelProps {
@@ -21,9 +21,9 @@ export function GlassesPanel({ user, onPair, onUnpair }: GlassesPanelProps) {
   useEffect(() => {
     let active = true;
     QRCode.toDataURL(payload, {
-      width: 200,
+      width: 210,
       margin: 1,
-      color: { dark: '#07090d', light: '#ffffff' },
+      color: { dark: '#05070b', light: '#ffffff' },
     }).then((url) => {
       if (active) setQrUrl(url);
     });
@@ -34,23 +34,31 @@ export function GlassesPanel({ user, onPair, onUnpair }: GlassesPanelProps) {
 
   return (
     <section
-      className="single-panel"
-      style={{ maxWidth: 520, margin: '0 auto' }}
+      className="board-shell"
+      style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}
       aria-labelledby="glasses-heading"
     >
-      <div className="panel-header">
+      <div className="board-header" style={{ justifyContent: 'center', textAlign: 'center' }}>
         <div>
-          <h1 id="glasses-heading" className="panel-title">
+          <div className="board-kicker">OPTICAL HANDSHAKE // YODAOS-SPRITE</div>
+          <h1 id="glasses-heading" className="board-title">
             Rokid Glasses Link
           </h1>
-          <p className="panel-guide">
-            Scan this QR code once with your Rokid Glasses camera to link your headset.
+          <p className="board-sub">
+            Scan this optical matrix once with the Rokid Glasses camera to bind your headset.
           </p>
         </div>
       </div>
 
-      <div className="qr-box">
+      <div className="scanner-frame">
+        <div className="scanner-laser" />
         {qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />}
+      </div>
+
+      <div className="telemetry-pills">
+        <span className="telemetry-pill">480×640 HUD</span>
+        <span className="telemetry-pill">109° Lens</span>
+        <span className="telemetry-pill">200Hz 6-Axis IMU</span>
       </div>
 
       {user.glassesPaired ? (
@@ -60,19 +68,23 @@ export function GlassesPanel({ user, onPair, onUnpair }: GlassesPanelProps) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,
+              padding: '7px 14px',
+              borderRadius: 99,
+              background: 'var(--cp-green-tint)',
+              border: '1px solid rgba(25, 245, 140, 0.3)',
               fontFamily: 'var(--font-mono)',
-              fontSize: 13,
+              fontSize: 12.5,
               color: 'var(--cp-green)',
             }}
           >
-            <CheckCircle2 size={16} />
-            <span>Connected: {user.glassesDevice}</span>
+            <CheckCircle2 size={15} />
+            <span>{user.glassesDevice} · Battery 92%</span>
           </div>
 
           <button
             type="button"
             id="unpair-glasses-btn"
-            className="btn-outline"
+            className="btn-secondary"
             onClick={onUnpair}
           >
             <Unplug size={15} />
@@ -83,11 +95,12 @@ export function GlassesPanel({ user, onPair, onUnpair }: GlassesPanelProps) {
         <button
           type="button"
           id="simulate-pair-btn"
-          className="btn-yellow"
+          className="btn-cyber"
           style={{ width: '100%' }}
           onClick={onPair}
         >
-          Simulate Glasses QR Scan
+          <ScanLine size={17} />
+          <span>Simulate Glasses QR Scan</span>
         </button>
       )}
     </section>

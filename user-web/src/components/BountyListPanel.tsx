@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { useState, type PointerEvent } from 'react';
+import { ArrowRight, Check, ChevronDown, ChevronUp, Radio, Sparkles, X } from 'lucide-react';
 import type { BountyTask } from '../types';
+
+type SortMode = 'reward' | 'duration';
 
 interface BountyListPanelProps {
   bounties: BountyTask[];
@@ -9,6 +11,7 @@ interface BountyListPanelProps {
   onConfirmClaim: (task: BountyTask) => void;
   onGoToStatus: () => void;
   onGoToGlasses: () => void;
+  onTapSound: () => void;
 }
 
 export function BountyListPanel({
@@ -18,93 +21,208 @@ export function BountyListPanel({
   onConfirmClaim,
   onGoToStatus,
   onGoToGlasses,
+  onTapSound,
 }: BountyListPanelProps) {
-  const [previewTask, setPreviewTask] = useState<BountyTask | null>(null);
+  const [sortBy, setSortBy] = useState<SortMode>('reward');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [modalTask, setModalTask] = useState<BountyTask | null>(null);
+
   const activeTask = bounties.find((b) => b.id === activeTaskId) ?? null;
 
+  const sortedBounties = [...bounties].sort((a, b) => {
+    if (sortBy === 'reward') return b.payout - a.payout;
+    return parseInt(a.duration, 10) - parseInt(b.duration, 10);
+  });
+
+  function handlePointerMove(e: PointerEvent<HTMLElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  }
+
   return (
-    <section className="single-panel" aria-labelledby="bounties-heading">
-      <div className="panel-header">
+    <section className="board-shell" aria-labelledby="bounties-heading">
+      <div className="board-header">
         <div>
-          <h1 id="bounties-heading" className="panel-title">
-            Available Bounties
+          <div className="board-kicker">SEASON 01 // LIVE QUEST BOARD</div>
+          <h1 id="bounties-heading" className="board-title">
+            Active Bounties
           </h1>
-          <p className="panel-guide">
-            Select a task below to send recording instructions to your Rokid Glasses.
+          <p className="board-sub">
+            Tap any quest to preview HUD prompts, or claim directly to beam steps to your glasses.
           </p>
+        </div>
+
+        <div className="sort-switch" role="group" aria-label="Sort bounties">
+          <button
+            type="button"
+            id="sort-by-reward-btn"
+            className={`sort-opt ${sortBy === 'reward' ? 'is-active' : ''}`}
+            onClick={() => {
+              onTapSound();
+              setSortBy('reward');
+            }}
+          >
+            Top Payout
+          </button>
+          <button
+            type="button"
+            id="sort-by-duration-btn"
+            className={`sort-opt ${sortBy === 'duration' ? 'is-active' : ''}`}
+            onClick={() => {
+              onTapSound();
+              setSortBy('duration');
+            }}
+          >
+            Fastest
+          </button>
         </div>
       </div>
 
       {activeTask && (
-        <div className="guide-banner">
-          <span>
-            Active on Glasses: <strong>{activeTask.title}</strong> (${activeTask.payout.toFixed(2)})
-          </span>
+        <div className="active-hud-strip">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Radio size={16} color="var(--cp-cyan)" />
+            <span style={{ fontSize: 13.5 }}>
+              Active on Glasses: <strong>{activeTask.title}</strong>{' '}
+              <span style={{ color: 'var(--cp-yellow)', fontWeight: 700 }}>
+                (${activeTask.payout.toFixed(2)})
+              </span>
+            </span>
+          </div>
           <button
             type="button"
             id="banner-goto-status-btn"
-            className="btn-outline"
+            className="btn-secondary"
             onClick={onGoToStatus}
           >
-            <span>Go to My Status</span>
+            <span>Upload &amp; Verify</span>
             <ArrowRight size={14} />
           </button>
         </div>
       )}
 
-      <div className="bounty-list">
-        {bounties.map((item) => {
+      <div className="quest-list">
+        {sortedBounties.map((item) => {
           const isClaimed = item.id === activeTaskId;
+          const isExpanded = expandedId === item.id;
+          const filledPct = Math.round(((item.totalSlots - item.slotsLeft) / item.totalSlots) * 100);
+          const tagClass =
+            item.tag === 'HIGH REWARD'
+              ? 'tag-high'
+              : item.tag === 'HOT QUEST'
+                ? 'tag-hot'
+                : 'tag-quick';
+
           return (
             <article
               key={item.id}
               id={`bounty-row-${item.id}`}
-              className={`bounty-row ${isClaimed ? 'is-claimed' : ''}`}
+              className={`quest-card ${isClaimed ? 'is-active-hud' : ''}`}
+              onPointerMove={handlePointerMove}
             >
-              <img src={item.thumbnail} alt={item.title} className="bounty-thumb" />
-
-              <div>
-                <h2 className="bounty-info-title">{item.title}</h2>
-                <p className="bounty-info-desc">{item.summary}</p>
-                <div className="bounty-meta-time">{item.duration}</div>
-              </div>
-
-              <div className="bounty-right">
-                <div className="bounty-price-wrap">
-                  <div className="bounty-price">${item.payout.toFixed(2)}</div>
-                  <div className="bounty-price-unit">per clip</div>
+              <div
+                className="quest-card-main"
+                onClick={() => {
+                  onTapSound();
+                  setExpandedId(isExpanded ? null : item.id);
+                }}
+              >
+                <div className="quest-thumb-box">
+                  <img src={item.thumbnail} alt={item.title} className="quest-thumb-img" />
+                  <span className="quest-duration-chip">~{item.duration}</span>
                 </div>
 
-                {isClaimed ? (
-                  <button
-                    type="button"
-                    id={`active-bounty-btn-${item.id}`}
-                    className="btn-outline"
-                    onClick={onGoToStatus}
-                  >
-                    <Check size={15} color="var(--cp-cyan)" />
-                    <span>Active</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    id={`claim-bounty-btn-${item.id}`}
-                    className="btn-yellow"
-                    onClick={() => setPreviewTask(item)}
-                  >
-                    Claim
-                  </button>
-                )}
+                <div className="quest-mid">
+                  <div className="quest-tag-row">
+                    <span className={`quest-tag ${tagClass}`}>{item.tag}</span>
+                    <span className="quest-expand-hint">
+                      <span>HUD Steps</span>
+                      {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </span>
+                  </div>
+
+                  <h2 className="quest-title">{item.title}</h2>
+                  <p className="quest-desc">{item.summary}</p>
+
+                  <div className="slot-bar-wrap">
+                    <div className="slot-track">
+                      <div className="slot-fill" style={{ width: `${filledPct}%` }} />
+                    </div>
+                    <span className="slot-label">{item.slotsLeft} slots left</span>
+                  </div>
+                </div>
+
+                <div className="quest-cta-zone" onClick={(e) => e.stopPropagation()}>
+                  <div className="reward-plaque">
+                    <div className="reward-amount">${item.payout.toFixed(2)}</div>
+                    <div className="reward-unit">USDC / Clip</div>
+                  </div>
+
+                  {isClaimed ? (
+                    <button
+                      type="button"
+                      id={`active-bounty-btn-${item.id}`}
+                      className="btn-secondary"
+                      onClick={onGoToStatus}
+                    >
+                      <Check size={15} color="var(--cp-cyan)" />
+                      <span>Active</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      id={`claim-bounty-btn-${item.id}`}
+                      className="btn-cyber"
+                      onClick={() => {
+                        onTapSound();
+                        setModalTask(item);
+                      }}
+                    >
+                      Claim
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className={`quest-drawer ${isExpanded ? 'is-open' : ''}`}>
+                <div className="quest-drawer-inner">
+                  <div className="quest-drawer-content">
+                    <div className="inline-hud-box">
+                      <div className="inline-hud-kicker">
+                        ROKID 480×640 HUD GUIDE · KEEP BOTH HANDS IN VIEW
+                      </div>
+                      {item.hudSteps.map((step, idx) => (
+                        <div key={step} className="inline-hud-step">
+                          <strong style={{ color: 'var(--cp-green)' }}>0{idx + 1}</strong>
+                          <span>{step}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {!isClaimed && (
+                      <button
+                        type="button"
+                        id={`drawer-claim-btn-${item.id}`}
+                        className="btn-cyber"
+                        onClick={() => setModalTask(item)}
+                      >
+                        <Sparkles size={16} />
+                        <span>Deploy to Glasses</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </article>
           );
         })}
       </div>
 
-      {previewTask && (
-        <div className="modal-backdrop" onClick={() => setPreviewTask(null)}>
+      {modalTask && (
+        <div className="modal-backdrop" onClick={() => setModalTask(null)}>
           <div
-            className="modal-sheet"
+            className="modal-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="claim-modal-title"
@@ -112,36 +230,54 @@ export function BountyListPanel({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
               <div>
-                <h2 id="claim-modal-title" className="panel-title" style={{ fontSize: 24 }}>
-                  {previewTask.title}
+                <div className="board-kicker">DISPATCH TO ROKID GLASSES</div>
+                <h2 id="claim-modal-title" className="board-title" style={{ fontSize: 25 }}>
+                  {modalTask.title}
                 </h2>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 700, color: 'var(--cp-yellow)', marginTop: 4 }}>
-                  ${previewTask.payout.toFixed(2)}{' '}
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-muted)', fontWeight: 400 }}>
-                    REWARD UPON APPROVAL
-                  </span>
-                </div>
               </div>
               <button
                 type="button"
                 id="close-claim-modal-btn"
-                className="btn-outline"
-                style={{ padding: '6px 10px' }}
-                onClick={() => setPreviewTask(null)}
+                className="icon-toggle-btn"
+                onClick={() => setModalTask(null)}
                 aria-label="Close"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
-              These 3 steps will display on your Rokid Glasses HUD while you record hands-free:
-            </p>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                padding: '12px 16px',
+                borderRadius: 10,
+                background: 'var(--cp-yellow-tint)',
+                border: '1px solid rgba(252, 238, 9, 0.25)',
+              }}
+            >
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-secondary)' }}>
+                INSTANT BOUNTY REWARD
+              </span>
+              <span
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 32,
+                  fontWeight: 700,
+                  color: 'var(--cp-yellow)',
+                  lineHeight: 1,
+                }}
+              >
+                ${modalTask.payout.toFixed(2)}
+              </span>
+            </div>
 
-            <div className="hud-steps-box">
-              {previewTask.hudSteps.map((step, i) => (
-                <div key={step} className="hud-step-line">
-                  <strong>0{i + 1}</strong>
+            <div className="inline-hud-box">
+              <div className="inline-hud-kicker">GLASSES HUD STEP-BY-STEP DISPLAY</div>
+              {modalTask.hudSteps.map((step, i) => (
+                <div key={step} className="inline-hud-step">
+                  <strong style={{ color: 'var(--cp-green)' }}>0{i + 1}</strong>
                   <span>{step}</span>
                 </div>
               ))}
@@ -151,11 +287,11 @@ export function BountyListPanel({
               <button
                 type="button"
                 id="confirm-send-glasses-btn"
-                className="btn-yellow"
+                className="btn-cyber"
                 style={{ width: '100%' }}
                 onClick={() => {
-                  const chosen = previewTask;
-                  setPreviewTask(null);
+                  const chosen = modalTask;
+                  setModalTask(null);
                   onConfirmClaim(chosen);
                 }}
               >
@@ -166,10 +302,10 @@ export function BountyListPanel({
               <button
                 type="button"
                 id="pair-first-modal-btn"
-                className="btn-yellow"
+                className="btn-cyber"
                 style={{ width: '100%' }}
                 onClick={() => {
-                  setPreviewTask(null);
+                  setModalTask(null);
                   onGoToGlasses();
                 }}
               >
