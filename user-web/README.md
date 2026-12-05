@@ -11,12 +11,15 @@
    - **Semantic Verification (`VLM`)**: Samples keyframes on physically valid clips to confirm all instructed task steps were completed before releasing payment and triggering GPU 3D post-processing.
 4. **Payouts & Streak Progression**: Approved clips credit the contributor's withdrawable balance immediately, increment consecutive clean-capture streak multipliers (`1.00x` up to `1.50x`), and update cumulative season standings on the leaderboard.
 
-## Running Locally
+## Running Locally & Deploying to Vercel
 
 ```bash
 npm install
-npm run dev
+npm run dev          # Start local dev server
+npx vercel --prod    # Deploy directly from user-web/ via Vercel CLI
 ```
+
+When importing the repository on Vercel via Git, set the project **Root Directory** to `user-web` (`vercel.json` and the Node `>=22.12.0` engine requirement are preconfigured inside this folder).
 
 ## Current Prototype Scope & Backend Integration
 
