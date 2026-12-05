@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rokid Bounty · D Obsidian Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap"></noscript>
+<script>window.__webfonts=["JetBrains Mono"];</script>
+<style>
+:root{--c-bg:#e9e9e7;--c-card:#fff;--c-ink:#111;--c-soft:#5f5f5f;--c-line:#b9b9b7;--c-faint:#d7d7d4;
+--c-sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+--c-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body.chrome{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.6 var(--c-sans)}
+.c-wrap{width:min(1760px,94vw);margin:0 auto;padding:26px 0 110px}
+.c-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font:12px/1.4 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-soft);padding-bottom:12px;border-bottom:1px solid var(--c-line)}
+.c-top a{color:var(--c-ink);text-decoration:none;margin-left:18px}.c-top a:hover{text-decoration:underline}
+.c-h1{font-size:clamp(26px,2.6vw,40px);line-height:1.15;font-weight:650;margin:34px 0 8px;letter-spacing:-.01em}
+.c-lead{font-size:17px;color:#333;max-width:70em;margin:0}
+.c-ask{margin:22px 0 0;padding:14px 18px;background:#111;color:#fff;font-size:15px;max-width:74em}
+.c-sec{margin-top:58px}
+.c-sec>h2{font:12px/1.4 var(--c-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-ink);border-top:1px solid var(--c-ink);padding-top:10px;margin:0 0 20px;font-weight:600}
+.c-sec>h2 small{font:inherit;color:var(--c-soft);font-weight:400;margin-left:14px;text-transform:none;letter-spacing:.02em}
+.c-note{font-size:13px;color:var(--c-soft);margin:10px 0 0}
+.c-warn{font-size:13px;margin:10px 0 0;font-weight:600}
+.c-fontwarn{margin:14px 0 0;padding:10px 14px;background:#fff;border:1.5px dashed var(--c-ink);max-width:74em}
+.c-k{font:11px/1.4 var(--c-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-soft);margin-bottom:8px}
+.c-card{background:var(--c-card);padding:22px 24px}
+.c-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.c-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.c-g2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media(max-width:1100px){.c-g4{grid-template-columns:repeat(2,1fr)}.c-g3{grid-template-columns:1fr}}
+@media(max-width:720px){.c-g4,.c-g2{grid-template-columns:1fr}}
+.c-card p{margin:0 0 8px}.c-card ul{margin:0;padding-left:1.1em}.c-card li{margin:0 0 8px}
+.c-big{font-size:21px;line-height:1.35;font-weight:600;margin:0 0 10px}
+.c-cue b{display:block;font-size:19px}
+.c-chip{display:inline-block;border:1px solid var(--c-ink);padding:2px 10px;margin:0 6px 6px 0;font-size:13px;background:#fff}
+.c-chip.on{background:#111;color:#fff}
+.c-tag{display:inline-block;font:11px/1 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c-ink);padding:4px 7px;margin-left:10px;vertical-align:middle}
+table.c-t{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+table.c-t th,table.c-t td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--c-faint)}
+table.c-t th{font:11px/1.4 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-soft);font-weight:500;white-space:nowrap}
+table.c-t td.n{font-family:var(--c-mono);white-space:nowrap}
+table.c-t td.bad{font-weight:700}
+table.c-t code{font:12px var(--c-mono);color:#444}
+.c-dot{display:inline-block;width:14px;height:14px;border:1px solid rgba(0,0,0,.25);vertical-align:-2px;margin-right:8px}
+/* 滑杆 */
+.sl{display:grid;grid-template-columns:120px minmax(160px,460px) 120px 1fr;gap:14px;align-items:center;margin:6px 0}
+.sl .l,.sl .r{font:12px/1.3 var(--c-mono);letter-spacing:.06em;text-transform:uppercase;color:#333}.sl .l{text-align:right}
+.sl .tr{position:relative;height:26px}
+.sl .tr::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #8a8a8a}
+.sl .tr::after{content:"";position:absolute;left:50%;top:7px;bottom:7px;border-left:1px solid #b5b5b5}
+.sl .pt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#111;z-index:2}
+.sl .sp{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:#111;z-index:2}
+.sl .ref{position:absolute;top:50%;height:18px;margin-top:-9px;border-radius:9px;background:#111;opacity:.16;min-width:18px;transform:translateX(0)}
+.sl .ref.p{margin-left:-9px}
+.sl .nt{font-size:13px;color:var(--c-soft)}
+.sl.multi .tr::before{display:none}.sl.multi .tr::after{top:0;bottom:0}
+.sl.multi .ln{position:absolute;left:0;right:0;border-top:1px solid #c4c4c4}
+.sl.multi .kp{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:1.5px solid #111;font:600 11px/17px var(--c-sans);text-align:center;z-index:2}
+.sl.multi .ref{top:0;bottom:0;height:auto;margin-top:0;border-radius:6px}
+@media(max-width:900px){.sl{grid-template-columns:90px 1fr 90px}.sl .nt{grid-column:1/-1;padding-left:104px}}
+/* 三个圆 */
+.circles{display:flex;align-items:flex-start;gap:56px;flex-wrap:wrap}
+.circ{display:flex;flex-direction:column;align-items:center;gap:14px}
+.circ .hold{height:300px;display:flex;align-items:center;justify-content:center}
+.circ .o{border:1.5px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;font-weight:650;line-height:1.2;background:#fff}
+.circ.c1 .o{width:300px;height:300px;font-size:25px}.circ.c2 .o{width:236px;height:236px;font-size:20px}.circ.c3 .o{width:184px;height:184px;font-size:17px}
+.circ .w{text-align:center;white-space:nowrap}
+/* 色卡 */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.sw .s{background:#fff}.sw .s .c{height:96px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sw .s .t{padding:10px 12px 12px;font-size:13px;line-height:1.45}.sw .s .t b{display:block;font-size:14px}
+.sw .s .t code{font:12px var(--c-mono);color:#444}.sw .s .t span{display:block;color:var(--c-soft)}
+.strip{display:flex;height:26px;border:1px solid rgba(0,0,0,.18)}.strip i{flex:1}.strip i.a{flex:.45}
+/* 样机的外框：按容器宽度缩放 */
+.fit{position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.16)}
+.cap{font:11px/1.4 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-soft);margin:0 0 8px}
+.apps{display:grid;gap:30px}.apps .two{display:grid;grid-template-columns:1.6fr 0.478fr;gap:30px;align-items:start}
+.apps .cap1{max-width:1440px}
+@media(max-width:900px){.apps .two{grid-template-columns:1fr}}
+/* 总览 */
+.ov{display:grid;gap:26px}
+.ov-row{display:grid;grid-template-columns:var(--ov-cols,260px 1.6fr 1.6fr 0.478fr);gap:20px;align-items:start;text-decoration:none;color:inherit;padding-top:18px;border-top:1px solid var(--c-line)}
+.ov-row:hover .ov-open{text-decoration:underline}
+.ov-key{font:600 13px/1 var(--c-mono);letter-spacing:.08em}
+.ov-meta h3{font-size:24px;line-height:1.15;margin:8px 0 8px;font-weight:650}
+.ov-meta p{margin:0 0 12px;font-size:14px;color:#333}
+.ov-open{font:12px var(--c-mono);letter-spacing:.06em;text-transform:uppercase;margin-top:12px;display:inline-block}
+@media(max-width:1000px){.ov-row{grid-template-columns:1fr 1fr}.ov-meta{grid-column:1/-1}}
+/* 语法格 */
+.gram{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.gram{grid-template-columns:1fr}}
+.gram .cell{display:flex;flex-direction:column;gap:8px}
+.rules2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){.rules2{grid-template-columns:1fr}}
+.c-pre{background:#fff;padding:14px 16px;font:13px/1.6 var(--c-mono);overflow:auto;margin:0}
+.c-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.c-scroll>table.c-t{min-width:680px}
+@media print{body.chrome{background:#fff}.c-ask{background:#fff;color:#111;border:1px solid #111}}
+
+.sk,.sk *{box-sizing:border-box;margin:0;padding:0;border:0}
+.sk{background:var(--ground);color:var(--ink);font-family:var(--font-text);font-size:17px;line-height:1.5;text-align:left;-webkit-font-smoothing:antialiased}
+.sk [data-surface]{background:var(--ground);color:var(--ink)}
+.mock{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.live{position:relative;padding:34px 36px}
+.sk .dsp{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);line-height:1.05}
+.sk .soft{color:var(--ink-soft)}
+.sk .lab{font-family:var(--font-mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;line-height:1.3;white-space:nowrap}
+.sk.labels-caps .lab{font-family:var(--font-text);font-weight:600;letter-spacing:.12em}
+.sk.labels-plain .lab{font-family:var(--font-text);font-size:14px;letter-spacing:.01em;text-transform:none;font-weight:500}
+.sk .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.sk .n{font-family:var(--font-mono);font-size:13px;letter-spacing:.12em}
+.sk.acc-ok .n{color:var(--accent)}
+.sk .n.muted,.sk.acc-ok .n.muted{color:var(--ink-soft)}
+.sk .miss{display:inline-block;outline:1.5px dashed currentColor;outline-offset:3px;opacity:.6;font-family:var(--font-mono);font-size:14px;line-height:1.4;letter-spacing:0;text-transform:none;font-weight:400;white-space:normal}
+.sk h1,.sk h2,.sk h3,.sk p{overflow-wrap:anywhere}
+.sk .mark{display:inline-block;width:9px;height:9px;background:var(--accent);flex:none}
+.sk .btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;font-family:var(--font-text);font-size:15px;font-weight:600;line-height:1;border-radius:var(--radius);white-space:nowrap}
+.sk .btn.sm{height:44px;padding:0 20px;font-size:14px}
+.sk.labels-mono-caps .btn{font-family:var(--font-mono);font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.sk.labels-caps .btn{font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.sk.btn-solid .btn{background:var(--ink);color:var(--ground)}
+.sk.btn-outline .btn{border:var(--rule) solid var(--ink);color:var(--ink)}
+.sk.btn-accent .btn{background:var(--accent);color:var(--on-accent)}
+.sk.btn-underline .btn{height:auto;padding:0 0 8px;border-bottom:var(--rule) solid var(--ink);border-radius:0}
+.sk .lnk{font-size:16px;font-weight:500;white-space:nowrap}
+.sk .lnk i{font-style:normal;color:var(--accent);margin-left:8px}
+/* 图位与取景装置 */
+.sk .shot{position:absolute;inset:0}
+.sk .panel{position:absolute;inset:0;background:var(--ground-alt);border-radius:var(--radius)}
+.sk .panel .gfx{position:absolute;inset:9%;display:flex;align-items:center;justify-content:center}
+.sk .gfx svg{width:100%;height:100%;display:block;overflow:visible}
+.sk .panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.sk .ph{position:absolute;inset:0;border:2px dashed var(--ink-soft);opacity:.6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:var(--font-mono);font-size:14px;line-height:1.5;letter-spacing:.04em;color:var(--ink-soft);border-radius:var(--radius)}
+.sk .tagx{position:absolute;right:14px;top:12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);opacity:.85}
+.sk .dev-box .panel{border:var(--hair) solid var(--ink)}
+.sk .dev-rule .panel{border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--ink);border-radius:0}
+.sk .dev-ticks .panel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;opacity:.75;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 64px) left bottom/100% 12px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 16px) left bottom/100% 6px no-repeat}
+.sk .dev-ticks .panel::after{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;opacity:.75;background:repeating-linear-gradient(0deg,var(--ink) 0 1px,transparent 1px 64px) left bottom/12px 100% no-repeat,repeating-linear-gradient(0deg,var(--ink) 0 1px,transparent 1px 16px) left bottom/6px 100% no-repeat}
+.sk .dev-dot .panel{border:var(--hair) solid var(--hairline)}
+.sk .dev-dot .panel::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.sk .wm{font-family:var(--font-display);font-weight:var(--weight-display);font-size:22px;letter-spacing:var(--tracking-tight);text-transform:var(--case-display);white-space:nowrap;line-height:1}
+.sk .logo{display:block;width:auto;max-width:320px;object-fit:contain;object-position:left center}
+.mock .eyebrow{display:flex;align-items:center;gap:10px}
+/* 产品顶栏 + 居中 Tab */
+.mock .app-top{position:absolute;left:72px;right:72px;top:0;height:84px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:var(--hair) solid var(--hairline)}
+.mock .tabs{display:inline-flex;align-items:center;gap:6px;padding:5px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .tab{padding:9px 22px;border-radius:var(--radius);color:var(--ink-soft);display:inline-flex;align-items:center;gap:8px}
+.mock .tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
+.mock .dev-pill{justify-self:end;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .dev-pill i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+/* 居中单区块容器 */
+.mock .app-main{position:absolute;left:190px;right:190px;top:102px;bottom:40px;display:flex;flex-direction:column;gap:16px}
+.mock .blk-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:12px;border-bottom:var(--hair) solid var(--hairline)}
+.mock .blk-hd-l{display:flex;flex-direction:column;gap:8px}
+/* 任务大厅列表 */
+.mock .b-list{display:flex;flex-direction:column;gap:10px}
+.mock .b-row{display:grid;grid-template-columns:88px 1fr auto 168px;gap:24px;align-items:center;padding:14px 20px}
+.mock.card-rule .b-row{padding:14px 4px;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .b-row.feat{padding:16px 20px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-fill .b-row{background:var(--ground-alt);border-radius:var(--radius)}
+.mock.card-fill .b-row.feat{padding:16px 20px;border:var(--rule) solid var(--ink)}
+.mock.card-box .b-row{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .b-row.feat{padding:16px 20px;background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock .b-thumb{position:relative;width:88px;height:56px;flex:none}
+.mock .b-thumb .quiet{border:var(--hair) solid var(--hairline);--accent:var(--ink-soft)}
+.mock .b-thumb .gfx{inset:14%}
+.mock .b-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mock .b-meta{display:flex;align-items:center;gap:10px}
+.mock .b-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:23px;line-height:1.18}
+.mock .b-steps{font-size:14px;color:var(--ink-soft);margin-top:2px}
+.mock .b-pay{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-right:6px}
+.mock .b-pay b{font-size:38px;line-height:1;letter-spacing:-.03em}
+.mock .b-row.feat .b-pay b{font-size:42px}
+.mock .b-act{display:flex;justify-content:flex-end}
+.mock .b-go{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink)}
+/* 我的状态与数据管线 */
+.mock .st-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:22px 26px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .st-kpi{display:flex;flex-direction:column;gap:8px;padding-left:22px;border-left:var(--hair) solid var(--hairline)}
+.mock .st-kpi:first-child{padding-left:0;border-left:0}
+.mock .st-kpi b{font-size:52px;line-height:1;letter-spacing:-.03em}
+.mock .s-list{display:flex;flex-direction:column;gap:12px}
+.mock .s-row{display:grid;grid-template-columns:88px 1fr auto 130px;gap:22px;align-items:center;padding:18px 22px}
+.mock.card-rule .s-row{padding:18px 4px;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-fill .s-row{background:var(--ground-alt);border-radius:var(--radius)}
+.mock.card-box .s-row{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .s-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .s-badge.ready{border-color:var(--ink);color:var(--ink)}
+.mock .s-badge.live{border:var(--rule) solid var(--ink);color:var(--ink);background:var(--ground)}
+.mock .s-amt{text-align:right;font-size:28px;font-weight:600}
+/* 登录与引导页 */
+.mock .lg-wm{position:absolute;left:84px;top:52px}
+.mock .lg-l{position:absolute;left:84px;top:126px;bottom:68px;width:600px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.mock .lg-l .sub{font-size:20px;line-height:1.45;color:var(--ink-soft);max-width:520px}
+.mock .lg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px 0;border-top:var(--hair) solid var(--hairline);border-bottom:var(--hair) solid var(--hairline)}
+.mock .lg-step{display:flex;flex-direction:column;gap:6px}
+.mock .lg-step b{font-family:var(--font-display);font-weight:var(--weight-display);font-size:18px;line-height:1.2;text-transform:var(--case-display)}
+.mock .lg-step span.d{font-size:14px;line-height:1.4;color:var(--ink-soft)}
+.mock .acts{display:flex;align-items:center;gap:28px;margin-top:4px}
+.mock .lg-r{position:absolute;right:84px;top:84px;bottom:84px;width:576px}
+/* 手机端适配 (430x900) */
+.mock .m-top{position:absolute;left:24px;right:24px;top:0;height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair) solid var(--hairline)}
+.mock .m-hd{position:absolute;left:24px;right:24px;top:84px;display:flex;align-items:baseline;justify-content:space-between}
+.mock .m-list{position:absolute;left:24px;right:24px;top:144px;display:flex;flex-direction:column;gap:14px}
+.mock .m-card{padding:18px;display:flex;flex-direction:column;gap:14px}
+.mock.card-rule .m-card{padding:16px 2px;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .m-card.feat{padding:18px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink)}
+.mock.card-fill .m-card{background:var(--ground-alt);border-radius:var(--radius)}
+.mock.card-fill .m-card.feat{border:var(--rule) solid var(--ink)}
+.mock.card-box .m-card{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .m-card.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock .m-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mock .m-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:20px;line-height:1.2;margin-top:4px}
+.mock .m-pay{font-size:32px;line-height:1;letter-spacing:-.03em;flex:none}
+.mock .m-dock{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--ground-alt);border-top:var(--hair) solid var(--hairline);display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 16px}
+.mock .m-tab{display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:var(--radius);color:var(--ink-soft)}
+.mock .m-tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
+/* 随文流的样张 */
+.live .row{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:baseline;padding:16px 0;border-top:var(--hair) solid var(--hairline)}
+.live .row:first-child{border-top:0;padding-top:0}
+.live .gcell{position:relative;aspect-ratio:3/2}
+.live.flat{padding:0}
+.live .demo{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:stretch;max-width:980px}
+.live .demo .a{position:relative;aspect-ratio:16/10}
+.live .demo .b{position:relative;min-height:180px}
+.live .demo .b .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:26px 30px;gap:6px}
+.live .spec-d{font-size:clamp(30px,6.4vw,60px)}
+.live .spec-n{font-size:clamp(20px,4.4vw,30px);overflow-wrap:anywhere}
+@media(max-width:800px){.live{padding:22px 18px}.live .row{grid-template-columns:1fr;gap:6px}.live .demo{grid-template-columns:1fr}.live .lab{white-space:normal}.live .demo .b .in{padding:20px}}
+.d-D{--ground:#0c0e13;--ground-alt:#151922;--ink:#eef1f6;--ink-soft:#8e98aa;--hairline:#242a38;--accent:#38bdf8;--on-accent:#0c0e13;--font-display:system-ui, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;--font-text:system-ui, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;--font-mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;--text-xs:0.75rem;--text-sm:0.875rem;--text-base:1.0625rem;--text-md:1.375rem;--text-lg:2rem;--text-xl:clamp(2.5rem, 5.4vw, 4.25rem);--weight-text:400;--weight-display:600;--leading-tight:1.06;--leading-snug:1.3;--leading-body:1.6;--tracking-wide:0.14em;--tracking-tight:-0.025em;--case-display:none;--space-1:0.5rem;--space-2:1rem;--space-3:1.75rem;--space-4:3rem;--space-5:5rem;--space-6:clamp(6rem, 14vh, 10rem);--measure:38rem;--page-max:78rem;--page-pad:clamp(1.25rem, 5vw, 4rem);--hair:1px;--rule:1.5px;--radius:10px;--ease-out:cubic-bezier(0.22, 1, 0.36, 1);--dur-fast:180ms}
+.d-D[data-surface="inverted"],.d-D [data-surface="inverted"]{--ground:#eef1f6;--ground-alt:#dadde2;--ink:#0c0e13;--ink-soft:#4b4e53;--hairline:#b8bbc0}
+</style>
+</head>
+<body class="chrome" data-fontwarn="网络字体没有加载出来：{}。现在看到的是回退字体，先别据此判断字形。联网后刷新，或把字体装到本机。">
+<div class="c-wrap">
+<div class="c-top"><span>Rokid Bounty · 方向 D · 2026-12-05</span><span><a href="index.html">← 回总览</a><a rel="prev" href="dir-C.html">← C Waveguide OS</a></span></div><h1 class="c-h1">D · Obsidian Pro<span class="c-tag">基线</span></h1><p class="c-lead">深空钛金属极简（现状提纯基线）：保留当前深色界面的护眼沉浸感，砍掉多色霓虹，提纯为 Apple Pro / Linear 式的暗色钛金属体系。</p><p class="c-note">为谁：既偏好深色护眼背景、又追求 Apple Pro 产品线安静克制秩序感的全天候采集用户。 · 领头的圆：Optical-Grade Telemetry</p><section class="c-sec"><h2>01 · 应用：同一套内容</h2><div class="apps"><div class="cap1"><p class="cap">任务大厅（桌面端） · 1440×900</p><div class="fit" data-w="1440" data-h="900" style="aspect-ratio:1440/900"><div class="sk mock d-D labels-plain btn-solid card-box acc-ok" style="width:1440px;height:900px"><div class="app-top"><div class="wm">ROKID // BOUNTY</div><div class="tabs"><span class="tab lab on"><i class="mark"></i>Bounties</span><span class="tab lab">My Status</span><span class="tab lab">Glasses</span></div><div class="dev-pill lab"><i></i><span>RKD-884A · 94%</span></div></div><div class="app-main"><div class="blk-hd"><div class="blk-hd-l"><div class="eyebrow"><i class="mark"></i><span class="lab">Live bounty board</span></div><h2 class="dsp" style="font-size:36px">Open Household Bounties</h2></div><span class="lab soft">6 active quests · Instant payout</span></div><div class="b-list"><div class="b-row feat"><div class="b-thumb"><div class="shot dev-rule"><div class="panel"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><rect x='36' y='64' width='168' height='32' rx='16' fill='var(--ground-alt)' stroke='var(--hairline)'/><path d='M58 80h104' stroke-width='2'/><circle cx='58' cy='80' r='4' fill='var(--ink)' stroke='none'/><circle cx='168' cy='80' r='6' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="b-info"><div class="b-meta"><span class="n">01</span><span class="lab soft">60s · 18 slots left</span></div><h3 class="b-title">Fasten Precision M3 Screws</h3><p class="b-steps">HUD: 01 Hold module steady · 02 Tighten M3 screw · 03 Say Done</p></div><div class="b-pay"><b class="dsp num">$8.00</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="btn sm">Send to Glasses</span></div></div><div class="b-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><path d='M36 48h168M36 80h168M36 112h168' stroke='var(--hairline)'/><path d='M36 48h118M36 80h118M36 112h118' stroke-width='2'/><path d='M154 28v104' stroke='var(--accent)' stroke-width='1.5'/><circle cx='154' cy='48' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='80' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='112' r='4.5' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="b-info"><div class="b-meta"><span class="n muted">02</span><span class="lab soft">50s · 24 slots left</span></div><h3 class="b-title">Tamp &amp; Lock Espresso Portafilter</h3></div><div class="b-pay"><b class="dsp num">$7.50</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="b-go lab">Select →</span></div></div><div class="b-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><rect x='36' y='64' width='168' height='32' rx='16' fill='var(--ground-alt)' stroke='var(--hairline)'/><path d='M58 80h104' stroke-width='2'/><circle cx='58' cy='80' r='4' fill='var(--ink)' stroke='none'/><circle cx='168' cy='80' r='6' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="b-info"><div class="b-meta"><span class="n muted">03</span><span class="lab soft">40s · 41 slots left</span></div><h3 class="b-title">Route &amp; Plug Braided Patch Cables</h3></div><div class="b-pay"><b class="dsp num">$5.60</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="b-go lab">Select →</span></div></div><div class="b-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><path d='M36 48h168M36 80h168M36 112h168' stroke='var(--hairline)'/><path d='M36 48h118M36 80h118M36 112h118' stroke-width='2'/><path d='M154 28v104' stroke='var(--accent)' stroke-width='1.5'/><circle cx='154' cy='48' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='80' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='112' r='4.5' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="b-info"><div class="b-meta"><span class="n muted">04</span><span class="lab soft">45s · 58 slots left</span></div><h3 class="b-title">Wash &amp; Rack Ceramic Dishes</h3></div><div class="b-pay"><b class="dsp num">$4.50</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="b-go lab">Select →</span></div></div></div></div></div></div></div><div class="cap1"><p class="cap">我的状态与数据管线 · 1440×900</p><div class="fit" data-w="1440" data-h="900" style="aspect-ratio:1440/900"><div class="sk mock d-D labels-plain btn-solid card-box acc-ok" style="width:1440px;height:900px"><div class="app-top"><div class="wm">ROKID // BOUNTY</div><div class="tabs"><span class="tab lab">Bounties</span><span class="tab lab on"><i class="mark"></i>My Status</span><span class="tab lab">Glasses</span></div><div class="dev-pill lab"><i></i><span>RKD-884A · 94%</span></div></div><div class="app-main"><div class="blk-hd"><div class="blk-hd-l"><div class="eyebrow"><i class="mark"></i><span class="lab">Contributor telemetry</span></div><h2 class="dsp" style="font-size:36px">Completed Tasks &amp; Data Status</h2></div><span class="lab soft">2-stage QC · OpenCV + VLM</span></div><div class="st-kpis"><div class="st-kpi"><span class="lab soft">Total Earned</span><b class="dsp num">$86.40</b></div><div class="st-kpi"><span class="lab soft">Verified Clips</span><b class="dsp num">14</b></div><div class="st-kpi"><span class="lab soft">QC Pass Rate</span><b class="dsp num">94%</b></div></div><div class="s-list"><div class="s-row"><div class="b-thumb"><div class="shot dev-rule"><div class="panel"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><path d='M36 48h168M36 80h168M36 112h168' stroke='var(--hairline)'/><path d='M36 48h118M36 80h118M36 112h118' stroke-width='2'/><path d='M154 28v104' stroke='var(--accent)' stroke-width='1.5'/><circle cx='154' cy='48' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='80' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='112' r='4.5' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="b-info"><div class="b-meta"><span class="lab soft">Today 20:42 · 60s · 200Hz IMU synced</span></div><h3 class="b-title">Fasten Precision M3 Screws</h3></div><div><span class="s-badge lab live"><i class="mark"></i>Validating · VLM step check</span></div><div class="s-amt num">$8.00</div></div><div class="s-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><rect x='36' y='64' width='168' height='32' rx='16' fill='var(--ground-alt)' stroke='var(--hairline)'/><path d='M58 80h104' stroke-width='2'/><circle cx='58' cy='80' r='4' fill='var(--ink)' stroke='none'/><circle cx='168' cy='80' r='6' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="b-info"><div class="b-meta"><span class="lab soft">Today 20:15 · LeRobot v2 #104</span></div><h3 class="b-title">Tamp &amp; Lock Espresso Portafilter</h3></div><div><span class="s-badge lab ready">Dataset ready · Paid</span></div><div class="s-amt num">+$7.50</div></div><div class="s-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><rect x='36' y='64' width='168' height='32' rx='16' fill='var(--ground-alt)' stroke='var(--hairline)'/><path d='M58 80h104' stroke-width='2'/><circle cx='58' cy='80' r='4' fill='var(--ink)' stroke='none'/><circle cx='168' cy='80' r='6' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="b-info"><div class="b-meta"><span class="lab soft">Yesterday · Hands left 109° FOV (00:09)</span></div><h3 class="b-title">Fold Long-Sleeve Jacket</h3></div><div><span class="s-badge lab">Needs re-record</span></div><div class="s-amt num soft">$0.00</div></div></div></div></div></div></div><div class="two cap1"><div><p class="cap">登录与眼镜配对引导 · 1440×900</p><div class="fit" data-w="1440" data-h="900" style="aspect-ratio:1440/900"><div class="sk mock d-D labels-plain btn-solid card-box acc-ok" style="width:1440px;height:900px"><div class="lg-wm wm">ROKID // BOUNTY</div><div class="lg-l"><div class="eyebrow"><i class="mark"></i><span class="lab">First-person robotics bounties</span></div><h1 class="dsp" style="font-size:50px">Turn everyday tasks into robot data.</h1><p class="sub">Follow three HUD prompts on Rokid Glasses and earn per verified clip.</p><div class="lg-steps"><div class="lg-step"><span class="n">01</span><b>Pair Glasses</b><span class="d">Scan one QR code on Rokid Glasses.</span></div><div class="lg-step"><span class="n muted">02</span><b>Record POV</b><span class="d">Follow three hands-free HUD steps.</span></div><div class="lg-step"><span class="n muted">03</span><b>Get Paid</b><span class="d">Auto-verified clips settle instantly.</span></div></div><div class="acts"><span class="btn">Continue with Google</span><span class="lnk">Preview open bounties<i>→</i></span></div></div><div class="lg-r"><div class="shot dev-rule"><div class="panel"><div class="gfx"><svg viewBox='0 0 480 480' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.4'><rect x='64' y='84' width='352' height='92' rx='12' fill='var(--ground-alt)'/><rect x='64' y='194' width='352' height='92' rx='12' stroke='var(--hairline)'/><rect x='64' y='304' width='352' height='92' rx='12' stroke='var(--hairline)'/><circle cx='104' cy='130' r='7' fill='var(--accent)' stroke='none'/><path d='M128 122h140M128 140h88' stroke-width='2'/><path d='M332 130h52' stroke-width='3'/><path d='M104 240h152M340 240h44M104 350h128M340 350h44' stroke='var(--ink-soft)'/></svg></div><span class="tagx">示意</span></div></div></div></div></div></div><div><p class="cap">任务大厅（手机端适配） · 430×900</p><div class="fit" data-w="430" data-h="900" style="aspect-ratio:430/900"><div class="sk mock d-D labels-plain btn-solid card-box acc-ok" style="width:430px;height:900px"><div class="m-top"><div class="wm" style="font-size:18px">ROKID // BOUNTY</div><span class="lab num">$86.40</span></div><div class="m-hd"><h2 class="dsp" style="font-size:26px">Open Household Bounties</h2><span class="lab soft">RKD-884A · 94%</span></div><div class="m-list"><div class="m-card feat"><div class="m-row"><div><span class="n">01</span> <span class="lab soft">60s · 18 slots left</span><h3 class="m-title">Fasten Precision M3 Screws</h3></div><b class="dsp num m-pay">$8.00</b></div><span class="btn sm" style="width:100%">Send to Glasses</span></div><div class="m-card"><div class="m-row"><div><span class="n muted">02</span> <span class="lab soft">50s · 24 slots left</span><h3 class="m-title">Tamp &amp; Lock Espresso Portafilter</h3></div><b class="dsp num m-pay">$7.50</b></div></div><div class="m-card"><div class="m-row"><div><span class="n muted">03</span> <span class="lab soft">40s · 41 slots left</span><h3 class="m-title">Route &amp; Plug Braided Patch Cables</h3></div><b class="dsp num m-pay">$5.60</b></div></div></div><div class="m-dock"><span class="m-tab lab on"><i class="mark"></i>Bounties</span><span class="m-tab lab">My Status</span><span class="m-tab lab">Glasses</span></div></div></div></div></div></div></section><section class="c-sec"><h2>02 · 色板与对比度</h2><div class="sw"><div class="s"><div class="c" style="background:#0c0e13"></div><div class="t"><b>Space Titanium</b><code>#0c0e13</code><span>底 · 页面主背景</span></div></div><div class="s"><div class="c" style="background:#151922"></div><div class="t"><b>Brushed Graphite</b><code>#151922</code><span>次底 · 交替区块、卡片、代码块</span></div></div><div class="s"><div class="c" style="background:#eef1f6"></div><div class="t"><b>Starlight White</b><code>#eef1f6</code><span>字 · 标题与正文</span></div></div><div class="s"><div class="c" style="background:#8e98aa"></div><div class="t"><b>Machined Alloy</b><code>#8e98aa</code><span>次字 · 说明、图注、次要信息</span></div></div><div class="s"><div class="c" style="background:#242a38"></div><div class="t"><b>Milled Edge</b><code>#242a38</code><span>细线 · 分隔线、表格线、边框</span></div></div><div class="s"><div class="c" style="background:#38bdf8"></div><div class="t"><b>Glacier Telemetry</b><code>#38bdf8</code><span>强调 · 只给小东西：一个编号、一个词、一个小方块、一条线、悬停</span></div></div></div><p class="c-note">全板 6 个颜色，上限 9 个。</p><div style="margin-top:18px;max-width:1100px"><div class="c-scroll"><table class="c-t"><tr><th>组合</th><th></th><th>对比度</th><th>要求</th><th>判定</th></tr><tr><td>字 / 底</td><td><i class="c-dot" style="background:#eef1f6"></i><code>#eef1f6</code> / <i class="c-dot" style="background:#0c0e13"></i><code>#0c0e13</code></td><td class="n">17.05</td><td>至少 4.5</td><td class="">AAA</td></tr><tr><td>字 / 次底</td><td><i class="c-dot" style="background:#eef1f6"></i><code>#eef1f6</code> / <i class="c-dot" style="background:#151922"></i><code>#151922</code></td><td class="n">15.53</td><td>至少 4.5</td><td class="">AAA</td></tr><tr><td>次字 / 底</td><td><i class="c-dot" style="background:#8e98aa"></i><code>#8e98aa</code> / <i class="c-dot" style="background:#0c0e13"></i><code>#0c0e13</code></td><td class="n">6.64</td><td>至少 4.5</td><td class="">AA</td></tr><tr><td>次字 / 次底</td><td><i class="c-dot" style="background:#8e98aa"></i><code>#8e98aa</code> / <i class="c-dot" style="background:#151922"></i><code>#151922</code></td><td class="n">6.05</td><td>建议 4.5</td><td class="">AA</td></tr><tr><td>强调 / 底（当文字用）</td><td><i class="c-dot" style="background:#38bdf8"></i><code>#38bdf8</code> / <i class="c-dot" style="background:#0c0e13"></i><code>#0c0e13</code></td><td class="n">9.01</td><td>当文字用要 4.5</td><td class="">AAA</td></tr></table></div></div></section><section class="c-sec"><h2>03 · 字体</h2><div class="sk live d-D labels-plain btn-solid card-box acc-ok"><div class="row"><span class="lab soft">展示</span><div class="dsp spec-d">Turn everyday tasks into robot data.</div></div><div class="row"><span class="lab soft">正文</span><p style="font-size:20px;max-width:34em">Follow three HUD prompts on Rokid Glasses and earn per verified clip.</p></div><div class="row"><span class="lab soft">标签</span><span class="lab">First-person robotics bounties</span></div><div class="row"><span class="lab soft">数字</span><span class="num spec-n">$86.40 · 14 · 94% &nbsp; 0123456789</span></div></div><p class="c-note">system-ui + JetBrains Mono — 为什么选它：直接调用系统原生苹果 SF Pro / Inter 保证零延迟与原生亲和力，仅用等宽字体锁定金额与遥测数据。</p></section><section class="c-sec"><h2>04 · 图形语法</h2><div class="gram"><div class="cell"><div class="c-k">基本单元 Primitive</div><div class="sk live flat d-D labels-plain btn-solid card-box acc-ok"><div class="gcell"><div class="panel"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><rect x='36' y='64' width='168' height='32' rx='16' fill='var(--ground-alt)' stroke='var(--hairline)'/><path d='M58 80h104' stroke-width='2'/><circle cx='58' cy='80' r='4' fill='var(--ink)' stroke='none'/><circle cx='168' cy='80' r='6' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="c-note" style="margin:0">Episode Track · 单条采集片段的起止时序轨与冰川蓝完成点。</div></div><div class="cell"><div class="c-k">组合 Module</div><div class="sk live flat d-D labels-plain btn-solid card-box acc-ok"><div class="gcell"><div class="panel"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><path d='M36 48h168M36 80h168M36 112h168' stroke='var(--hairline)'/><path d='M36 48h118M36 80h118M36 112h118' stroke-width='2'/><path d='M154 28v104' stroke='var(--accent)' stroke-width='1.5'/><circle cx='154' cy='48' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='80' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='112' r='4.5' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="c-note" style="margin:0">Synced Streams · 109° 视频轨、200Hz IMU 轨与质检门在同一时间游标对齐。</div></div><div class="cell"><div class="c-k">层 Layer</div><div class="sk live flat d-D labels-plain btn-solid card-box acc-ok"><div class="gcell"><div class="panel"><div class="gfx"><svg viewBox='0 0 480 480' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.4'><rect x='64' y='84' width='352' height='92' rx='12' fill='var(--ground-alt)'/><rect x='64' y='194' width='352' height='92' rx='12' stroke='var(--hairline)'/><rect x='64' y='304' width='352' height='92' rx='12' stroke='var(--hairline)'/><circle cx='104' cy='130' r='7' fill='var(--accent)' stroke='none'/><path d='M128 122h140M128 140h88' stroke-width='2'/><path d='M332 130h52' stroke-width='3'/><path d='M104 240h152M340 240h44M104 350h128M340 350h44' stroke='var(--ink-soft)'/></svg></div></div></div></div><div class="c-note" style="margin:0">Focused Console · 安静堆叠的钛金属单栏任务层，无多余装饰。</div></div></div><div class="c-k" style="margin-top:26px">取景装置 · 规则线</div><div class="sk live d-D labels-plain btn-solid card-box acc-ok"><div class="demo"><div class="a"><div class="shot dev-rule"><div class="panel"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.5'><path d='M36 48h168M36 80h168M36 112h168' stroke='var(--hairline)'/><path d='M36 48h118M36 80h118M36 112h118' stroke-width='2'/><path d='M154 28v104' stroke='var(--accent)' stroke-width='1.5'/><circle cx='154' cy='48' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='80' r='4.5' fill='var(--accent)' stroke='none'/><circle cx='154' cy='112' r='4.5' fill='var(--accent)' stroke='none'/></svg></div><span class="tagx">示意</span></div></div></div><div class="b"><div class="shot dev-rule"><div class="panel"><div class="in"><b class="dsp" style="font-size:72px">$86.40</b><span class="lab">Total Earned</span></div></div></div></div></div></div><p class="c-note">框一张图，框一个数字。它不是 logo，也不铺成壁纸。</p></section><section class="c-sec"><h2>05 · 图</h2><p class="c-lead" style="font-size:15px"><b>家族</b>：干净暗调桌面实拍配圆角细边裁切，与系统级线性时序图一致。</p><div class="sk live flat d-D labels-plain btn-solid card-box acc-ok" style="margin-top:16px;max-width:520px"><div class="gcell"><div class="ph">图位 · 还没出图</div></div></div><div class="c-k" style="margin-top:22px">配方</div><div class="c-scroll" style="max-width:900px"><table class="c-t"><tr><th>主体模板</th><td>第一视角双手操作桌面物件，构图平衡自然。</td></tr><tr><th>材质与光</th><td>深空灰桌面与自然柔和室内灯光。</td></tr><tr><th>背景</th><td>整洁深色桌面（#151922 调性）。</td></tr><tr><th>颜色锁</th><td>中性暗调，避免高饱和霓虹环境光。</td></tr><tr><th>画幅与构图</th><td>3:2 横画幅。</td></tr><tr><th>否定项</th><td>禁止故障艺术特效、禁止霓虹灯牌。</td></tr><tr><th>工具与参数</th><td>方向锁定后统一生成 6 张任务实拍风配图</td></tr><tr><th>费用</th><td>当前阶段 $0（使用同构矢量图形对比风格）</td></tr></table></div></section><section class="c-sec"><h2>06 · 规则</h2><div class="rules2"><div class="c-card"><div class="c-k">用</div><ul><li>星光白实心主按钮（#eef1f6）配深空钛黑字，干脆利落。</li><li>冰川蓝（#38bdf8）是唯一新增信号色，只标当前同步或核验节点。</li><li>10px 连续圆角与常规大小写标签，零学习成本。</li></ul></div><div class="c-card"><div class="c-k">不用</div><ul><li>去掉现有原型里的黄/青/绿/红四色混用。</li><li>去掉按钮切角与背景噪点纹理。</li></ul></div></div></section><section class="c-sec"><h2>07 · 性格位置<small>灰色带是洞察页定下的范围，黑点是这个方向的位置。</small></h2><div class="sl"><span class="l">Masculine</span><span class="tr"><i class="ref" style="left:30.0%;width:20.0%"></i><i class="pt" style="left:44.0%"></i></span><span class="r">Feminine</span><span class="nt"></span></div><div class="sl"><span class="l">Mature</span><span class="tr"><i class="ref" style="left:35.0%;width:30.0%"></i><i class="pt" style="left:45.0%"></i></span><span class="r">Young</span><span class="nt"></span></div><div class="sl"><span class="l">Professional</span><span class="tr"><i class="ref" style="left:18.0%;width:27.0%"></i><i class="pt" style="left:24.0%"></i></span><span class="r">Playful</span><span class="nt"></span></div><div class="sl"><span class="l">Calm</span><span class="tr"><i class="ref" style="left:20.0%;width:52.0%"></i><i class="pt" style="left:30.0%"></i></span><span class="r">Energetic</span><span class="nt"></span></div><div class="sl"><span class="l">Elegant</span><span class="tr"><i class="ref" style="left:25.0%;width:25.0%"></i><i class="pt" style="left:48.0%"></i></span><span class="r">Approachable</span><span class="nt"></span></div></section><section class="c-sec"><h2>十二个评判词<small>黑底的是这个方向最占的词。</small></h2><div><span class="c-chip">Crisp</span><span class="c-chip">Priced</span><span class="c-chip">Tactile</span><span class="c-chip on">Focused</span><span class="c-chip">Framed</span><span class="c-chip">Sequential</span><span class="c-chip">Verified</span><span class="c-chip">Hands-Free</span><span class="c-chip on">Tabular</span><span class="c-chip">Monochrome-First</span><span class="c-chip">Hairline</span><span class="c-chip on">Restrained</span></div><ul class="c-note" style="padding-left:1.2em"><li><b>Focused</b>：把现有三栏流程收成干净的深空钛金属单栏。</li><li><b>Tabular</b>：美金金额与完成指标一目了然。</li><li><b>Restrained</b>：零花哨特效，像专业生产力工具一样稳重。</li></ul></section>
+</div>
+<script>
+(function(){
+  function fit(){
+    document.querySelectorAll('.fit').forEach(function(w){
+      var f=w.firstElementChild, fw=+w.dataset.w, fh=+w.dataset.h;
+      if(!f||!fw||!w.clientWidth) return;
+      var s=w.clientWidth/fw; f.style.transform='scale('+s+')'; w.style.height=(fh*s)+'px';
+    });
+  }
+  window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var a=e.key==='ArrowLeft'?document.querySelector('a[rel=prev]'):e.key==='ArrowRight'?document.querySelector('a[rel=next]'):null;
+    if(a) location.href=a.href;
+  });
+})();
+
+(function(){
+  var want=window.__webfonts||[], msg=document.body.getAttribute('data-fontwarn');
+  if(!want.length||!document.fonts||!msg) return;
+  var el=null, t0=Date.now();
+  function bad(){
+    var st={};
+    document.fonts.forEach(function(f){ var k=f.family.replace(/["']/g,''); (st[k]=st[k]||{})[f.status]=1; });
+    return want.filter(function(n){ var s=st[n]; return !s||(!s.loaded&&(s.error||s.loading)); });
+  }
+  function show(list){
+    if(list.length){
+      if(!el){ el=document.createElement('p'); el.className='c-warn c-fontwarn'; var top=document.querySelector('.c-top');
+        if(top&&top.parentNode) top.parentNode.insertBefore(el,top.nextSibling); else document.body.insertBefore(el,document.body.firstChild); }
+      el.textContent=msg.replace('{}',list.join(', '));
+    } else if(el){ el.parentNode.removeChild(el); el=null; }
+  }
+  function tick(){
+    var list=bad(), age=Date.now()-t0;
+    if(age>3000||!list.length) show(list);
+    if(list.length&&age<90000) setTimeout(tick,1000);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
