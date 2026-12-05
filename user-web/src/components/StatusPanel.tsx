@@ -32,7 +32,7 @@ export function StatusPanel({
   const completedCount = readyItems.length;
   const tierLevel = Math.floor(completedCount / 3) + 1;
   const nextMilestone = tierLevel * 3;
-  const milestonePct = Math.min(100, Math.round(((completedCount % 3 || (completedCount > 0 ? 3 : 0)) / 3) * 100));
+  const milestonePct = Math.round((completedCount / nextMilestone) * 100);
 
   const isBusy = verifyStage === 'opencv' || verifyStage === 'vlm';
 
@@ -68,7 +68,7 @@ export function StatusPanel({
           <div className="stat-kicker">Completed Tasks</div>
           <div className="stat-big">{completedCount}</div>
           <div className="stat-sub">
-            LV.0{tierLevel} · {completedCount}/{nextMilestone} to next tier
+            LV.{String(tierLevel).padStart(2, '0')} · {completedCount}/{nextMilestone} to next tier
           </div>
           <div className="milestone-bar">
             <div className="milestone-fill" style={{ width: `${milestonePct}%` }} />

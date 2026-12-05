@@ -1,13 +1,11 @@
 let audioCtx: AudioContext | null = null;
 
-function getCtx(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
+function getCtx(): AudioContext {
   if (!audioCtx) {
-    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (Ctor) audioCtx = new Ctor();
+    audioCtx = new window.AudioContext();
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
+  if (audioCtx.state === 'suspended') {
+    void audioCtx.resume();
   }
   return audioCtx;
 }
@@ -15,8 +13,6 @@ function getCtx(): AudioContext | null {
 export function playTone(kind: 'tap' | 'claim' | 'reward' | 'error', enabled: boolean) {
   if (!enabled) return;
   const ctx = getCtx();
-  if (!ctx) return;
-
   const now = ctx.currentTime;
 
   if (kind === 'tap') {

@@ -2,11 +2,9 @@
   --bg-void: #05070b;
   --bg-surface: #0b0f17;
   --bg-elevated: #111723;
-  --bg-elevated-hover: #161e2e;
 
   --cp-yellow: #fcee09;
   --cp-yellow-bright: #fff76b;
-  --cp-yellow-glow: rgba(252, 238, 9, 0.22);
   --cp-yellow-tint: rgba(252, 238, 9, 0.09);
 
   --cp-cyan: #00f0ff;
@@ -30,14 +28,6 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --clip-chamfer: polygon(
-    0 0,
-    calc(100% - 18px) 0,
-    100% 18px,
-    100% 100%,
-    14px 100%,
-    0 calc(100% - 14px)
-  );
   --clip-btn: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 }
 
@@ -1244,10 +1234,42 @@ button {
 }
 
 /* ================= TABLET & MOBILE RESPONSIVE ADAPTATION ================= */
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .top-header-inner {
     grid-template-columns: auto 1fr;
-    padding: 10px 16px;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .brand-lockup {
+    white-space: nowrap;
+    gap: 8px;
+  }
+
+  .brand-glyph {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+
+  .brand-wordmark {
+    font-size: 15.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  .wallet-chip {
+    padding: 5px 9px;
+    font-size: 15px;
+  }
+
+  .icon-toggle-btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
   }
 
   .segmented-tabs {
@@ -1328,17 +1350,24 @@ button {
   }
 
   .feed-row {
-    grid-template-columns: 60px minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+
+  .feed-thumb {
+    width: 64px;
+    height: 44px;
   }
 
   .feed-row .status-badge {
-    grid-column: 1 / 2;
+    grid-column: 1 / -1;
+    grid-row: 2;
     justify-self: start;
   }
 
   .feed-row .feed-amount {
-    grid-column: 2 / 3;
+    grid-column: 1 / -1;
+    grid-row: 2;
     justify-self: end;
   }
 
