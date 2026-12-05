@@ -14,12 +14,13 @@
 ## Running Locally & Deploying to Vercel
 
 ```bash
+cd user-web
 npm install
 npm run dev          # Start local dev server
-npx vercel --prod    # Deploy directly from user-web/ via Vercel CLI
+npx vercel --prod    # Deploy directly via Vercel CLI
 ```
 
-When importing the repository on Vercel via Git, set the project **Root Directory** to `user-web` (`vercel.json` and the Node `>=22.12.0` engine requirement are preconfigured inside this folder).
+When importing the repository on Vercel via Git, set the project **Root Directory** to `user-web` (`vercel.json` and the Node `22.x` engine are preconfigured inside this folder).
 
 ## Current Prototype Scope & Backend Integration
 
