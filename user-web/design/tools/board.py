@@ -227,7 +227,7 @@ ENUMS = {
 KNOWN = {
     "top": ("project", "tagline", "date", "chrome_lang", "applications", "insights", "content", "directions"),
     "insights": ("positioning", "values", "cues", "metaphor", "sliders", "slider_notes", "axes", "circles"),
-    "content": ("wordmark", "logo", "nav", "device_badge", "eyebrow", "headline", "sub", "cta", "cta2",
+    "content": ("wordmark", "logo", "nav", "device_badge", "sensor_spec", "hw_status", "eyebrow", "headline", "sub", "cta", "cta2",
                 "section", "status_section", "cards", "stats", "bounties", "submissions"),
     "direction": ("key", "name", "baseline", "idea", "for", "lead", "sliders", "hits", "colors", "names", "extra_colors", "fonts",
                   "shape", "device", "grammar", "images", "image_family", "image_recipe", "rules", "tokens"),
@@ -596,78 +596,108 @@ SKIN_CSS = r"""
 .sk .wm{font-family:var(--font-display);font-weight:var(--weight-display);font-size:22px;letter-spacing:var(--tracking-tight);text-transform:var(--case-display);white-space:nowrap;line-height:1}
 .sk .logo{display:block;width:auto;max-width:320px;object-fit:contain;object-position:left center}
 .mock .eyebrow{display:flex;align-items:center;gap:10px}
+/* 氛围背景大图与仪器细网格层 */
+.mock .amb{position:absolute;left:0;right:0;top:0;height:340px;overflow:hidden;pointer-events:none}
+.mock .amb img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:right 68%;opacity:.36}
+.mock .amb::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--hairline) 1px,transparent 1px),linear-gradient(90deg,var(--hairline) 1px,transparent 1px);background-size:64px 64px;opacity:.24}
+.mock .amb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,var(--ground) 42%,color-mix(in srgb,var(--ground) 72%,transparent) 58%,color-mix(in srgb,var(--ground) 28%,transparent) 82%,var(--ground) 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 22%,transparent) 0%,var(--ground) 95%)}
 /* 产品顶栏 + 居中 Tab */
-.mock .app-top{position:absolute;left:72px;right:72px;top:0;height:84px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:var(--hair) solid var(--hairline)}
-.mock .tabs{display:inline-flex;align-items:center;gap:6px;padding:5px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .app-top{position:absolute;left:72px;right:72px;top:0;height:82px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:var(--hair) solid var(--hairline);z-index:2}
+.mock .tabs{display:inline-flex;align-items:center;gap:6px;padding:5px;background:color-mix(in srgb,var(--ground-alt) 88%,transparent);backdrop-filter:blur(12px);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
 .mock .tab{padding:9px 22px;border-radius:var(--radius);color:var(--ink-soft);display:inline-flex;align-items:center;gap:8px}
 .mock .tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
-.mock .dev-pill{justify-self:end;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .top-r{justify-self:end;display:inline-flex;align-items:center;gap:10px}
+.mock .dev-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;background:color-mix(in srgb,var(--ground) 80%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
 .mock .dev-pill i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
 /* 居中单区块容器 */
-.mock .app-main{position:absolute;left:190px;right:190px;top:102px;bottom:40px;display:flex;flex-direction:column;gap:16px}
-.mock .blk-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:12px;border-bottom:var(--hair) solid var(--hairline)}
+.mock .app-main{position:absolute;left:156px;right:156px;top:102px;bottom:36px;display:flex;flex-direction:column;gap:16px;z-index:2}
+.mock .blk-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:14px;border-bottom:var(--hair) solid var(--hairline)}
 .mock .blk-hd-l{display:flex;flex-direction:column;gap:8px}
+/* 细微进度条与步骤胶囊 */
+.mock .sbar{display:inline-block;width:64px;height:4px;background:var(--hairline);border-radius:2px;overflow:hidden;vertical-align:middle}
+.mock .sbar i{display:block;height:100%;background:var(--ink)}
+.mock .b-row.feat .sbar i{background:var(--accent)}
+.mock .step-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mock .sp-pill{font-family:var(--font-mono);font-size:11px;letter-spacing:.02em;padding:4px 9px;background:var(--ground);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft);white-space:nowrap}
 /* 任务大厅列表 */
-.mock .b-list{display:flex;flex-direction:column;gap:10px}
-.mock .b-row{display:grid;grid-template-columns:88px 1fr auto 168px;gap:24px;align-items:center;padding:14px 20px}
-.mock.card-rule .b-row{padding:14px 4px;border-bottom:var(--hair) solid var(--hairline)}
-.mock.card-rule .b-row.feat{padding:16px 20px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--hairline)}
+.mock .b-list{display:flex;flex-direction:column;gap:11px}
+.mock .b-row{display:grid;grid-template-columns:132px 1fr auto 164px;gap:22px;align-items:center;padding:12px 18px;background:color-mix(in srgb,var(--ground) 90%,var(--ground-alt))}
+.mock .b-row.feat{grid-template-columns:244px 1fr auto 176px;padding:16px 20px}
+.mock.card-rule .b-row{padding:12px 6px;background:transparent;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .b-row.feat{padding:16px 20px;background:color-mix(in srgb,var(--ground-alt) 92%,transparent);border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--hairline)}
 .mock.card-fill .b-row{background:var(--ground-alt);border-radius:var(--radius)}
-.mock.card-fill .b-row.feat{padding:16px 20px;border:var(--rule) solid var(--ink)}
-.mock.card-box .b-row{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
-.mock.card-box .b-row.feat{padding:16px 20px;background:var(--ground-alt);border:var(--rule) solid var(--ink)}
-.mock .b-thumb{position:relative;width:88px;height:56px;flex:none}
+.mock.card-fill .b-row.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock.card-box .b-row{background:color-mix(in srgb,var(--ground) 86%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .b-row.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock .b-thumb{position:relative;width:132px;height:82px;flex:none}
+.mock .b-row.feat .b-thumb{width:244px;height:146px}
 .mock .b-thumb .quiet{border:var(--hair) solid var(--hairline);--accent:var(--ink-soft)}
 .mock .b-thumb .gfx{inset:14%}
-.mock .b-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mock .cam-chip{position:absolute;left:8px;top:8px;z-index:2;padding:4px 8px;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:color-mix(in srgb,var(--ground) 84%,transparent);backdrop-filter:blur(6px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.mock .b-info{display:flex;flex-direction:column;gap:5px;min-width:0}
 .mock .b-meta{display:flex;align-items:center;gap:10px}
-.mock .b-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:23px;line-height:1.18}
-.mock .b-steps{font-size:14px;color:var(--ink-soft);margin-top:2px}
-.mock .b-pay{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-right:6px}
-.mock .b-pay b{font-size:38px;line-height:1;letter-spacing:-.03em}
-.mock .b-row.feat .b-pay b{font-size:42px}
+.mock .b-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:21px;line-height:1.18}
+.mock .b-row.feat .b-title{font-size:26px}
+.mock .b-pay{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-right:6px}
+.mock .b-pay b{font-size:36px;line-height:1;letter-spacing:-.03em}
+.mock .b-row.feat .b-pay b{font-size:46px}
 .mock .b-act{display:flex;justify-content:flex-end}
-.mock .b-go{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink)}
+.mock .b-go{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink);background:var(--ground)}
 /* 我的状态与数据管线 */
-.mock .st-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:22px 26px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
-.mock .st-kpi{display:flex;flex-direction:column;gap:8px;padding-left:22px;border-left:var(--hair) solid var(--hairline)}
-.mock .st-kpi:first-child{padding-left:0;border-left:0}
-.mock .st-kpi b{font-size:52px;line-height:1;letter-spacing:-.03em}
+.mock .st-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mock .st-kpi{display:flex;flex-direction:column;gap:8px;padding:20px 22px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .st-kpi b{font-size:48px;line-height:1;letter-spacing:-.03em}
+.mock .st-sub{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:10px;margin-top:2px}
 .mock .s-list{display:flex;flex-direction:column;gap:12px}
-.mock .s-row{display:grid;grid-template-columns:88px 1fr auto 130px;gap:22px;align-items:center;padding:18px 22px}
-.mock.card-rule .s-row{padding:18px 4px;border-bottom:var(--hair) solid var(--hairline)}
+.mock .s-row{display:grid;grid-template-columns:132px 1fr auto 124px;gap:22px;align-items:center;padding:14px 20px}
+.mock.card-rule .s-row{padding:14px 6px;border-bottom:var(--hair) solid var(--hairline)}
 .mock.card-fill .s-row{background:var(--ground-alt);border-radius:var(--radius)}
-.mock.card-box .s-row{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
-.mock .s-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
-.mock .s-badge.ready{border-color:var(--ink);color:var(--ink)}
+.mock.card-box .s-row{background:color-mix(in srgb,var(--ground) 86%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .qc-track{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-top:3px;letter-spacing:.03em}
+.mock .s-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .s-badge.ready{border-color:var(--ink);color:var(--ink);background:var(--ground)}
 .mock .s-badge.live{border:var(--rule) solid var(--ink);color:var(--ink);background:var(--ground)}
-.mock .s-amt{text-align:right;font-size:28px;font-weight:600}
-/* 登录与引导页 */
-.mock .lg-wm{position:absolute;left:84px;top:52px}
-.mock .lg-l{position:absolute;left:84px;top:126px;bottom:68px;width:600px;display:flex;flex-direction:column;justify-content:center;gap:24px}
-.mock .lg-l .sub{font-size:20px;line-height:1.45;color:var(--ink-soft);max-width:520px}
-.mock .lg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px 0;border-top:var(--hair) solid var(--hairline);border-bottom:var(--hair) solid var(--hairline)}
-.mock .lg-step{display:flex;flex-direction:column;gap:6px}
-.mock .lg-step b{font-family:var(--font-display);font-weight:var(--weight-display);font-size:18px;line-height:1.2;text-transform:var(--case-display)}
-.mock .lg-step span.d{font-size:14px;line-height:1.4;color:var(--ink-soft)}
+.mock .s-amt{text-align:right;font-size:30px;font-weight:600}
+/* 登录与全幅主视觉引导页 */
+.mock .lg-bg{position:absolute;inset:0;overflow:hidden}
+.mock .lg-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+.mock .lg-scrim{position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,var(--ground) 41%,color-mix(in srgb,var(--ground) 76%,transparent) 55%,color-mix(in srgb,var(--ground) 12%,transparent) 76%,transparent 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 72%,transparent) 0%,transparent 18%,transparent 80%,color-mix(in srgb,var(--ground) 88%,transparent) 100%)}
+.mock .lg-wm{position:absolute;left:80px;top:48px;z-index:2;display:flex;align-items:center;gap:16px}
+.mock .lg-l{position:absolute;left:80px;top:116px;bottom:56px;width:580px;display:flex;flex-direction:column;justify-content:center;gap:24px;z-index:2}
+.mock .lg-l .sub{font-size:20px;line-height:1.45;color:var(--ink-soft);max-width:510px}
+.mock .lg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mock .lg-step{display:flex;flex-direction:column;gap:6px;padding:16px;background:color-mix(in srgb,var(--ground-alt) 90%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .lg-step b{font-family:var(--font-display);font-weight:var(--weight-display);font-size:17px;line-height:1.2;text-transform:var(--case-display)}
+.mock .lg-step span.d{font-size:13px;line-height:1.4;color:var(--ink-soft)}
 .mock .acts{display:flex;align-items:center;gap:28px;margin-top:4px}
-.mock .lg-r{position:absolute;right:84px;top:84px;bottom:84px;width:576px}
+.mock .lg-hud{position:absolute;right:64px;top:48px;bottom:56px;width:620px;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
+.mock .lg-spec{padding:8px 14px;background:color-mix(in srgb,var(--ground) 78%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink)}
+.mock .hw-card{width:360px;padding:16px 20px;background:color-mix(in srgb,var(--ground) 84%,var(--ground-alt));backdrop-filter:blur(14px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mock .hw-g{width:54px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
+.mock .hw-g svg{width:100%;height:100%}
 /* 手机端适配 (430x900) */
-.mock .m-top{position:absolute;left:24px;right:24px;top:0;height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair) solid var(--hairline)}
-.mock .m-hd{position:absolute;left:24px;right:24px;top:84px;display:flex;align-items:baseline;justify-content:space-between}
-.mock .m-list{position:absolute;left:24px;right:24px;top:144px;display:flex;flex-direction:column;gap:14px}
-.mock .m-card{padding:18px;display:flex;flex-direction:column;gap:14px}
-.mock.card-rule .m-card{padding:16px 2px;border-bottom:var(--hair) solid var(--hairline)}
-.mock.card-rule .m-card.feat{padding:18px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink)}
+.mock .m-amb{position:absolute;left:0;right:0;top:0;height:210px;overflow:hidden;pointer-events:none}
+.mock .m-amb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 68%;opacity:.3}
+.mock .m-amb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,color-mix(in srgb,var(--ground) 55%,transparent) 55%,color-mix(in srgb,var(--ground) 35%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 35%,transparent) 0%,var(--ground) 95%)}
+.mock .m-top{position:absolute;left:22px;right:22px;top:0;height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair) solid var(--hairline);z-index:2}
+.mock .m-main{position:absolute;left:22px;right:22px;top:76px;bottom:86px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.mock .m-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:6px}
+.mock .m-card{padding:14px;display:flex;flex-direction:column;gap:12px}
+.mock.card-rule .m-card{padding:12px 2px;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .m-card.feat{padding:14px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink)}
 .mock.card-fill .m-card{background:var(--ground-alt);border-radius:var(--radius)}
 .mock.card-fill .m-card.feat{border:var(--rule) solid var(--ink)}
-.mock.card-box .m-card{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .m-card{background:color-mix(in srgb,var(--ground) 88%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
 .mock.card-box .m-card.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
-.mock .m-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.mock .m-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:20px;line-height:1.2;margin-top:4px}
-.mock .m-pay{font-size:32px;line-height:1;letter-spacing:-.03em;flex:none}
-.mock .m-dock{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--ground-alt);border-top:var(--hair) solid var(--hairline);display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 16px}
-.mock .m-tab{display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:var(--radius);color:var(--ink-soft)}
+.mock .m-hero-shot{position:relative;width:100%;height:142px}
+.mock .m-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mock .m-mini{position:relative;width:76px;height:52px;flex:none}
+.mock .m-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:18px;line-height:1.2;margin-top:3px}
+.mock .m-card.feat .m-title{font-size:20px}
+.mock .m-pay{font-size:28px;line-height:1;letter-spacing:-.03em;flex:none}
+.mock .m-card.feat .m-pay{font-size:34px}
+.mock .m-dock{position:absolute;left:0;right:0;bottom:0;height:72px;background:color-mix(in srgb,var(--ground-alt) 92%,var(--ground));backdrop-filter:blur(12px);border-top:var(--hair) solid var(--hairline);display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 14px;z-index:2}
+.mock .m-tab{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:var(--radius);color:var(--ink-soft)}
 .mock .m-tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
 /* 随文流的样张 */
 .live .row{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:baseline;padding:16px 0;border-top:var(--hair) solid var(--hairline)}
@@ -1022,6 +1052,12 @@ def _nav_labels(ctx, c):
     return [esc(x) for x in raw[:3]]
 
 
+def _ambient_band(ctx, d, cls="amb"):
+    hero = ctx.image(d, 0)
+    img = f'<img src="{esc(hero)}" alt="">' if hero else ""
+    return f'<div class="{cls}">{img}</div>'
+
+
 def _app_topbar(ctx, d, active_idx):
     c = ctx.data.get("content") or {}
     tabs = ""
@@ -1033,22 +1069,38 @@ def _app_topbar(ctx, d, active_idx):
     wm = wordmark(ctx, d, is_dark(colors_of(d)["ground"]), 26)
     return (f'<div class="app-top"><div class="wm">{wm}</div>'
             f'<div class="tabs">{tabs}</div>'
-            f'<div class="dev-pill lab"><i></i><span>{badge}</span></div></div>')
+            f'<div class="top-r"><div class="dev-pill lab"><i></i><span>{badge}</span></div></div></div>')
 
 
-def _mini_thumb(ctx, d, slot, level, framed=False):
-    img = ctx.image(d, slot)
-    g = grammar_of(d)[level]
-    if img:
-        inner = f'<img src="{esc(img)}" alt="">'
-    elif g and g["svg"]:
-        inner = f'<div class="gfx">{g["svg"]}</div>'
+def _mini_thumb(ctx, d, slot, level, framed=False, cam_tag="", cls="b-thumb", miss_path=""):
+    if slot is None:
+        inner = f'<div class="ph" style="padding:4px;font-size:11px"><span class="miss">〔{esc(miss_path)}〕</span></div>'
     else:
-        inner = f'<div class="ph" style="padding:4px;font-size:11px">{esc(ctx.t("placeholder_cell"))}</div>'
+        img = ctx.image(d, slot)
+        g = grammar_of(d)[level]
+        if img:
+            inner = f'<img src="{esc(img)}" alt="">'
+        elif g and g["svg"]:
+            inner = f'<div class="gfx">{g["svg"]}</div>'
+        else:
+            inner = f'<div class="ph" style="padding:4px;font-size:11px">{esc(ctx.t("placeholder_cell"))}</div>'
+    chip = f'<span class="cam-chip"><i class="mark" style="width:6px;height:6px"></i>{cam_tag}</span>' if cam_tag else ""
     if framed:
         dev = device_of(d)
-        return f'<div class="b-thumb"><div class="shot dev-{dev}"><div class="panel">{inner}</div></div></div>'
-    return f'<div class="b-thumb"><div class="shot"><div class="panel quiet">{inner}</div></div></div>'
+        return f'<div class="{cls}"><div class="shot dev-{dev}"><div class="panel">{inner}{chip}</div></div></div>'
+    return f'<div class="{cls}"><div class="shot"><div class="panel quiet">{inner}{chip}</div></div></div>'
+
+
+def _bar_html(ctx, obj, key, path):
+    v = (obj or {}).get(key)
+    if v is None:
+        ctx.miss(path)
+        return f'<span class="miss">〔{esc(path)} {esc(ctx.t("missing"))}〕</span>'
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        ctx.note(f"{path} 写的是「{v}」，要写 0 到 100 的数字。")
+        return f'<span class="miss">〔{esc(path)}〕</span>'
+    pct = max(0, min(100, round(float(v))))
+    return f'<span class="sbar"><i style="width:{pct}%"></i></span>'
 
 
 def app_bounties(ctx, d):
@@ -1059,17 +1111,33 @@ def app_bounties(ctx, d):
     for i, b in enumerate(items, 1):
         feat = " feat" if i == 1 else ""
         idx_cls = "n" if i == 1 else "n muted"
-        steps = f'<p class="b-steps">{txt(ctx, b, "steps", f"content.bounties[{i}].steps")}</p>' if i == 1 else ""
+        bar = _bar_html(ctx, b, "fill", f"content.bounties[{i}].fill")
+        cam = txt(ctx, b, "cam_tag", f"content.bounties[{i}].cam_tag") if i == 1 else ""
+        steps_html = ""
+        if i == 1:
+            raw_steps = b.get("steps")
+            spath = f"content.bounties[{i}].steps"
+            if raw_steps is None:
+                ctx.miss(spath)
+                pills = f'<span class="miss">〔{esc(spath)} {esc(ctx.t("missing"))}〕</span>'
+            elif not isinstance(raw_steps, list) or not raw_steps or not all(isinstance(st, str) and st.strip() for st in raw_steps):
+                ctx.note(f"{spath} 应当是非空字符串列表。")
+                pills = f'<span class="miss">〔{esc(spath)}〕</span>'
+            else:
+                pills = "".join(f'<span class="sp-pill">{esc(st)}</span>' for st in raw_steps[:3])
+            steps_html = f'<div class="step-pills">{pills}</div>'
         act = (f'<span class="btn sm">{txt(ctx, b, "action", f"content.bounties[{i}].action")}</span>' if i == 1
                else f'<span class="b-go lab">{txt(ctx, b, "action", f"content.bounties[{i}].action")}</span>')
-        rows += (f'<div class="b-row{feat}">{_mini_thumb(ctx, d, slot=i, level=(0 if i % 2 else 1), framed=(i == 1))}'
+        rows += (f'<div class="b-row{feat}">{_mini_thumb(ctx, d, slot=i, level=(0 if i % 2 else 1), framed=(i == 1), cam_tag=cam)}'
                  f'<div class="b-info"><div class="b-meta"><span class="{idx_cls}">{i:02d}</span>'
-                 f'<span class="lab soft">{txt(ctx, b, "meta", f"content.bounties[{i}].meta")}</span></div>'
-                 f'<h3 class="b-title">{txt(ctx, b, "title", f"content.bounties[{i}].title")}</h3>{steps}</div>'
+                 f'<span class="lab soft">{txt(ctx, b, "meta", f"content.bounties[{i}].meta")}</span>'
+                 f'{bar}</div>'
+                 f'<h3 class="b-title">{txt(ctx, b, "title", f"content.bounties[{i}].title")}</h3>{steps_html}</div>'
                  f'<div class="b-pay"><b class="dsp num">{txt(ctx, b, "payout", f"content.bounties[{i}].payout")}</b>'
                  f'<span class="lab soft">{txt(ctx, b, "unit", f"content.bounties[{i}].unit")}</span></div>'
                  f'<div class="b-act">{act}</div></div>')
-    inner = (_app_topbar(ctx, d, 0)
+    inner = (_ambient_band(ctx, d)
+             + _app_topbar(ctx, d, 0)
              + f'<div class="app-main"><div class="blk-hd"><div class="blk-hd-l">'
              + f'<div class="eyebrow"><i class="mark"></i><span class="lab">{txt(ctx, s, "label", "content.section.label")}</span></div>'
              + f'<h2 class="dsp" style="font-size:36px">{txt(ctx, s, "title", "content.section.title")}</h2></div>'
@@ -1085,8 +1153,10 @@ def app_status(ctx, d):
     stats = [x for x in (c.get("stats") or []) if isinstance(x, dict)][:3] or [{}, {}, {}]
     kpis = ""
     for i, k in enumerate(stats, 1):
+        det = txt(ctx, k, "detail", f"content.stats[{i}].detail")
         kpis += (f'<div class="st-kpi"><span class="lab soft">{txt(ctx, k, "label", f"content.stats[{i}].label")}</span>'
-                 f'<b class="dsp num">{txt(ctx, k, "value", f"content.stats[{i}].value")}</b></div>')
+                 f'<b class="dsp num">{txt(ctx, k, "value", f"content.stats[{i}].value")}</b>'
+                 f'<span class="st-sub">{det}</span></div>')
     subs = [x for x in (c.get("submissions") or []) if isinstance(x, dict)][:3] or [{}, {}, {}]
     rows = ""
     for i, sb in enumerate(subs, 1):
@@ -1096,15 +1166,30 @@ def app_status(ctx, d):
             kind = ""
         else:
             kind = str(raw_kind)
+            if kind not in ("live", "ready", "retry"):
+                ctx.note(f"content.submissions[{i}].kind 写的是「{kind}」，可选 live | ready | retry。")
+        raw_slot = sb.get("slot")
+        slot_path = f"content.submissions[{i}].slot"
+        if raw_slot is None:
+            ctx.miss(slot_path)
+            slot = None
+        elif isinstance(raw_slot, bool) or not isinstance(raw_slot, int) or raw_slot < 0:
+            ctx.note(f"{slot_path} 写的是「{raw_slot}」，要写非负整数下标。")
+            slot = None
+        else:
+            slot = raw_slot
         mark = '<i class="mark"></i>' if kind == "live" else ""
         cls = " live" if kind == "live" else (" ready" if kind == "ready" else "")
         amt_cls = " soft" if kind == "retry" else ""
-        rows += (f'<div class="s-row">{_mini_thumb(ctx, d, slot=i, level=(1 if kind == "live" else 0), framed=(kind == "live"))}'
+        gate = txt(ctx, sb, "gate", f"content.submissions[{i}].gate")
+        rows += (f'<div class="s-row">{_mini_thumb(ctx, d, slot=slot, level=(1 if kind == "live" else 0), framed=(kind == "live"), miss_path=slot_path)}'
                  f'<div class="b-info"><div class="b-meta"><span class="lab soft">{txt(ctx, sb, "meta", f"content.submissions[{i}].meta")}</span></div>'
-                 f'<h3 class="b-title">{txt(ctx, sb, "title", f"content.submissions[{i}].title")}</h3></div>'
+                 f'<h3 class="b-title">{txt(ctx, sb, "title", f"content.submissions[{i}].title")}</h3>'
+                 f'<div class="qc-track">{gate}</div></div>'
                  f'<div><span class="s-badge lab{cls}">{mark}{txt(ctx, sb, "badge", f"content.submissions[{i}].badge")}</span></div>'
                  f'<div class="s-amt num{amt_cls}">{txt(ctx, sb, "payout", f"content.submissions[{i}].payout")}</div></div>')
-    inner = (_app_topbar(ctx, d, 1)
+    inner = (_ambient_band(ctx, d)
+             + _app_topbar(ctx, d, 1)
              + f'<div class="app-main"><div class="blk-hd"><div class="blk-hd-l">'
              + f'<div class="eyebrow"><i class="mark"></i><span class="lab">{txt(ctx, st_sec, "label", "content.status_section.label")}</span></div>'
              + f'<h2 class="dsp" style="font-size:36px">{txt(ctx, st_sec, "title", "content.status_section.title")}</h2></div>'
@@ -1126,13 +1211,26 @@ def app_login(ctx, d):
                   f'<b>{txt(ctx, k, "title", f"content.cards[{i}].title")}</b>'
                   f'<span class="d">{txt(ctx, k, "line", f"content.cards[{i}].line")}</span></div>')
     cta2 = f'<span class="lnk">{esc(c["cta2"])}<i>→</i></span>' if c.get("cta2") else ""
-    inner = (f'<div class="lg-wm wm">{wordmark(ctx, d, is_dark(colors_of(d)["ground"]), 26)}</div>'
-             f'<div class="lg-l"><div class="eyebrow"><i class="mark"></i><span class="lab">{txt(ctx, c, "eyebrow", "content.eyebrow")}</span></div>'
-             f'<h1 class="dsp" style="font-size:{size}px">{txt(ctx, c, "headline", "content.headline", br=True)}</h1>'
-             f'<p class="sub">{txt(ctx, c, "sub", "content.sub")}</p>'
-             f'<div class="lg-steps">{steps}</div>'
-             f'<div class="acts"><span class="btn">{txt(ctx, c, "cta", "content.cta")}</span>{cta2}</div></div>'
-             f'<div class="lg-r">{panel(ctx, d, 0, 2)}</div>')
+    hero = ctx.image(d, 0)
+    if hero:
+        bg_html = f'<div class="lg-bg"><img src="{esc(hero)}" alt=""><div class="lg-scrim"></div></div>'
+    else:
+        bg_html = f'<div style="position:absolute;right:72px;top:84px;bottom:84px;width:560px">{panel(ctx, d, 0, 2)}</div>'
+    g0 = grammar_of(d)[0]
+    g_svg = f'<div class="hw-g">{g0["svg"]}</div>' if g0 and g0["svg"] else ""
+    hw = c.get("hw_status") or {}
+    hud_html = (f'<div class="lg-hud"><span class="lg-spec lab">{txt(ctx, c, "sensor_spec", "content.sensor_spec")}</span>'
+                f'<div class="hw-card"><div><span class="lab soft">{txt(ctx, c, "device_badge", "content.device_badge")}</span>'
+                f'<div style="font-weight:600;margin-top:3px">{txt(ctx, hw, "title", "content.hw_status.title")}</div>'
+                f'<span class="lab soft" style="font-size:11px">{txt(ctx, hw, "sub", "content.hw_status.sub")}</span></div>{g_svg}</div></div>')
+    inner = (bg_html
+             + f'<div class="lg-wm"><div class="wm">{wordmark(ctx, d, is_dark(colors_of(d)["ground"]), 26)}</div></div>'
+             + f'<div class="lg-l"><div class="eyebrow"><i class="mark"></i><span class="lab">{txt(ctx, c, "eyebrow", "content.eyebrow")}</span></div>'
+             + f'<h1 class="dsp" style="font-size:{size}px">{txt(ctx, c, "headline", "content.headline", br=True)}</h1>'
+             + f'<p class="sub">{txt(ctx, c, "sub", "content.sub")}</p>'
+             + f'<div class="lg-steps">{steps}</div>'
+             + f'<div class="acts"><span class="btn">{txt(ctx, c, "cta", "content.cta")}</span>{cta2}</div></div>'
+             + hud_html)
     w, h = APP_SIZE["login"]
     return inner, w, h
 
@@ -1148,22 +1246,31 @@ def app_mobile(ctx, d):
     for i, b in enumerate(items, 1):
         feat = " feat" if i == 1 else ""
         idx_cls = "n" if i == 1 else "n muted"
-        btn = f'<span class="btn sm" style="width:100%">{txt(ctx, b, "action", f"content.bounties[{i}].action")}</span>' if i == 1 else ""
-        cards += (f'<div class="m-card{feat}"><div class="m-row"><div>'
-                  f'<span class="{idx_cls}">{i:02d}</span> <span class="lab soft">{txt(ctx, b, "meta", f"content.bounties[{i}].meta")}</span>'
-                  f'<h3 class="m-title">{txt(ctx, b, "title", f"content.bounties[{i}].title")}</h3></div>'
-                  f'<b class="dsp num m-pay">{txt(ctx, b, "payout", f"content.bounties[{i}].payout")}</b></div>{btn}</div>')
+        if i == 1:
+            cam = txt(ctx, b, "cam_tag", f"content.bounties[{i}].cam_tag")
+            shot = _mini_thumb(ctx, d, slot=1, level=0, framed=True, cam_tag=cam, cls="m-hero-shot")
+            btn = f'<span class="btn sm" style="width:100%">{txt(ctx, b, "action", f"content.bounties[{i}].action")}</span>'
+            cards += (f'<div class="m-card feat">{shot}<div class="m-row"><div>'
+                      f'<span class="{idx_cls}">{i:02d}</span> <span class="lab soft">{txt(ctx, b, "meta", f"content.bounties[{i}].meta")}</span>'
+                      f'<h3 class="m-title">{txt(ctx, b, "title", f"content.bounties[{i}].title")}</h3></div>'
+                      f'<b class="dsp num m-pay">{txt(ctx, b, "payout", f"content.bounties[{i}].payout")}</b></div>{btn}</div>')
+        else:
+            mini = _mini_thumb(ctx, d, slot=i, level=1, framed=False, cls="m-mini")
+            cards += (f'<div class="m-card"><div class="m-row">{mini}<div style="flex:1;min-width:0">'
+                      f'<span class="{idx_cls}">{i:02d}</span> <span class="lab soft">{txt(ctx, b, "meta", f"content.bounties[{i}].meta")}</span>'
+                      f'<h3 class="m-title">{txt(ctx, b, "title", f"content.bounties[{i}].title")}</h3></div>'
+                      f'<b class="dsp num m-pay">{txt(ctx, b, "payout", f"content.bounties[{i}].payout")}</b></div></div>')
     dock = ""
     for i, label_html in enumerate(_nav_labels(ctx, c)):
         on = " on" if i == 0 else ""
         mark = '<i class="mark"></i>' if i == 0 else ""
         dock += f'<span class="m-tab lab{on}">{mark}{label_html}</span>'
-    inner = (f'<div class="m-top"><div class="wm" style="font-size:18px">{wordmark(ctx, d, is_dark(colors_of(d)["ground"]), 22)}</div>'
-             f'<span class="lab num">{bal}</span></div>'
-             f'<div class="m-hd"><h2 class="dsp" style="font-size:26px">{txt(ctx, s, "title", "content.section.title")}</h2>'
-             f'<span class="lab soft">{badge}</span></div>'
-             f'<div class="m-list">{cards}</div>'
-             f'<div class="m-dock">{dock}</div>')
+    inner = (_ambient_band(ctx, d, cls="m-amb")
+             + f'<div class="m-top"><div class="wm" style="font-size:18px">{wordmark(ctx, d, is_dark(colors_of(d)["ground"]), 22)}</div>'
+             + f'<span class="lab num">{bal}</span></div>'
+             + f'<div class="m-main"><div class="m-hd"><h2 class="dsp" style="font-size:25px">{txt(ctx, s, "title", "content.section.title")}</h2>'
+             + f'<span class="lab soft">{badge}</span></div>{cards}</div>'
+             + f'<div class="m-dock">{dock}</div>')
     w, h = APP_SIZE["mobile"]
     return inner, w, h
 
@@ -1381,7 +1488,7 @@ def device_demo(ctx, d, scope=True):
     dev = device_of(d)
     c = ctx.data.get("content") or {}
     st = next((s for s in (c.get("stats") or []) if isinstance(s, dict) and s.get("value") is not None), {"value": "1", "label": ""})
-    a = panel(ctx, d, 0, 1)
+    a = panel(ctx, d, 1, 1)
     b = (f'<div class="shot dev-{dev}"><div class="panel"><div class="in"><b class="dsp" style="font-size:72px">{esc(st.get("value"))}</b>'
          f'<span class="lab">{esc(st.get("label") or "")}</span></div></div></div>')
     return (f'<div class="c-k" style="margin-top:26px">{esc(ctx.t("device"))} · {esc(ctx.t("dev")[dev])}</div>'
@@ -1398,7 +1505,7 @@ def images_block(ctx, d, scope=True):
         for i, u in imgs[:6]:
             it = (d.get("images") or [])[i]
             cap = it.get("caption") if isinstance(it, dict) else ""
-            cells += f'<div><img src="{esc(u)}" alt="" style="width:100%;display:block;background:#fff"><div class="c-note">{esc(cap or "")}</div></div>'
+            cells += f'<div><img src="{esc(u)}" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff"><div class="c-note">{esc(cap or "")}</div></div>'
         out += f'<div class="c-g3" style="margin-top:16px">{cells}</div>'
     else:
         out += (f'<div class="sk live flat {scope_cls(d, scope)}" style="margin-top:16px;max-width:520px"><div class="gcell">'
@@ -1753,9 +1860,12 @@ content
                               或 {{on_light: 路径, on_dark: 路径, scale: 1}}。
                               只写路径时当作浅底用的版本；某一面没有可用的版本，就改用 wordmark 的文字
   nav[]、device_badge          顶部三栏标签文字与配对设备状态标签
+  sensor_spec、hw_status{{title, sub}}   登录页光学参数条与眼镜硬件连接浮卡
   eyebrow、headline、sub、cta、cta2、cards[]{{title, line}}   登录与三步引导页
-  section{{label, title, line}}、bounties[]{{title, meta, steps, payout, unit, action}}   任务大厅（桌面与手机）
-  status_section{{label, title, line}}、stats[]{{value, label}}、submissions[]{{kind, title, meta, badge, payout}}   我的状态与数据管线
+  section{{label, title, line}}   任务大厅区块标题与说明
+  bounties[]{{title, meta, fill, cam_tag, steps[], payout, unit, action}}   任务列表（cam_tag 与 steps[] 展示于首条推荐任务）
+  status_section{{label, title, line}}、stats[]{{value, label, detail}}   状态页标题与三项核心指标卡
+  submissions[]{{kind, slot, title, meta, gate, badge, payout}}   采集验片流水（kind: live | ready | retry；slot 对应 images 下标）
 
 directions[]
   key、name、idea、for         标识、名字、一句话、为谁
@@ -1780,7 +1890,7 @@ directions[]
   device                      取景装置：{e("device")}
   grammar[]                   {{label, name, note, svg}}；label：primitive | module | layer
                               svg 里的颜色写变量：var(--ink)、var(--ink-soft)、var(--accent)、var(--ground)、var(--ground-alt)、var(--hairline)
-  images[]                    {{src, caption}}；第 0 张用于登录引导页主视窗，第 1~4 张依次用于任务与状态列表缩略框
+  images[]                    {{src, caption}}；第 0 张为 16:9 全幅主视觉与顶栏氛围底图，第 1~5 张为 3:2 任务实拍缩略图
   image_family                图的家族，一句话
   image_recipe                {{subject, material, background, color_lock, format, negative, tool, cost}}
   rules                       {{use[], avoid[]}}

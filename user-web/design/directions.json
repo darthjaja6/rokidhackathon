@@ -11,7 +11,7 @@
       "note": "面向拥有 Rokid Glasses 的个人采集者（C 端）：免手持录制 35–60 秒第一视角家务与精细操作视频，经两级自动质检后入库具身智能训练集。"
     },
     "values": [
-      "把拧螺丝、压咖啡粉、理线、洗碗等日常双手操作，拆成单笔明码标价（$3.80–$8.00）的可认领悬赏单。",
+      "把拧螺丝、压咖啡粉、理线、洗碗等日常双手操作，拆成单笔明码标价（$4.50–$8.00）的可认领悬赏单。",
       "把复杂采集规范压成眼镜 480×640 光学波导上的三步提示，双手解放操作，说一句 Done 自动上传。",
       "把人工审片变成 OpenCV 视野检测加 VLM 步骤核验的两级管线，每条录像实时展示审片进度与入库结算状态。"
     ],
@@ -50,6 +50,11 @@
     "wordmark": "ROKID // BOUNTY",
     "nav": ["Bounties", "My Status", "Glasses"],
     "device_badge": "RKD-884A · 94%",
+    "sensor_spec": "109° FOV · 200Hz IMU · Shutter ≤ 1/500s",
+    "hw_status": {
+      "title": "Rokid Glasses Paired",
+      "sub": "Waveguide 480×640 HUD · Ready"
+    },
     "eyebrow": "First-person robotics bounties",
     "headline": "Turn everyday tasks into robot data.",
     "sub": "Follow three HUD prompts on Rokid Glasses and earn per verified clip.",
@@ -71,15 +76,17 @@
       { "title": "Get Paid", "line": "Auto-verified clips settle instantly." }
     ],
     "stats": [
-      { "value": "$86.40", "label": "Total Earned" },
-      { "value": "14", "label": "Verified Clips" },
-      { "value": "94%", "label": "QC Pass Rate" }
+      { "value": "$86.40", "label": "Total Earned", "detail": "+$20.70 today · Instant payout" },
+      { "value": "14", "label": "Verified Clips", "detail": "LeRobot v2 · 3D hand trajectory" },
+      { "value": "94%", "label": "QC Pass Rate", "detail": "OpenCV + VLM two-stage gate" }
     ],
     "bounties": [
       {
         "title": "Fasten Precision M3 Screws",
         "meta": "60s · 18 slots left",
-        "steps": "HUD: 01 Hold module steady · 02 Tighten M3 screw · 03 Say Done",
+        "fill": 78,
+        "cam_tag": "REC · 60s · 109° POV",
+        "steps": ["01 Hold module steady", "02 Tighten M3 screw", "03 Say Done"],
         "payout": "$8.00",
         "unit": "Per clip",
         "action": "Send to Glasses"
@@ -87,6 +94,7 @@
       {
         "title": "Tamp & Lock Espresso Portafilter",
         "meta": "50s · 24 slots left",
+        "fill": 76,
         "payout": "$7.50",
         "unit": "Per clip",
         "action": "Select →"
@@ -94,6 +102,7 @@
       {
         "title": "Route & Plug Braided Patch Cables",
         "meta": "40s · 41 slots left",
+        "fill": 66,
         "payout": "$5.60",
         "unit": "Per clip",
         "action": "Select →"
@@ -101,6 +110,7 @@
       {
         "title": "Wash & Rack Ceramic Dishes",
         "meta": "45s · 58 slots left",
+        "fill": 71,
         "payout": "$4.50",
         "unit": "Per clip",
         "action": "Select →"
@@ -109,22 +119,28 @@
     "submissions": [
       {
         "kind": "live",
+        "slot": 1,
         "title": "Fasten Precision M3 Screws",
         "meta": "Today 20:42 · 60s · 200Hz IMU synced",
+        "gate": "Gate 1: 109° FOV ✓  →  Gate 2: VLM step check…",
         "badge": "Validating · VLM step check",
         "payout": "$8.00"
       },
       {
         "kind": "ready",
+        "slot": 2,
         "title": "Tamp & Lock Espresso Portafilter",
         "meta": "Today 20:15 · LeRobot v2 #104",
+        "gate": "Gate 1: 109° FOV ✓  →  Gate 2: VLM verified ✓",
         "badge": "Dataset ready · Paid",
         "payout": "+$7.50"
       },
       {
         "kind": "retry",
+        "slot": 5,
         "title": "Fold Long-Sleeve Jacket",
         "meta": "Yesterday · Hands left 109° FOV (00:09)",
+        "gate": "Gate 1: 109° FOV ✗  ·  Hands left frame at 00:09",
         "badge": "Needs re-record",
         "payout": "$0.00"
       }
@@ -201,36 +217,43 @@
           "svg": "<svg viewBox='0 0 480 480' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.6'><g stroke='var(--hairline)' stroke-width='1'><path d='M40 120h400M40 240h400M40 360h400M120 40v400M240 40v400M360 40v400'/></g><path d='M52 108V64l24-24h60M428 108V64l-24-24h-60M52 372v44l24 24h60M428 372v44l-24 24h-60' stroke-width='2.2'/><path d='M138 356l48-84 54-26 68-62M186 272l58 18 64-12M186 272l-26-66 38-44' stroke-width='2'/><g fill='var(--ground-alt)'><rect x='131' y='349' width='14' height='14'/><rect x='179' y='265' width='14' height='14'/><rect x='233' y='239' width='14' height='14'/><rect x='237' y='283' width='12' height='12'/><rect x='191' y='155' width='12' height='12'/></g><rect x='298' y='174' width='20' height='20' fill='var(--accent)' stroke='none'/><path d='M286 184h-22M338 184h-22M308 162v-22M308 226v-22' stroke='var(--accent)' stroke-width='1.6'/></svg>"
         }
       ],
-      "images": [],
-      "image_family": "高对比暗调第一视角双手操作实拍图，套在带刻度（ticks）的直角取景框内；机制说明一律用折线几何矢量图。",
+      "images": [
+        { "src": "assets/A/hero.jpg", "caption": "主视觉（16:9）：暗调碳素工作台上的智能眼镜与精密机械手模组，单点赛博黄指示灯" },
+        { "src": "assets/A/screw.jpg", "caption": "任务 01 · Fasten M3 Screws（109° POV 高对比暗调实拍）" },
+        { "src": "assets/A/coffee.jpg", "caption": "任务 02 · Tamp Espresso Portafilter（暗色不锈钢吧台与单点黄光）" },
+        { "src": "assets/A/cable.jpg", "caption": "任务 03 · Route Braided Patch Cables（黑曜机柜与赛博黄理线扣）" },
+        { "src": "assets/A/dishes.jpg", "caption": "任务 04 · Wash & Rack Ceramic Dishes（暗灰水槽与哑光黑陶盘）" },
+        { "src": "assets/A/jacket.jpg", "caption": "验片回放 · Fold Long-Sleeve Jacket（机能风冲锋衣折叠实拍）" }
+      ],
+      "image_family": "高对比暗调碳素台面实拍套图（1 张右侧构图 16:9 硬件主视觉 + 5 张 109° 第一视角双手操作图），冷白顶光勾勒边缘，仅留单点赛博黄微光，主任务套入刻度（ticks）取景框。",
       "image_recipe": {
-        "subject": "Rokid Glasses 109° 第一视角俯拍：双手在桌面完成单一精细动作（拧 M3 螺丝、压咖啡粉、插拔线束），无人物正脸。",
-        "material": "深色工业工作台面，冷白顶光勾勒手部与金属工具边缘，背景克制压暗。",
-        "background": "暗灰碳素台面（#0b0f17 调性），无杂乱霓虹招牌与多余文字。",
-        "color_lock": "冷白高光 + 深灰暗部，画面中最多允许一处微弱暖黄指示灯呼应 #fcee09。",
-        "format": "3:2 横画幅，双手居中占画面 60%，四周留出安全裁切区。",
-        "negative": "禁止多色赛博霓虹字招牌、禁止卡通渲染、禁止模糊运动拖影、禁止手指出画。",
-        "tool": "方向锁定后统一生成 6 张任务实拍风配图",
-        "cost": "当前阶段 $0（使用同构矢量图形对比风格）"
+        "subject": "主视觉为智能眼镜与机械关节同台静物（主体偏右 55%，左侧留纯黑负空间承托标题）；配图为 109° 第一视角俯拍双手精细动作，无人物正脸。",
+        "material": "碳纤维与哑光黑阳极氧化金属台面，冷白硬质顶光勾勒手部与工具棱角。",
+        "background": "深曜石暗灰台面（#080a0f–#111621），严控明度以衬托前景文字与列表层级。",
+        "color_lock": "冷白高光 + 深炭暗部，每张图最多允许一处微弱暖黄指示灯或标贴呼应 #fcee09。",
+        "format": "主视觉 16:9（1600×900，左留白右主体），任务缩略图 3:2（960×640，双手居中占 60%）。",
+        "negative": "无多色霓虹招牌、无画中文字与相机电池水印、无运动模糊、无卡通感。",
+        "tool": "AI 图像生成模型成套生成 6 张颜色锁实拍图（已落地于 design/assets/A/）",
+        "cost": "已完成全套 6 张出图并压缩入库（共 ~520 KB）"
       },
       "rules": {
         "use": [
           "赛博黄（#fcee09）只给头号主按钮、激活标签点、栏目标记与首条激活任务，每屏不超过 5 处。",
           "所有赏金金额、秒数、剩余名额一律用 JetBrains Mono 等宽对齐（tabular-nums）。",
           "全局 0px 直角与 2px 利落边线，强化硬核终端机械感。",
-          "列表只突出赏金金额与动作标题，次要说明退到次字色。"
+          "全幅主视觉叠左向实底渐变遮罩，保证左侧标题与三步引导拥有 AAA 级对比度。"
         ],
         "avoid": [
-          "严禁同时堆砌青色、荧光绿、洋红等多种霓虹色（彻底告别杂乱灯牌感）。",
-          "严禁大面积黄色背景或超过三个词的黄色正文。",
-          "严禁毛玻璃发光雾气、柔和圆角卡片与弥散彩色阴影。",
-          "严禁把刻度线铺满整页背景当壁纸。"
+          "青色、荧光绿、洋红等多种霓虹色混用（告别杂乱灯牌感）",
+          "大面积黄色背景或超过三个词的黄色正文",
+          "柔和圆角卡片与弥散彩色发光阴影",
+          "在实拍配图内嵌任何文字或杂乱街景背景"
         ]
       },
       "hits": {
         "Crisp": "0px 直角切面与高反差黑白字，毫无拖泥带水的柔光。",
         "Priced": "赛博黄与超大等宽数字把单笔赏金推到绝对视觉中心。",
-        "Tactile": "刻度准星与实心高压黄主按钮，带街机悬赏终端的按键反馈感。",
+        "Tactile": "刻度准星、实拍金属器械质感与实心高压黄主按钮形成强烈按键反馈。",
         "Restrained": "砍掉多余副色，单强调色让赛博风既燃又干净。"
       }
     },
@@ -304,35 +327,42 @@
           "svg": "<svg viewBox='0 0 480 480' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.15'><path d='M240 28v424M28 240h424' stroke='var(--hairline)'/><circle cx='240' cy='240' r='184'/><circle cx='240' cy='240' r='144' stroke='var(--hairline)'/><circle cx='240' cy='240' r='96' stroke='var(--hairline)' stroke-dasharray='2 5'/><path d='M124 316C156 232 204 196 240 196s84 36 116 120' stroke-width='1.6'/><path d='M156 344c26-52 54-76 84-76s58 24 84 76' stroke='var(--ink-soft)'/><circle cx='124' cy='316' r='4' fill='var(--ink)' stroke='none'/><circle cx='356' cy='316' r='4' fill='var(--ink)' stroke='none'/><circle cx='240' cy='196' r='6.5' fill='var(--accent)' stroke='none'/><circle cx='240' cy='196' r='16' stroke='var(--accent)' stroke-width='1'/></svg>"
         }
       ],
-      "images": [],
-      "image_family": "高明度无影实验室风格第一视角实拍（浅灰亚光台面、柔和漫射顶光、干净双手与器物），配极细圆环几何图。",
+      "images": [
+        { "src": "assets/B/hero.jpg", "caption": "主视觉（16:9）：无影白瓷实验台上的智能眼镜与白色精密仿生灵巧手，钴蓝光学基准点" },
+        { "src": "assets/B/screw.jpg", "caption": "任务 01 · Fasten M3 Screws（喷砂银铝模组与钴蓝垫圈无影实拍）" },
+        { "src": "assets/B/coffee.jpg", "caption": "任务 02 · Tamp Espresso Portafilter（极简白色石材台面与银色压粉器）" },
+        { "src": "assets/B/cable.jpg", "caption": "任务 03 · Route Braided Patch Cables（银灰面板与白色编织线束）" },
+        { "src": "assets/B/dishes.jpg", "caption": "任务 04 · Wash & Rack Ceramic Dishes（洁净无影白瓷碗碟归位）" },
+        { "src": "assets/B/jacket.jpg", "caption": "验片回放 · Fold Long-Sleeve Jacket（浅云灰科技面料平整折叠）" }
+      ],
+      "image_family": "高明度无影外科实验室套图（1 张 16:9 白色仿生机械与眼镜静物主视觉 + 5 张柔光漫射第一视角实拍），喷砂铝与哑光白瓷材质，配极细同心校准环。",
       "image_recipe": {
-        "subject": "109° 第一视角俯拍双手操作精密物件或洁净餐具，构图对称克制。",
-        "material": "浅灰阳极氧化铝或哑光白石材台面，Apple 产品摄影级柔和漫射光，无硬阴影。",
-        "background": "纯净冷白/浅雾灰背景（#eaedf2 调性），零杂物。",
-        "color_lock": "低饱和中性灰白黑为主，仅器物局部保留自然金属本色。",
-        "format": "3:2 横画幅，大留白，主体占画面 50%。",
-        "negative": "禁止暗黑霓虹、禁止高饱和彩色道具、禁止脏乱厨房背景、禁止眩光特效。",
-        "tool": "方向锁定后统一生成 6 张任务实拍风配图",
-        "cost": "当前阶段 $0（使用同构矢量图形对比风格）"
+        "subject": "主视觉为白瓷建筑台面右侧的智能眼镜与白色仿生机械手，左侧大面积纯净瓷白承托排版；配图为无影顶光下的双手精细动作。",
+        "material": "珠光喷砂阳极氧化铝与哑光白可丽耐台面，Apple 产品摄影级大柔光箱漫射顶光。",
+        "background": "纯净外科瓷白与雾灰（#f5f6f8–#eaedf2），零背景杂物。",
+        "color_lock": "高调白、银灰与曜石黑细节，单点光学钴蓝（#0b57d0）呼应校准点。",
+        "format": "主视觉 16:9（1600×900），任务缩略图 3:2（960×640）。",
+        "negative": "无暗黑霓虹、无高饱和杂色道具、无生硬浓重阴影、无画内文字。",
+        "tool": "AI 图像生成模型成套生成 6 张高调实验室实拍图（已落地于 design/assets/B/）",
+        "cost": "已完成全套 6 张出图并压缩入库（共 ~440 KB）"
       },
       "rules": {
         "use": [
           "大面积外科瓷白（#f5f6f8）与阳极雾灰（#eaedf2）拉开安静层级，主按钮用纯曜石黑（#111318）。",
-          "光学钴蓝（#0b57d0）只做极小的校准圆点、序号与当前校验标记。",
+          "光学钴蓝（#0b57d0）只做极小的校准圆点、首条编号与进度细轨。",
           "标题用常规大小写配 500 字重，靠字号反差和留白建立秩序，不靠粗体大吼。",
-          "卡片用次底色轻托（fill），选中态仅加 1px 曜石黑细边。"
+          "高调摄影图融入顶栏与登录页背景，用瓷白线性遮罩无缝过渡至界面底色。"
         ],
         "avoid": [
-          "严禁厚重投影、彩色渐变背景与炫光特效。",
-          "严禁全大写粗体口号式标题。",
-          "严禁在白色页面中混入暗黑霓虹风配图。",
-          "严禁引入红黄绿多色状态标签破坏单色实验室秩序。"
+          "厚重投影、彩色渐变背景与霓虹眩光特效",
+          "全大写粗体口号式标题",
+          "在浅白界面混入暗黑杂乱配图",
+          "红黄绿多色状态标签破坏单色实验室秩序"
         ]
       },
       "hits": {
         "Focused": "大留白加居中单栏，注意力自然落在任务赏金与操作上。",
-        "Monochrome-First": "黑白灰完成 98% 的信息层级，极其耐看。",
+        "Monochrome-First": "瓷白、银灰与曜石黑完成 98% 的视觉体积，极具高科纯净感。",
         "Hairline": "1px 建筑级细线与同心校准环，尽显《西部世界》精密感。",
         "Tabular": "IBM Plex Mono 让每一笔美金结算像科学实验报告一样严谨。"
       }
@@ -407,34 +437,41 @@
           "svg": "<svg viewBox='0 0 480 480' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.4'><polygon points='240,68 404,152 404,332 240,416 76,332 76,152' stroke='var(--hairline)'/><path d='M240 68v180M404 152 240 248 76 152' stroke='var(--hairline)'/><polygon points='240,128 344,182 344,298 240,352 136,298 136,182'/><path d='M162 284c28-56 64-78 96-54s42 30 68-18' stroke='var(--accent)' stroke-width='2.5'/><circle cx='162' cy='284' r='5' fill='var(--ink)' stroke='none'/><circle cx='326' cy='212' r='6.5' fill='var(--accent)' stroke='none'/></svg>"
         }
       ],
-      "images": [],
-      "image_family": "带微弱单绿光学基准框的第一视角实拍截图，与等轴测三维空间线框图同属一套光学仪器家族。",
+      "images": [
+        { "src": "assets/C/hero.jpg", "caption": "主视觉（16:9）：光学面包板上的 Rokid 智能眼镜，镜片泛起 #2ee57d 单绿衍射波导微光" },
+        { "src": "assets/C/screw.jpg", "caption": "任务 01 · Fasten M3 Screws（光学实验孔板与单绿激光基准点）" },
+        { "src": "assets/C/coffee.jpg", "caption": "任务 02 · Tamp Espresso Portafilter（镁合金深灰台面与单绿状态指示灯）" },
+        { "src": "assets/C/cable.jpg", "caption": "任务 03 · Route Braided Patch Cables（精密仪器背板理线与翠绿标识环）" },
+        { "src": "assets/C/dishes.jpg", "caption": "任务 04 · Wash & Rack Ceramic Dishes（哑光石板水槽与冷调高速快门实拍）" },
+        { "src": "assets/C/jacket.jpg", "caption": "验片回放 · Fold Long-Sleeve Jacket（深石墨工作台服装折叠采集）" }
+      ],
+      "image_family": "光学面包板与镁合金暗调实验室实拍套图（1 张 16:9 衍射光波导眼镜主视觉 + 5 张高速快门第一视角操作图），仅带极细微 #2ee57d 单绿激光基准反光。",
       "image_recipe": {
-        "subject": "第一视角双手精细操作实拍，边缘自然干净，突出手指关节与工具咬合面。",
-        "material": "哑光深灰台面与真实自然室内光，清晰锐利（高速快门无动态模糊）。",
-        "background": "中性深灰工作区。",
-        "color_lock": "低饱和自然实拍色，仅搭配界面层的 #2ee57d 波导绿框线。",
-        "format": "3:2 横画幅。",
-        "negative": "禁止赛博紫红霓虹、禁止插画卡通元素。",
-        "tool": "方向锁定后统一生成 6 张任务实拍风配图",
-        "cost": "当前阶段 $0（使用同构矢量图形对比风格）"
+        "subject": "主视觉为精密光学平台右侧的智能眼镜与衍射波导镜片绿光，左侧深墨绿负空间；配图为高速快门清晰定格的双手操作。",
+        "material": "黑色阳极氧化光学面包板与镁合金机身质感，冷调中性顶光。",
+        "background": "深石墨镜片黑底（#0b0f0d–#131a16）。",
+        "color_lock": "低饱和石墨灰与冷白金属高光，仅镜片或单颗微距指示灯呈现 #2ee57d 波导绿。",
+        "format": "主视觉 16:9（1600×900），任务缩略图 3:2（960×640）。",
+        "negative": "无紫红赛博霓虹、无模糊绿雾光晕、无画内文字与廉价全息特效。",
+        "tool": "AI 图像生成模型成套生成 6 张光学仪器风实拍图（已落地于 design/assets/C/）",
+        "cost": "已完成全套 6 张出图并压缩入库（共 ~525 KB）"
       },
       "rules": {
         "use": [
-          "波导绿（#2ee57d）直接呼应 Rokid Glasses 真机单绿 HUD，只标定关键序号与激活态。",
-          "列表用顶边规则线（rule）划分，省掉多余外框，像平视显示器一样通透。",
+          "波导绿（#2ee57d）直接呼应 Rokid Glasses 真机单绿 HUD，只标定关键序号、取景细框与进度细线。",
+          "列表用顶边规则线（rule）划分，省掉笨重外框，像平视显示器一样通透。",
           "按钮用 1.5px 线框（outline），保持轻巧的光学仪器手感。"
         ],
         "avoid": [
-          "不用发光模糊（text-shadow / box-shadow glow）模仿廉价科幻全息。",
-          "不用波导绿做大面积卡片底色。",
-          "不混用圆润消费级插画。"
+          "发光模糊（text-shadow / box-shadow glow）模仿廉价科幻全息",
+          "用波导绿做大面积卡片底色",
+          "混用圆润消费级插画或暖黄家居背景"
         ]
       },
       "hits": {
-        "Framed": "1px 细框装置与单绿信号直接源自眼镜真机波导视窗。",
+        "Framed": "1px 细框装置、波导镜片主视觉与单绿信号直接源自眼镜真机视窗。",
         "Hands-Free": "通透的规则线列表省去视觉干扰，一眼扫完即刻投送到眼镜。",
-        "Verified": "两道质检门直接化成核心图形语法。"
+        "Verified": "两道质检门直接化成核心图形语法与流水轨。"
       }
     },
 
@@ -508,27 +545,35 @@
           "svg": "<svg viewBox='0 0 480 480' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.4'><rect x='64' y='84' width='352' height='92' rx='12' fill='var(--ground-alt)'/><rect x='64' y='194' width='352' height='92' rx='12' stroke='var(--hairline)'/><rect x='64' y='304' width='352' height='92' rx='12' stroke='var(--hairline)'/><circle cx='104' cy='130' r='7' fill='var(--accent)' stroke='none'/><path d='M128 122h140M128 140h88' stroke-width='2'/><path d='M332 130h52' stroke-width='3'/><path d='M104 240h152M340 240h44M104 350h128M340 350h44' stroke='var(--ink-soft)'/></svg>"
         }
       ],
-      "images": [],
-      "image_family": "干净暗调桌面实拍配圆角细边裁切，与系统级线性时序图一致。",
+      "images": [
+        { "src": "assets/D/hero.jpg", "caption": "主视觉（16:9）：Apple Pro 级深空拉丝钛金属桌面上的智能眼镜与关节模组，冰川蓝边缘反光" },
+        { "src": "assets/D/screw.jpg", "caption": "任务 01 · Fasten M3 Screws（深空灰 CNC 钛金属外壳精密锁付）" },
+        { "src": "assets/D/coffee.jpg", "caption": "任务 02 · Tamp Espresso Portafilter（深空钛黑浓缩机与拉丝钢手柄）" },
+        { "src": "assets/D/cable.jpg", "caption": "任务 03 · Route Braided Patch Cables（石墨灰雷电接口面板与编织线）" },
+        { "src": "assets/D/dishes.jpg", "caption": "任务 04 · Wash & Rack Ceramic Dishes（暗灰石英石水槽与石板灰陶瓷盘）" },
+        { "src": "assets/D/jacket.jpg", "caption": "验片回放 · Fold Long-Sleeve Jacket（深空灰羊毛混纺外套平整折叠）" }
+      ],
+      "image_family": "Apple Pro 深空拉丝钛金属桌面实拍套图（1 张 16:9 硬件静物主视觉 + 5 张柔和顶光第一视角操作图），圆角细边裁切，带克制的 #38bdf8 冰川蓝金属边缘反光。",
       "image_recipe": {
-        "subject": "第一视角双手操作桌面物件，构图平衡自然。",
-        "material": "深空灰桌面与自然柔和室内灯光。",
-        "background": "整洁深色桌面（#151922 调性）。",
-        "color_lock": "中性暗调，避免高饱和霓虹环境光。",
-        "format": "3:2 横画幅。",
-        "negative": "禁止故障艺术特效、禁止霓虹灯牌。",
-        "tool": "方向锁定后统一生成 6 张任务实拍风配图",
-        "cost": "当前阶段 $0（使用同构矢量图形对比风格）"
+        "subject": "主视觉为深空灰拉丝金属桌面右侧的智能眼镜与钛金属转轴，左侧留空；配图为自然平衡的桌面双手操作。",
+        "material": "拉丝钛金属、深空灰阳极氧化铝与静谧漫射棚拍光。",
+        "background": "整洁深色工作室台面（#0c0e13–#151922）。",
+        "color_lock": "深空钛灰与星光白金属高光，局部单道冰川蓝（#38bdf8）镜面轮廓光。",
+        "format": "主视觉 16:9（1600×900），任务缩略图 3:2（960×640）。",
+        "negative": "无赛博故障特效、无杂乱彩色灯带、无画内文字。",
+        "tool": "AI 图像生成模型成套生成 6 张深空钛金属实拍图（已落地于 design/assets/D/）",
+        "cost": "已完成全套 6 张出图并压缩入库（共 ~500 KB）"
       },
       "rules": {
         "use": [
           "星光白实心主按钮（#eef1f6）配深空钛黑字，干脆利落。",
-          "冰川蓝（#38bdf8）是唯一新增信号色，只标当前同步或核验节点。",
+          "冰川蓝（#38bdf8）是唯一信号色，只标当前同步节点、首条任务进度细轨与核验标记。",
           "10px 连续圆角与常规大小写标签，零学习成本。"
         ],
         "avoid": [
-          "去掉现有原型里的黄/青/绿/红四色混用。",
-          "去掉按钮切角与背景噪点纹理。"
+          "黄/青/绿/红四色混用破坏深色安静感",
+          "按钮斜切角与重度背景噪点纹理",
+          "高饱和霓虹环境光配图"
         ]
       },
       "hits": {

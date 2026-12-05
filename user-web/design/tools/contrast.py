@@ -108,7 +108,9 @@ def table(title, rows):
     w0 = max([width(r[0]) for r in rows] + [4])
     for name, fg, bg, r, need, hard in rows:
         if r is None:
-            print(f"  {pad(name, w0)}  {fg} / {bg}  认不出色值，跳过")
+            if hard:
+                failed = True
+            print(f"  {'✗' if hard else '·'} {pad(name, w0)}  {fg} / {bg}  认不出色值")
             continue
         bad = hard and r < 4.5
         failed = failed or bad
@@ -117,7 +119,7 @@ def table(title, rows):
     return failed
 
 
-def role_rows(c, extra_on_accent=None):
+def role_rows(c, accent_btn=False):
     """c: {角色: 色值文字}。按角色出要查的组合。"""
     def r(fg, bg):
         a, b = parse_color(c.get(fg, "")), parse_color(c.get(bg, ""))
@@ -136,7 +138,12 @@ def role_rows(c, extra_on_accent=None):
     if "accent" in c and "ground_alt" in c:
         rows.append(("强调 / 次底", c["accent"], c["ground_alt"], r("accent", "ground_alt"), "当文字用要 4.5", False))
     if "on_accent" in c and "accent" in c:
-        rows.append(("强调色上的字", c["on_accent"], c["accent"], r("on_accent", "accent"), "用到才要 4.5", False))
+        rows.append(("强调色上的字", c["on_accent"], c["accent"], r("on_accent", "accent"), "至少 4.5" if accent_btn else "用到才要 4.5", accent_btn))
+    elif accent_btn and "accent" in c and "ground" in c and "ink" in c:
+        rg, ri = r("ground", "accent"), r("ink", "accent")
+        use_g = rg is not None and (ri is None or rg >= ri)
+        fg_val, best = (c["ground"], rg) if use_g else (c["ink"], ri)
+        rows.append(("强调色上的字", fg_val, c["accent"], best, "至少 4.5", True))
     return rows
 
 
@@ -206,7 +213,8 @@ def from_json(path, key=None):
     failed = False
     for d in dirs:
         c = {k.replace("-", "_"): v for k, v in (d.get("colors") or {}).items() if not k.startswith("_")}
-        failed = table(f"{path} · 方向 {d.get('key', '?')} {d.get('name', '')}", role_rows(c)) or failed
+        accent_btn = (d.get("shape") or {}).get("button") == "accent"
+        failed = table(f"{path} · 方向 {d.get('key', '?')} {d.get('name', '')}", role_rows(c, accent_btn=accent_btn)) or failed
         print()
     return failed
 

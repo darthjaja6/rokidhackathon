@@ -142,78 +142,108 @@ table.c-t code{font:12px var(--c-mono);color:#444}
 .sk .wm{font-family:var(--font-display);font-weight:var(--weight-display);font-size:22px;letter-spacing:var(--tracking-tight);text-transform:var(--case-display);white-space:nowrap;line-height:1}
 .sk .logo{display:block;width:auto;max-width:320px;object-fit:contain;object-position:left center}
 .mock .eyebrow{display:flex;align-items:center;gap:10px}
+/* 氛围背景大图与仪器细网格层 */
+.mock .amb{position:absolute;left:0;right:0;top:0;height:340px;overflow:hidden;pointer-events:none}
+.mock .amb img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:right 68%;opacity:.36}
+.mock .amb::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--hairline) 1px,transparent 1px),linear-gradient(90deg,var(--hairline) 1px,transparent 1px);background-size:64px 64px;opacity:.24}
+.mock .amb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,var(--ground) 42%,color-mix(in srgb,var(--ground) 72%,transparent) 58%,color-mix(in srgb,var(--ground) 28%,transparent) 82%,var(--ground) 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 22%,transparent) 0%,var(--ground) 95%)}
 /* 产品顶栏 + 居中 Tab */
-.mock .app-top{position:absolute;left:72px;right:72px;top:0;height:84px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:var(--hair) solid var(--hairline)}
-.mock .tabs{display:inline-flex;align-items:center;gap:6px;padding:5px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .app-top{position:absolute;left:72px;right:72px;top:0;height:82px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:var(--hair) solid var(--hairline);z-index:2}
+.mock .tabs{display:inline-flex;align-items:center;gap:6px;padding:5px;background:color-mix(in srgb,var(--ground-alt) 88%,transparent);backdrop-filter:blur(12px);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
 .mock .tab{padding:9px 22px;border-radius:var(--radius);color:var(--ink-soft);display:inline-flex;align-items:center;gap:8px}
 .mock .tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
-.mock .dev-pill{justify-self:end;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .top-r{justify-self:end;display:inline-flex;align-items:center;gap:10px}
+.mock .dev-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;background:color-mix(in srgb,var(--ground) 80%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
 .mock .dev-pill i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
 /* 居中单区块容器 */
-.mock .app-main{position:absolute;left:190px;right:190px;top:102px;bottom:40px;display:flex;flex-direction:column;gap:16px}
-.mock .blk-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:12px;border-bottom:var(--hair) solid var(--hairline)}
+.mock .app-main{position:absolute;left:156px;right:156px;top:102px;bottom:36px;display:flex;flex-direction:column;gap:16px;z-index:2}
+.mock .blk-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:14px;border-bottom:var(--hair) solid var(--hairline)}
 .mock .blk-hd-l{display:flex;flex-direction:column;gap:8px}
+/* 细微进度条与步骤胶囊 */
+.mock .sbar{display:inline-block;width:64px;height:4px;background:var(--hairline);border-radius:2px;overflow:hidden;vertical-align:middle}
+.mock .sbar i{display:block;height:100%;background:var(--ink)}
+.mock .b-row.feat .sbar i{background:var(--accent)}
+.mock .step-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mock .sp-pill{font-family:var(--font-mono);font-size:11px;letter-spacing:.02em;padding:4px 9px;background:var(--ground);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft);white-space:nowrap}
 /* 任务大厅列表 */
-.mock .b-list{display:flex;flex-direction:column;gap:10px}
-.mock .b-row{display:grid;grid-template-columns:88px 1fr auto 168px;gap:24px;align-items:center;padding:14px 20px}
-.mock.card-rule .b-row{padding:14px 4px;border-bottom:var(--hair) solid var(--hairline)}
-.mock.card-rule .b-row.feat{padding:16px 20px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--hairline)}
+.mock .b-list{display:flex;flex-direction:column;gap:11px}
+.mock .b-row{display:grid;grid-template-columns:132px 1fr auto 164px;gap:22px;align-items:center;padding:12px 18px;background:color-mix(in srgb,var(--ground) 90%,var(--ground-alt))}
+.mock .b-row.feat{grid-template-columns:244px 1fr auto 176px;padding:16px 20px}
+.mock.card-rule .b-row{padding:12px 6px;background:transparent;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .b-row.feat{padding:16px 20px;background:color-mix(in srgb,var(--ground-alt) 92%,transparent);border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--hairline)}
 .mock.card-fill .b-row{background:var(--ground-alt);border-radius:var(--radius)}
-.mock.card-fill .b-row.feat{padding:16px 20px;border:var(--rule) solid var(--ink)}
-.mock.card-box .b-row{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
-.mock.card-box .b-row.feat{padding:16px 20px;background:var(--ground-alt);border:var(--rule) solid var(--ink)}
-.mock .b-thumb{position:relative;width:88px;height:56px;flex:none}
+.mock.card-fill .b-row.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock.card-box .b-row{background:color-mix(in srgb,var(--ground) 86%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .b-row.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock .b-thumb{position:relative;width:132px;height:82px;flex:none}
+.mock .b-row.feat .b-thumb{width:244px;height:146px}
 .mock .b-thumb .quiet{border:var(--hair) solid var(--hairline);--accent:var(--ink-soft)}
 .mock .b-thumb .gfx{inset:14%}
-.mock .b-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mock .cam-chip{position:absolute;left:8px;top:8px;z-index:2;padding:4px 8px;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:color-mix(in srgb,var(--ground) 84%,transparent);backdrop-filter:blur(6px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.mock .b-info{display:flex;flex-direction:column;gap:5px;min-width:0}
 .mock .b-meta{display:flex;align-items:center;gap:10px}
-.mock .b-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:23px;line-height:1.18}
-.mock .b-steps{font-size:14px;color:var(--ink-soft);margin-top:2px}
-.mock .b-pay{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-right:6px}
-.mock .b-pay b{font-size:38px;line-height:1;letter-spacing:-.03em}
-.mock .b-row.feat .b-pay b{font-size:42px}
+.mock .b-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:21px;line-height:1.18}
+.mock .b-row.feat .b-title{font-size:26px}
+.mock .b-pay{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-right:6px}
+.mock .b-pay b{font-size:36px;line-height:1;letter-spacing:-.03em}
+.mock .b-row.feat .b-pay b{font-size:46px}
 .mock .b-act{display:flex;justify-content:flex-end}
-.mock .b-go{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink)}
+.mock .b-go{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink);background:var(--ground)}
 /* 我的状态与数据管线 */
-.mock .st-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:22px 26px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
-.mock .st-kpi{display:flex;flex-direction:column;gap:8px;padding-left:22px;border-left:var(--hair) solid var(--hairline)}
-.mock .st-kpi:first-child{padding-left:0;border-left:0}
-.mock .st-kpi b{font-size:52px;line-height:1;letter-spacing:-.03em}
+.mock .st-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mock .st-kpi{display:flex;flex-direction:column;gap:8px;padding:20px 22px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .st-kpi b{font-size:48px;line-height:1;letter-spacing:-.03em}
+.mock .st-sub{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:10px;margin-top:2px}
 .mock .s-list{display:flex;flex-direction:column;gap:12px}
-.mock .s-row{display:grid;grid-template-columns:88px 1fr auto 130px;gap:22px;align-items:center;padding:18px 22px}
-.mock.card-rule .s-row{padding:18px 4px;border-bottom:var(--hair) solid var(--hairline)}
+.mock .s-row{display:grid;grid-template-columns:132px 1fr auto 124px;gap:22px;align-items:center;padding:14px 20px}
+.mock.card-rule .s-row{padding:14px 6px;border-bottom:var(--hair) solid var(--hairline)}
 .mock.card-fill .s-row{background:var(--ground-alt);border-radius:var(--radius)}
-.mock.card-box .s-row{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
-.mock .s-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
-.mock .s-badge.ready{border-color:var(--ink);color:var(--ink)}
+.mock.card-box .s-row{background:color-mix(in srgb,var(--ground) 86%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .qc-track{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-top:3px;letter-spacing:.03em}
+.mock .s-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .s-badge.ready{border-color:var(--ink);color:var(--ink);background:var(--ground)}
 .mock .s-badge.live{border:var(--rule) solid var(--ink);color:var(--ink);background:var(--ground)}
-.mock .s-amt{text-align:right;font-size:28px;font-weight:600}
-/* 登录与引导页 */
-.mock .lg-wm{position:absolute;left:84px;top:52px}
-.mock .lg-l{position:absolute;left:84px;top:126px;bottom:68px;width:600px;display:flex;flex-direction:column;justify-content:center;gap:24px}
-.mock .lg-l .sub{font-size:20px;line-height:1.45;color:var(--ink-soft);max-width:520px}
-.mock .lg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px 0;border-top:var(--hair) solid var(--hairline);border-bottom:var(--hair) solid var(--hairline)}
-.mock .lg-step{display:flex;flex-direction:column;gap:6px}
-.mock .lg-step b{font-family:var(--font-display);font-weight:var(--weight-display);font-size:18px;line-height:1.2;text-transform:var(--case-display)}
-.mock .lg-step span.d{font-size:14px;line-height:1.4;color:var(--ink-soft)}
+.mock .s-amt{text-align:right;font-size:30px;font-weight:600}
+/* 登录与全幅主视觉引导页 */
+.mock .lg-bg{position:absolute;inset:0;overflow:hidden}
+.mock .lg-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+.mock .lg-scrim{position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,var(--ground) 41%,color-mix(in srgb,var(--ground) 76%,transparent) 55%,color-mix(in srgb,var(--ground) 12%,transparent) 76%,transparent 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 72%,transparent) 0%,transparent 18%,transparent 80%,color-mix(in srgb,var(--ground) 88%,transparent) 100%)}
+.mock .lg-wm{position:absolute;left:80px;top:48px;z-index:2;display:flex;align-items:center;gap:16px}
+.mock .lg-l{position:absolute;left:80px;top:116px;bottom:56px;width:580px;display:flex;flex-direction:column;justify-content:center;gap:24px;z-index:2}
+.mock .lg-l .sub{font-size:20px;line-height:1.45;color:var(--ink-soft);max-width:510px}
+.mock .lg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mock .lg-step{display:flex;flex-direction:column;gap:6px;padding:16px;background:color-mix(in srgb,var(--ground-alt) 90%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .lg-step b{font-family:var(--font-display);font-weight:var(--weight-display);font-size:17px;line-height:1.2;text-transform:var(--case-display)}
+.mock .lg-step span.d{font-size:13px;line-height:1.4;color:var(--ink-soft)}
 .mock .acts{display:flex;align-items:center;gap:28px;margin-top:4px}
-.mock .lg-r{position:absolute;right:84px;top:84px;bottom:84px;width:576px}
+.mock .lg-hud{position:absolute;right:64px;top:48px;bottom:56px;width:620px;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
+.mock .lg-spec{padding:8px 14px;background:color-mix(in srgb,var(--ground) 78%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink)}
+.mock .hw-card{width:360px;padding:16px 20px;background:color-mix(in srgb,var(--ground) 84%,var(--ground-alt));backdrop-filter:blur(14px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mock .hw-g{width:54px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
+.mock .hw-g svg{width:100%;height:100%}
 /* 手机端适配 (430x900) */
-.mock .m-top{position:absolute;left:24px;right:24px;top:0;height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair) solid var(--hairline)}
-.mock .m-hd{position:absolute;left:24px;right:24px;top:84px;display:flex;align-items:baseline;justify-content:space-between}
-.mock .m-list{position:absolute;left:24px;right:24px;top:144px;display:flex;flex-direction:column;gap:14px}
-.mock .m-card{padding:18px;display:flex;flex-direction:column;gap:14px}
-.mock.card-rule .m-card{padding:16px 2px;border-bottom:var(--hair) solid var(--hairline)}
-.mock.card-rule .m-card.feat{padding:18px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink)}
+.mock .m-amb{position:absolute;left:0;right:0;top:0;height:210px;overflow:hidden;pointer-events:none}
+.mock .m-amb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 68%;opacity:.3}
+.mock .m-amb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,color-mix(in srgb,var(--ground) 55%,transparent) 55%,color-mix(in srgb,var(--ground) 35%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 35%,transparent) 0%,var(--ground) 95%)}
+.mock .m-top{position:absolute;left:22px;right:22px;top:0;height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair) solid var(--hairline);z-index:2}
+.mock .m-main{position:absolute;left:22px;right:22px;top:76px;bottom:86px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.mock .m-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:6px}
+.mock .m-card{padding:14px;display:flex;flex-direction:column;gap:12px}
+.mock.card-rule .m-card{padding:12px 2px;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .m-card.feat{padding:14px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink)}
 .mock.card-fill .m-card{background:var(--ground-alt);border-radius:var(--radius)}
 .mock.card-fill .m-card.feat{border:var(--rule) solid var(--ink)}
-.mock.card-box .m-card{border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .m-card{background:color-mix(in srgb,var(--ground) 88%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
 .mock.card-box .m-card.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
-.mock .m-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.mock .m-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:20px;line-height:1.2;margin-top:4px}
-.mock .m-pay{font-size:32px;line-height:1;letter-spacing:-.03em;flex:none}
-.mock .m-dock{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--ground-alt);border-top:var(--hair) solid var(--hairline);display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 16px}
-.mock .m-tab{display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:var(--radius);color:var(--ink-soft)}
+.mock .m-hero-shot{position:relative;width:100%;height:142px}
+.mock .m-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mock .m-mini{position:relative;width:76px;height:52px;flex:none}
+.mock .m-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:18px;line-height:1.2;margin-top:3px}
+.mock .m-card.feat .m-title{font-size:20px}
+.mock .m-pay{font-size:28px;line-height:1;letter-spacing:-.03em;flex:none}
+.mock .m-card.feat .m-pay{font-size:34px}
+.mock .m-dock{position:absolute;left:0;right:0;bottom:0;height:72px;background:color-mix(in srgb,var(--ground-alt) 92%,var(--ground));backdrop-filter:blur(12px);border-top:var(--hair) solid var(--hairline);display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 14px;z-index:2}
+.mock .m-tab{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:var(--radius);color:var(--ink-soft)}
 .mock .m-tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
 /* 随文流的样张 */
 .live .row{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:baseline;padding:16px 0;border-top:var(--hair) solid var(--hairline)}
@@ -231,7 +261,7 @@ table.c-t code{font:12px var(--c-mono);color:#444}
 </head>
 <body class="chrome" data-fontwarn="网络字体没有加载出来：{}。现在看到的是回退字体，先别据此判断字形。联网后刷新，或把字体装到本机。">
 <div class="c-wrap">
-<div class="c-top"><span>Rokid Bounty · 门一 · 洞察、性格、策略词 · 2026-12-05</span><span><a href="index.html">门二 · 方向总览 →</a></span></div><h1 class="c-h1">Rokid Bounty</h1><p class="c-lead">Crowdsourced First-Person Robotics Data Platform on Rokid Glasses</p><p class="c-ask">这一页请只判断三件事：定位这句对不对；滑杆位置要不要挪；十二个词里有没有要换的。这时还没有色板，所以页面只有黑和灰。</p><section class="c-sec"><h2>01 · 定位 / 独特价值 / 三个 cue / 名字或机制的隐喻</h2><div class="c-g4"><div class="c-card"><div class="c-k">1 · 定位</div><p class="c-big">戴上智能眼镜录一段日常双手操作，自动验片合格即结算美金赏金。</p><p>面向拥有 Rokid Glasses 的个人采集者（C 端）：免手持录制 35–60 秒第一视角家务与精细操作视频，经两级自动质检后入库具身智能训练集。</p></div><div class="c-card"><div class="c-k">2 · 独特价值</div><ul><li>把拧螺丝、压咖啡粉、理线、洗碗等日常双手操作，拆成单笔明码标价（$3.80–$8.00）的可认领悬赏单。</li><li>把复杂采集规范压成眼镜 480×640 光学波导上的三步提示，双手解放操作，说一句 Done 自动上传。</li><li>把人工审片变成 OpenCV 视野检测加 VLM 步骤核验的两级管线，每条录像实时展示审片进度与入库结算状态。</li></ul></div><div class="c-card"><div class="c-k">3 · 三个 cue</div><p class="c-cue"><b>Priced</b>进门第一眼先看清每一单值多少钱、要录几秒，赏金永远是列表主角。</p><p class="c-cue"><b>Optical</b>界面像智能眼镜取景器一样利落克制，带视野边界、准星与仪器校准感。</p><p class="c-cue"><b>Verified</b>完成了几单、哪条在验片、哪条因出画需重录，一条流水账交代清楚。</p></div><div class="c-card"><div class="c-k">4 · 名字或机制的隐喻</div><ul><li>109° 第一视角取景框：光学准星与边界把双手操作稳稳锁在有效视野内。</li><li>三步动作轨迹：从起始抓握、核心操作到语音收尾，连成一条清晰的时序节点线。</li><li>两道质检闸门：原始录像穿过视野门与语义门，变成入库结算的标准训练片段。</li></ul></div></div></section><section class="c-sec"><h2>02 · 性格：五条滑杆</h2><div class="sl"><span class="l">Masculine</span><span class="tr"><i class="sp" style="left:30.0%;width:20.0%"></i></span><span class="r">Feminine</span><span class="nt">硬朗中性：硬件与具身智能数据场景，强调精密仪器感，不做性别化修饰。</span></div><div class="sl"><span class="l">Mature</span><span class="tr"><i class="sp" style="left:35.0%;width:30.0%"></i></span><span class="r">Young</span><span class="nt">横跨先锋极客与年轻创作者：既有实验室级可信度，又有领悬赏做任务的爽快感。</span></div><div class="sl"><span class="l">Professional</span><span class="tr"><i class="sp" style="left:18.0%;width:27.0%"></i></span><span class="r">Playful</span><span class="nt">真金白银结算的采集终端：保留任务悬赏的利落反馈，但不做成花哨玩具。</span></div><div class="sl"><span class="l">Calm</span><span class="tr"><i class="sp" style="left:20.0%;width:52.0%"></i></span><span class="r">Energetic</span><span class="nt">核心分岔轴：左端是苹果 × 西部世界式的冷静外科仪器感，右端是赛博悬赏终端的高能脉冲。</span></div><div class="sl"><span class="l">Elegant</span><span class="tr"><i class="sp" style="left:25.0%;width:25.0%"></i></span><span class="r">Approachable</span><span class="nt">高科技质感打底，同时保证普通眼镜用户三秒看懂怎么领单、怎么收钱。</span></div></section><section class="c-sec"><h2>03 · 策略词：三个圆，十二个评判词</h2><div class="circles"><div class="circ c1"><div class="hold"><div class="o">High-Tech Bounty Instrument</div></div><div class="c-k" style="margin:0">大圆 · 品牌层的感觉</div><div class="w"><span class="c-chip">Crisp</span><span class="c-chip">Priced</span><span class="c-chip">Tactile</span><span class="c-chip">Focused</span></div></div><div class="circ c2"><div class="hold"><div class="o">First-Person Capture Gate</div></div><div class="c-k" style="margin:0">中圆 · 机制怎么被看见</div><div class="w"><span class="c-chip">Framed</span><span class="c-chip">Sequential</span><span class="c-chip">Verified</span><span class="c-chip">Hands-Free</span></div></div><div class="circ c3"><div class="hold"><div class="o">Optical-Grade Telemetry</div></div><div class="c-k" style="margin:0">小圆 · 执行层的精度</div><div class="w"><span class="c-chip">Tabular</span><span class="c-chip">Monochrome-First</span><span class="c-chip">Hairline</span><span class="c-chip">Restrained</span></div></div></div></section>
+<div class="c-top"><span>Rokid Bounty · 门一 · 洞察、性格、策略词 · 2026-12-05</span><span><a href="index.html">门二 · 方向总览 →</a></span></div><h1 class="c-h1">Rokid Bounty</h1><p class="c-lead">Crowdsourced First-Person Robotics Data Platform on Rokid Glasses</p><p class="c-ask">这一页请只判断三件事：定位这句对不对；滑杆位置要不要挪；十二个词里有没有要换的。这时还没有色板，所以页面只有黑和灰。</p><section class="c-sec"><h2>01 · 定位 / 独特价值 / 三个 cue / 名字或机制的隐喻</h2><div class="c-g4"><div class="c-card"><div class="c-k">1 · 定位</div><p class="c-big">戴上智能眼镜录一段日常双手操作，自动验片合格即结算美金赏金。</p><p>面向拥有 Rokid Glasses 的个人采集者（C 端）：免手持录制 35–60 秒第一视角家务与精细操作视频，经两级自动质检后入库具身智能训练集。</p></div><div class="c-card"><div class="c-k">2 · 独特价值</div><ul><li>把拧螺丝、压咖啡粉、理线、洗碗等日常双手操作，拆成单笔明码标价（$4.50–$8.00）的可认领悬赏单。</li><li>把复杂采集规范压成眼镜 480×640 光学波导上的三步提示，双手解放操作，说一句 Done 自动上传。</li><li>把人工审片变成 OpenCV 视野检测加 VLM 步骤核验的两级管线，每条录像实时展示审片进度与入库结算状态。</li></ul></div><div class="c-card"><div class="c-k">3 · 三个 cue</div><p class="c-cue"><b>Priced</b>进门第一眼先看清每一单值多少钱、要录几秒，赏金永远是列表主角。</p><p class="c-cue"><b>Optical</b>界面像智能眼镜取景器一样利落克制，带视野边界、准星与仪器校准感。</p><p class="c-cue"><b>Verified</b>完成了几单、哪条在验片、哪条因出画需重录，一条流水账交代清楚。</p></div><div class="c-card"><div class="c-k">4 · 名字或机制的隐喻</div><ul><li>109° 第一视角取景框：光学准星与边界把双手操作稳稳锁在有效视野内。</li><li>三步动作轨迹：从起始抓握、核心操作到语音收尾，连成一条清晰的时序节点线。</li><li>两道质检闸门：原始录像穿过视野门与语义门，变成入库结算的标准训练片段。</li></ul></div></div></section><section class="c-sec"><h2>02 · 性格：五条滑杆</h2><div class="sl"><span class="l">Masculine</span><span class="tr"><i class="sp" style="left:30.0%;width:20.0%"></i></span><span class="r">Feminine</span><span class="nt">硬朗中性：硬件与具身智能数据场景，强调精密仪器感，不做性别化修饰。</span></div><div class="sl"><span class="l">Mature</span><span class="tr"><i class="sp" style="left:35.0%;width:30.0%"></i></span><span class="r">Young</span><span class="nt">横跨先锋极客与年轻创作者：既有实验室级可信度，又有领悬赏做任务的爽快感。</span></div><div class="sl"><span class="l">Professional</span><span class="tr"><i class="sp" style="left:18.0%;width:27.0%"></i></span><span class="r">Playful</span><span class="nt">真金白银结算的采集终端：保留任务悬赏的利落反馈，但不做成花哨玩具。</span></div><div class="sl"><span class="l">Calm</span><span class="tr"><i class="sp" style="left:20.0%;width:52.0%"></i></span><span class="r">Energetic</span><span class="nt">核心分岔轴：左端是苹果 × 西部世界式的冷静外科仪器感，右端是赛博悬赏终端的高能脉冲。</span></div><div class="sl"><span class="l">Elegant</span><span class="tr"><i class="sp" style="left:25.0%;width:25.0%"></i></span><span class="r">Approachable</span><span class="nt">高科技质感打底，同时保证普通眼镜用户三秒看懂怎么领单、怎么收钱。</span></div></section><section class="c-sec"><h2>03 · 策略词：三个圆，十二个评判词</h2><div class="circles"><div class="circ c1"><div class="hold"><div class="o">High-Tech Bounty Instrument</div></div><div class="c-k" style="margin:0">大圆 · 品牌层的感觉</div><div class="w"><span class="c-chip">Crisp</span><span class="c-chip">Priced</span><span class="c-chip">Tactile</span><span class="c-chip">Focused</span></div></div><div class="circ c2"><div class="hold"><div class="o">First-Person Capture Gate</div></div><div class="c-k" style="margin:0">中圆 · 机制怎么被看见</div><div class="w"><span class="c-chip">Framed</span><span class="c-chip">Sequential</span><span class="c-chip">Verified</span><span class="c-chip">Hands-Free</span></div></div><div class="circ c3"><div class="hold"><div class="o">Optical-Grade Telemetry</div></div><div class="c-k" style="margin:0">小圆 · 执行层的精度</div><div class="w"><span class="c-chip">Tabular</span><span class="c-chip">Monochrome-First</span><span class="c-chip">Hairline</span><span class="c-chip">Restrained</span></div></div></div></section>
 </div>
 <script>
 (function(){
