@@ -173,7 +173,7 @@ export function BountyListPanel({
                   <button
                     type="button"
                     id={`active-bounty-btn-${item.id}`}
-                    className="btn-outline-sharp"
+                    className="btn-outline-sharp full"
                     onClick={onGoToStatus}
                   >
                     <Check size={14} />
@@ -183,7 +183,7 @@ export function BountyListPanel({
                   <button
                     type="button"
                     id={`claim-bounty-btn-${item.id}`}
-                    className={isFeatured ? 'btn-voltage' : 'btn-outline-sharp'}
+                    className={isFeatured ? 'btn-voltage full' : 'btn-outline-sharp full'}
                     disabled={item.slotsLeft === 0}
                     onClick={() => onSelectClaim(item)}
                   >

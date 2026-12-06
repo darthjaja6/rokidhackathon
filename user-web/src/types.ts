@@ -41,6 +41,7 @@ export interface SceneStation {
 export interface SceneSector {
   id: SceneId;
   code: string;
+  shortName: string;
   name: string;
   summary: string;
   status: AvailabilityStatus;

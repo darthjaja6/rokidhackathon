@@ -27,7 +27,7 @@ interface BountiesWorkspaceProps {
   activeTaskId: string | null;
   glassesPaired: boolean;
   isPreviewMode: boolean;
-  onRequireSignIn: () => void;
+  onSignInAndDispatch: (task: BountyTask) => void;
   onConfirmClaim: (task: BountyTask) => void;
   onGoToStatus: () => void;
   onGoToGlasses: () => void;
@@ -41,7 +41,7 @@ export function BountiesWorkspace({
   activeTaskId,
   glassesPaired,
   isPreviewMode,
-  onRequireSignIn,
+  onSignInAndDispatch,
   onConfirmClaim,
   onGoToStatus,
   onGoToGlasses,
@@ -334,9 +334,9 @@ export function BountiesWorkspace({
                           <strong>{st.name}</strong>
                         </div>
                         {locked ? (
-                          <span className="mono-tag-soon">SOON</span>
+                          <span className="mono-tag-soon station-chip-badge">SOON</span>
                         ) : (
-                          <span className="mono-label">{count} QST</span>
+                          <span className="mono-tag-live station-chip-badge">{count} QST</span>
                         )}
                       </button>
                     );
@@ -346,7 +346,7 @@ export function BountiesWorkspace({
                 {selectedStation && (
                   <div className="station-bounty-stack">
                     <div className="station-boundary-note">
-                      <span>BOUNDARY: {selectedStation.captureBox.join('m × ')}m</span>
+                      <span>BOUNDARY {selectedStation.captureBox.join('×')}m</span>
                       <span>{selectedStation.fovSpec}</span>
                     </div>
 
@@ -355,7 +355,7 @@ export function BountiesWorkspace({
                       const isPrimary = idx === 0;
                       return (
                         <article key={task.id} className="insp-bounty-card">
-                          <div className="insp-bounty-shot has-ticks">
+                          <div className={`insp-bounty-shot ${isPrimary ? 'has-ticks' : ''}`}>
                             <img src={task.thumbnail} alt={task.title} />
                             <span className="nd-cam-chip">
                               {isPrimary && <i className="mark-sq sm" />}
@@ -363,16 +363,17 @@ export function BountiesWorkspace({
                             </span>
                           </div>
 
+                          <div className="insp-bounty-meta">
+                            <span className="mono-label soft">
+                              {task.slotsLeft} SLOTS · {task.labDemandCount} LABS UNIFIED
+                            </span>
+                            <span className="mono-label soft">PER CLIP</span>
+                          </div>
+
                           <div className="insp-bounty-row">
-                            <div>
-                              <span className="mono-label soft">
-                                {task.slotsLeft} SLOTS · {task.labDemandCount} LABS UNIFIED
-                              </span>
-                              <h3 className="insp-bounty-title">{task.title}</h3>
-                            </div>
+                            <h3 className="insp-bounty-title">{task.title}</h3>
                             <div className="insp-bounty-pay">
                               <b>${task.payout.toFixed(2)}</b>
-                              <span className="mono-label soft">PER CLIP</span>
                             </div>
                           </div>
 
@@ -440,11 +441,13 @@ export function BountiesWorkspace({
         <AssetVaultPanel
           sectors={sectors}
           bounties={bounties}
+          activeTaskId={activeTaskId}
           onOpenInScene={handleOpenAssetInScene}
           onClaimTask={(task) => {
             onTapSound();
             setModalTask(task);
           }}
+          onGoToStatus={onGoToStatus}
           onTapSound={onTapSound}
         />
       )}
@@ -499,10 +502,7 @@ export function BountiesWorkspace({
                 onClick={() => {
                   const chosen = modalTask;
                   setModalTask(null);
-                  onRequireSignIn();
-                  if (glassesPaired) {
-                    onConfirmClaim(chosen);
-                  }
+                  onSignInAndDispatch(chosen);
                 }}
               >
                 <span>SIGN IN WITH GOOGLE &amp; DISPATCH</span>

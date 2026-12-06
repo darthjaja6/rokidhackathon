@@ -195,7 +195,7 @@ export function StatusPanel({
                 {isChecking ? (
                   <span className="nd-status-badge is-live">
                     <i className="mark-sq sm" />
-                    VALIDATING · VLM CHECK
+                    {verifyStage === 'vlm' ? 'VALIDATING · VLM CHECK' : 'SCREENING · 109° FOV'}
                   </span>
                 ) : isReady ? (
                   <span className="nd-status-badge is-ready">DATASET READY · PAID</span>
@@ -216,6 +216,7 @@ export function StatusPanel({
                     type="button"
                     id={`retry-task-btn-${sub.id}`}
                     className="btn-outline-sharp sm"
+                    disabled={isBusy}
                     onClick={() => onRetryTask(sub.id, sub.taskId)}
                   >
                     <RotateCcw size={13} />

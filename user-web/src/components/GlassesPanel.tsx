@@ -54,7 +54,6 @@ export function GlassesPanel({ user, onPair, onUnpair }: GlassesPanelProps) {
         </p>
 
         <div className="nd-qr-frame has-ticks">
-          <div className="nd-qr-scanline" />
           {qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />}
         </div>
 

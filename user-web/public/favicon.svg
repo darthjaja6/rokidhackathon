@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <polygon points="6,6 58,6 58,46 46,58 6,58" fill="#07090d" stroke="#fcee09" stroke-width="4"/>
-  <path d="M18 22 H46 L41 34 H33 L29 28 H25 L21 34 H14 Z" fill="#00f0ff"/>
-  <rect x="18" y="42" width="22" height="5" fill="#fcee09"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" fill="#080a0f" />
+  <path d="M5 12V5h7M27 12V5h-7M5 20v7h7M27 20v7h-7" fill="none" stroke="#f1f5f9" stroke-width="2" />
+  <rect x="13" y="13" width="6" height="6" fill="#fcee09" />
 </svg>

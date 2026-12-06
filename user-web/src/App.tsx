@@ -28,10 +28,24 @@ export default function App() {
 
   const toastTimerRef = useRef<number | null>(null);
   const verifyTimersRef = useRef<number[]>([]);
+  const inFlightUploadRef = useRef<{
+    subId: string;
+    replacedItem: TaskSubmission | null;
+  } | null>(null);
 
   function resetVerifyPipeline() {
     verifyTimersRef.current.forEach((id) => window.clearTimeout(id));
     verifyTimersRef.current = [];
+    const cancelled = inFlightUploadRef.current;
+    if (cancelled) {
+      inFlightUploadRef.current = null;
+      setSubmissions((prev) => {
+        const withoutPending = prev.filter((item) => item.id !== cancelled.subId);
+        return cancelled.replacedItem
+          ? [cancelled.replacedItem, ...withoutPending]
+          : withoutPending;
+      });
+    }
     setVerifyStage('idle');
     setLastRewardBurst(null);
   }
@@ -75,6 +89,22 @@ export default function App() {
     showToast(`Deployed "${task.title}" to Rokid Glasses HUD`);
   }
 
+  function handleSignInAndDispatch(task: BountyTask) {
+    resetVerifyPipeline();
+    setRetryingSubId(null);
+    if (user.glassesPaired) {
+      playTone('claim', soundOn);
+      setUser((prev) => ({ ...prev, authMode: 'signed_in', activeTaskId: task.id }));
+      setActiveTab('status');
+      showToast(`Signed in & deployed "${task.title}" to Rokid Glasses HUD`);
+    } else {
+      playTone('tap', soundOn);
+      setUser((prev) => ({ ...prev, authMode: 'signed_in', activeTaskId: null }));
+      setActiveTab('glasses');
+      showToast('Signed in — pair your Rokid Glasses to dispatch this bounty');
+    }
+  }
+
   function handleUploadClip(pass: boolean) {
     if (verifyStage === 'opencv' || verifyStage === 'vlm') return;
     const currentTask = bounties.find((b) => b.id === user.activeTaskId);
@@ -84,6 +114,9 @@ export default function App() {
     resetVerifyPipeline();
 
     const replacedRejectedId = retryingSubId;
+    const replacedItem = replacedRejectedId
+      ? submissions.find((item) => item.id === replacedRejectedId) ?? null
+      : null;
     setRetryingSubId(null);
 
     const subId = `rec-${Date.now().toString().slice(-4)}`;
@@ -100,6 +133,7 @@ export default function App() {
       thumbnail: currentTask.thumbnail,
     };
 
+    inFlightUploadRef.current = { subId, replacedItem };
     setVerifyStage('opencv');
     setUser((prev) => ({ ...prev, activeTaskId: null }));
     setSubmissions((prev) => [
@@ -109,6 +143,7 @@ export default function App() {
 
     if (!pass) {
       const tFail = window.setTimeout(() => {
+        inFlightUploadRef.current = null;
         playTone('error', soundOn);
         setVerifyStage('done_fail');
         setSubmissions((prev) =>
@@ -144,6 +179,7 @@ export default function App() {
     }, 620);
 
     const tDone = window.setTimeout(() => {
+      inFlightUploadRef.current = null;
       playTone('reward', soundOn);
       setVerifyStage('done_pass');
       setLastRewardBurst(currentTask.payout);
@@ -308,7 +344,6 @@ export default function App() {
               onClick={() => {
                 resetVerifyPipeline();
                 setRetryingSubId(null);
-                setSubmissions((prev) => prev.filter((item) => item.dataStatus !== 'CHECKING'));
                 setUser((prev) => ({ ...prev, authMode: 'signed_out', activeTaskId: null }));
               }}
             >
@@ -326,10 +361,7 @@ export default function App() {
             activeTaskId={activeTask?.id ?? null}
             glassesPaired={user.glassesPaired}
             isPreviewMode={isPreview}
-            onRequireSignIn={() => {
-              playTone('claim', soundOn);
-              setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
-            }}
+            onSignInAndDispatch={handleSignInAndDispatch}
             onConfirmClaim={handleConfirmClaim}
             onGoToStatus={() => switchTab('status')}
             onGoToGlasses={() => switchTab('glasses')}
