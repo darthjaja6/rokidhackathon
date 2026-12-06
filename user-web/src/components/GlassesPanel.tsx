@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { CheckCircle2, ScanLine, Unplug } from 'lucide-react';
+import { ScanLine, Unplug } from 'lucide-react';
 import type { UserSession } from '../types';
 
 interface GlassesPanelProps {
@@ -21,9 +21,9 @@ export function GlassesPanel({ user, onPair, onUnpair }: GlassesPanelProps) {
   useEffect(() => {
     let active = true;
     QRCode.toDataURL(payload, {
-      width: 210,
+      width: 220,
       margin: 1,
-      color: { dark: '#05070b', light: '#ffffff' },
+      color: { dark: '#080a0f', light: '#f1f5f9' },
     }).then((url) => {
       if (active) setQrUrl(url);
     });
@@ -33,76 +33,66 @@ export function GlassesPanel({ user, onPair, onUnpair }: GlassesPanelProps) {
   }, [payload]);
 
   return (
-    <section
-      className="board-shell"
-      style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}
-      aria-labelledby="glasses-heading"
-    >
-      <div className="board-header" style={{ justifyContent: 'center', textAlign: 'center' }}>
+    <section className="workspace-shell narrow" aria-labelledby="glasses-heading">
+      <div className="blk-header">
         <div>
-          <div className="board-kicker">OPTICAL HANDSHAKE // YODAOS-SPRITE</div>
-          <h1 id="glasses-heading" className="board-title">
+          <div className="eyebrow-row">
+            <i className="mark-sq" />
+            <span className="mono-label">OPTICAL HANDSHAKE · YODAOS-SPRITE</span>
+          </div>
+          <h1 id="glasses-heading" className="section-heading">
             Rokid Glasses Link
           </h1>
-          <p className="board-sub">
-            Scan this optical matrix once with the Rokid Glasses camera to bind your headset.
-          </p>
         </div>
+        <span className="mono-label soft">480×640 HUD</span>
       </div>
 
-      <div className="scanner-frame">
-        <div className="scanner-laser" />
-        {qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />}
-      </div>
+      <div className="nd-glasses-box">
+        <p className="nd-glasses-lead">
+          Scan this optical matrix once through the Rokid Glasses camera to bind your headset and
+          receive 3-step spatial bounty prompts hands-free.
+        </p>
 
-      <div className="telemetry-pills">
-        <span className="telemetry-pill">480×640 HUD</span>
-        <span className="telemetry-pill">109° Lens</span>
-        <span className="telemetry-pill">200Hz 6-Axis IMU</span>
-      </div>
+        <div className="nd-qr-frame has-ticks">
+          <div className="nd-qr-scanline" />
+          {qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />}
+        </div>
 
-      {user.glassesPaired ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '7px 14px',
-              borderRadius: 99,
-              background: 'var(--cp-green-tint)',
-              border: '1px solid rgba(25, 245, 140, 0.3)',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 12.5,
-              color: 'var(--cp-green)',
-            }}
-          >
-            <CheckCircle2 size={15} />
-            <span>{user.glassesDevice} · Battery 92%</span>
+        <div className="nd-step-pills center">
+          <span className="nd-sp-pill">109° WIDE LENS</span>
+          <span className="nd-sp-pill">200HZ 6-AXIS IMU</span>
+          <span className="nd-sp-pill">SHUTTER ≤ 1/500S</span>
+        </div>
+
+        {user.glassesPaired ? (
+          <div className="nd-paired-row">
+            <span className="nd-status-badge is-live">
+              <i className="mark-sq sm" />
+              LINKED · {user.glassesDevice}
+            </span>
+
+            <button
+              type="button"
+              id="unpair-glasses-btn"
+              className="btn-outline-sharp"
+              onClick={onUnpair}
+            >
+              <Unplug size={14} />
+              <span>DISCONNECT GLASSES</span>
+            </button>
           </div>
-
+        ) : (
           <button
             type="button"
-            id="unpair-glasses-btn"
-            className="btn-secondary"
-            onClick={onUnpair}
+            id="simulate-pair-btn"
+            className="btn-voltage full"
+            onClick={onPair}
           >
-            <Unplug size={15} />
-            <span>Disconnect Glasses</span>
+            <ScanLine size={16} />
+            <span>SIMULATE GLASSES QR SCAN</span>
           </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          id="simulate-pair-btn"
-          className="btn-cyber"
-          style={{ width: '100%' }}
-          onClick={onPair}
-        >
-          <ScanLine size={17} />
-          <span>Simulate Glasses QR Scan</span>
-        </button>
-      )}
+        )}
+      </div>
     </section>
   );
 }

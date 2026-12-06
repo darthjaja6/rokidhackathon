@@ -1,0 +1,72 @@
+/* Rokid Bounty — design tokens · v0.1 (2026-12-05)
+   方向：A Night Deck。赛博朋克悬赏终端：深曜石黑底、冷白工业棱角字、0 圆角切面，砍掉杂乱霓虹，全场只留一抹高压赛博黄给头号赏金与主动作。
+   规矩（写给以后改这个文件的人）：
+   - 强调色只给小东西：一个编号、一个词、一个小方块、一条线、悬停。不做大面积底色。
+   - 取景装置用来框东西，不是 logo，不铺成壁纸。
+   - 图片只用一个家族：高对比暗调碳素台面实拍套图（1 张右侧构图 16:9 硬件主视觉 + 5 张 109° 第一视角双手操作图），冷白顶光勾勒边缘，仅留单点赛博黄微光，主任务套入刻度（ticks）取景框。
+   - 不用：青色、荧光绿、洋红等多种霓虹色混用（告别杂乱灯牌感）
+   - 不用：大面积黄色背景或超过三个词的黄色正文
+   - 不用：柔和圆角卡片与弥散彩色发光阴影
+   - 不用：在实拍配图内嵌任何文字或杂乱街景背景
+   - 任何页面、deck、模板都只引用这里的变量；缺什么先加到这里。
+   字体来源（评审时在线加载，上线前改成自托管或确认授权）：
+     https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap */
+:root {
+  /* color：按角色命名，换色只改这里 */
+  --ground: #080a0f;  /* 底：页面主背景 · Obsidian Void */
+  --ground-alt: #111621;  /* 次底：交替区块、卡片、代码块 · Carbon Deck */
+  --ink: #f1f5f9;  /* 字：标题与正文 · Optic White */
+  --ink-soft: #94a3b8;  /* 次字：说明、图注 · Gunmetal Slate */
+  --hairline: #232d3f;  /* 细线：分隔线、表格线、边框 · Chassis Seam */
+  --accent: #fcee09;  /* 强调：只有一个，只给小东西 · Cyber Voltage */
+  --on-accent: #080a0f;  /* 强调色上的字 */
+
+  /* type：最多两个家族 */
+  --font-display: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+  --font-text: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;  /* 12：标签、页脚 */
+  --text-sm: 0.875rem;  /* 14：说明、表格、卡片正文 */
+  --text-base: 1.0625rem;  /* 17：正文 */
+  --text-md: 1.375rem;  /* 22：导语、卡片标题 */
+  --text-lg: 2rem;  /* 32：区块标题 */
+  --text-xl: clamp(2.5rem, 5.4vw, 4.25rem);  /* 页面与首屏标题 */
+  --weight-text: 400;
+  --weight-display: 700;
+  --leading-tight: 1.06;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+  --tracking-wide: 0.14em;  /* 大写的小标签 */
+  --tracking-tight: -0.01em;  /* 大标题 */
+  --case-display: uppercase;  /* 标题的大小写：none 或 uppercase */
+
+  /* space：8 点制 */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.75rem;
+  --space-4: 3rem;
+  --space-5: 5rem;
+  --space-6: clamp(6rem, 14vh, 10rem);  /* 区块之间 */
+  --measure: 38rem;  /* 正文行宽上限 */
+  --page-max: 78rem;
+  --page-pad: clamp(1.25rem, 5vw, 4rem);
+
+  /* lines */
+  --hair: 1px;  /* 细线 */
+  --rule: 2px;  /* 规则线、按钮边、装置 */
+  --radius: 0;  /* 全局一个圆角值 */
+
+  /* motion：只用在状态变化上 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+}
+
+/* 反色面：深浅对调的页面或区块（封面、章节页、页脚）。在容器上加 data-surface="inverted"，
+   并给它 background: var(--ground); color: var(--ink)。深底上强调色要重新验一次对比度。 */
+[data-surface="inverted"] {
+  --ground: #f1f5f9;
+  --ground-alt: #dce0e4;
+  --ink: #080a0f;
+  --ink-soft: #494c51;
+  --hairline: #b9bdc1;
+}

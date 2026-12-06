@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Loader2, RotateCcw, UploadCloud, XCircle } from 'lucide-react';
+import { ArrowRight, RotateCcw, UploadCloud } from 'lucide-react';
 import type { BountyTask, TaskSubmission } from '../types';
 import { useAnimatedNumber } from '../utils/useAnimatedNumber';
 
@@ -6,6 +6,7 @@ export type VerificationStage = 'idle' | 'opencv' | 'vlm' | 'done_pass' | 'done_
 
 interface StatusPanelProps {
   activeTask: BountyTask | null;
+  retryingSubmissionId: string | null;
   submissions: TaskSubmission[];
   verifyStage: VerificationStage;
   lastRewardBurst: number | null;
@@ -16,6 +17,7 @@ interface StatusPanelProps {
 
 export function StatusPanel({
   activeTask,
+  retryingSubmissionId,
   submissions,
   verifyStage,
   lastRewardBurst,
@@ -24,132 +26,117 @@ export function StatusPanel({
   onGoToBounties,
 }: StatusPanelProps) {
   const readyItems = submissions.filter((s) => s.dataStatus === 'READY');
-  const checkingCount = submissions.filter((s) => s.dataStatus === 'CHECKING').length;
-  const rejectedCount = submissions.filter((s) => s.dataStatus === 'REJECTED').length;
+  const finishedItems = submissions.filter((s) => s.dataStatus !== 'CHECKING');
   const totalEarned = readyItems.reduce((sum, item) => sum + item.payout, 0);
-
   const animatedEarned = useAnimatedNumber(totalEarned);
-  const completedCount = readyItems.length;
-  const tierLevel = Math.floor(completedCount / 3) + 1;
-  const nextMilestone = tierLevel * 3;
-  const milestonePct = Math.round((completedCount / nextMilestone) * 100);
+
+  const passRate =
+    finishedItems.length > 0
+      ? Math.round((readyItems.length / finishedItems.length) * 100)
+      : 100;
 
   const isBusy = verifyStage === 'opencv' || verifyStage === 'vlm';
 
   return (
-    <section className="board-shell" aria-labelledby="status-heading">
-      <div className="board-header">
+    <section className="workspace-shell" aria-labelledby="status-heading">
+      <div className="blk-header">
         <div>
-          <div className="board-kicker">CONTRIBUTOR DASHBOARD // LIVE TELEMETRY</div>
-          <h1 id="status-heading" className="board-title">
-            My Status &amp; Data Pipeline
+          <div className="eyebrow-row">
+            <i className="mark-sq" />
+            <span className="mono-label">CONTRIBUTOR TELEMETRY</span>
+          </div>
+          <h1 id="status-heading" className="section-heading">
+            Completed Tasks &amp; Data Status
           </h1>
-          <p className="board-sub">
-            Monitor your settled earnings, completed quest milestones, and AI verification status.
-          </p>
         </div>
+        <span className="mono-label soft">2-STAGE QC · OPENCV + VLM</span>
       </div>
 
-      <div className="status-hero-grid">
-        <div className="stat-card is-gold">
-          <div className="stat-kicker">Total Earned (USDC)</div>
-          <div className="stat-big" style={{ color: 'var(--cp-yellow)' }}>
-            ${animatedEarned.toFixed(2)}
-          </div>
-          <div className="stat-sub">Instant payout on approval</div>
+      <div className="nd-kpi-grid">
+        <div className="nd-kpi-card">
+          <span className="mono-label soft">TOTAL EARNED</span>
+          <b className="nd-kpi-val">${animatedEarned.toFixed(2)}</b>
+          <span className="nd-kpi-sub">Instant USDC / Stripe payout</span>
           {lastRewardBurst !== null && (
-            <span key={lastRewardBurst + totalEarned} className="reward-burst">
+            <span key={lastRewardBurst + totalEarned} className="nd-reward-pop">
               +${lastRewardBurst.toFixed(2)}
             </span>
           )}
         </div>
 
-        <div className="stat-card">
-          <div className="stat-kicker">Completed Tasks</div>
-          <div className="stat-big">{completedCount}</div>
-          <div className="stat-sub">
-            LV.{String(tierLevel).padStart(2, '0')} · {completedCount}/{nextMilestone} to next tier
-          </div>
-          <div className="milestone-bar">
-            <div className="milestone-fill" style={{ width: `${milestonePct}%` }} />
-          </div>
+        <div className="nd-kpi-card">
+          <span className="mono-label soft">VERIFIED CLIPS</span>
+          <b className="nd-kpi-val">{readyItems.length}</b>
+          <span className="nd-kpi-sub">LeRobot v2 · 3D hand trajectory</span>
         </div>
 
-        <div className="stat-card">
-          <div className="stat-kicker">Dataset Pipeline</div>
-          <div
-            className="stat-big"
-            style={{
-              fontSize: 24,
-              marginTop: 14,
-              color: checkingCount > 0 ? 'var(--cp-cyan)' : 'var(--cp-green)',
-            }}
-          >
-            {checkingCount > 0 ? `${checkingCount} Validating` : `${completedCount} In Dataset`}
-          </div>
-          <div className="stat-sub">
-            {rejectedCount > 0 ? `${rejectedCount} clip needs re-record` : '100% clean pass rate'}
-          </div>
+        <div className="nd-kpi-card">
+          <span className="mono-label soft">QC PASS RATE</span>
+          <b className="nd-kpi-val">{passRate}%</b>
+          <span className="nd-kpi-sub">OpenCV + VLM two-stage gate</span>
         </div>
       </div>
 
-      {(activeTask || verifyStage !== 'idle') ? (
-        <div className="recording-cockpit">
+      {activeTask || verifyStage !== 'idle' ? (
+        <div className="nd-cockpit">
           {activeTask && (
-            <div className="cockpit-top">
+            <div className="nd-cockpit-main">
               <div>
-                <div className="board-kicker" style={{ color: 'var(--cp-yellow)' }}>
-                  LIVE ON ROKID GLASSES HUD
+                <div className="eyebrow-row">
+                  <i className="mark-sq" />
+                  <span className="mono-label">LIVE ON ROKID GLASSES HUD</span>
                 </div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 23, fontWeight: 700 }}>
+                <h2 className="nd-cockpit-title">
                   {activeTask.title}{' '}
-                  <span style={{ color: 'var(--cp-yellow)' }}>(${activeTask.payout.toFixed(2)})</span>
-                </div>
-                <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
-                  Say &quot;Done&quot; on glasses when finished to upload MP4 + 200Hz IMU stream.
-                </div>
+                  <span className="mono-pay-inline">(${activeTask.payout.toFixed(2)})</span>
+                </h2>
+                <p className="nd-cockpit-sub">
+                  Say &quot;Done&quot; on glasses when finished to upload 109° POV video + 200Hz IMU
+                  stream.
+                </p>
               </div>
 
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div className="nd-cockpit-btns">
                 <button
                   type="button"
                   id="upload-recording-btn"
-                  className="btn-cyber"
+                  className="btn-voltage"
                   disabled={isBusy}
                   onClick={() => onUploadClip(true)}
                 >
-                  <UploadCloud size={17} />
-                  <span>Upload &amp; Verify</span>
+                  <UploadCloud size={16} />
+                  <span>UPLOAD &amp; VERIFY</span>
                 </button>
 
                 <button
                   type="button"
                   id="simulate-reject-btn"
-                  className="btn-secondary"
+                  className="btn-outline-sharp"
                   disabled={isBusy}
                   onClick={() => onUploadClip(false)}
                 >
-                  Test Blur Reject
+                  <span>TEST FOV REJECT</span>
                 </button>
               </div>
             </div>
           )}
 
           {verifyStage !== 'idle' && (
-            <div className="pipeline-stepper" role="status" aria-live="polite">
+            <div className="nd-gate-bar" role="status" aria-live="polite">
               <div
-                className={`pipe-step ${
+                className={`nd-gate-step ${
                   verifyStage === 'opencv'
                     ? 'is-active'
                     : verifyStage === 'done_fail'
-                      ? 'is-err'
+                      ? 'is-fail'
                       : 'is-done'
                 }`}
               >
-                01 // OpenCV Blur &amp; Hand FOV
+                {verifyStage === 'opencv' && <i className="mark-sq sm" />}
+                <span>GATE 01 // OPENCV 109° FOV &amp; SHUTTER</span>
               </div>
               <div
-                className={`pipe-step ${
+                className={`nd-gate-step ${
                   verifyStage === 'vlm'
                     ? 'is-active'
                     : verifyStage === 'done_pass'
@@ -157,98 +144,82 @@ export function StatusPanel({
                       : ''
                 }`}
               >
-                02 // VLM Step Verification
+                {verifyStage === 'vlm' && <i className="mark-sq sm" />}
+                <span>GATE 02 // VLM 3-STEP KEYFRAME CHECK</span>
               </div>
-              <div className={`pipe-step ${verifyStage === 'done_pass' ? 'is-done' : ''}`}>
-                03 // 3D Episode &amp; Payout
+              <div className={`nd-gate-step ${verifyStage === 'done_pass' ? 'is-done' : ''}`}>
+                <span>GATE 03 // LEROBOT EPISODE &amp; PAYOUT</span>
               </div>
             </div>
           )}
         </div>
       ) : (
-        <div className="active-hud-strip" style={{ marginBottom: 24 }}>
-          <span style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
-            No active quest on your glasses. Claim a bounty to start earning.
+        <div className="active-glasses-bar">
+          <span className="mono-label soft">
+            NO ACTIVE QUEST ON GLASSES · SELECT A WORKSTATION IN 3D SCENE TO RECORD
           </span>
           <button
             type="button"
             id="status-pick-bounty-btn"
-            className="btn-secondary"
+            className="btn-outline-sharp sm"
             onClick={onGoToBounties}
           >
-            <span>Explore Bounties</span>
+            <span>OPEN 3D SCENES</span>
             <ArrowRight size={14} />
           </button>
         </div>
       )}
 
-      <div className="section-label">Uploaded Recording &amp; Data Status</div>
-
-      <div className="feed-list">
+      <div className="nd-sub-list">
         {submissions.map((sub) => {
-          const isAlreadyOnHud = activeTask?.id === sub.taskId;
+          const isChecking = sub.dataStatus === 'CHECKING';
+          const isReady = sub.dataStatus === 'READY';
+          const isRetryingThis = retryingSubmissionId === sub.id;
 
           return (
-            <article key={sub.id} id={`data-row-${sub.id}`} className="feed-row">
-              <img src={sub.thumbnail} alt={sub.title} className="feed-thumb" />
-
-              <div>
-                <h2 className="feed-title">{sub.title}</h2>
-                <div className="feed-detail">
-                  {sub.submittedAt} · {sub.statusDetail}
-                </div>
+            <article key={sub.id} id={`data-row-${sub.id}`} className="nd-sub-row">
+              <div className={`nd-thumb ${isChecking ? 'has-ticks' : ''}`}>
+                <img src={sub.thumbnail} alt={sub.title} loading="lazy" />
               </div>
 
-              {sub.dataStatus === 'READY' ? (
-                <span className="status-badge is-ready">
-                  <CheckCircle2 size={13} />
-                  <span>Dataset Ready</span>
-                </span>
-              ) : sub.dataStatus === 'CHECKING' ? (
-                <span className="status-badge is-checking">
-                  <Loader2 size={13} />
-                  <span>Validating...</span>
-                </span>
-              ) : (
-                <span className="status-badge is-rejected">
-                  <XCircle size={13} />
-                  <span>Needs Re-record</span>
-                </span>
-              )}
+              <div className="nd-info">
+                <div className="nd-meta-line">
+                  <span className="mono-label">{sub.stationName}</span>
+                  <span className="mono-label soft">{sub.submittedAt}</span>
+                </div>
+                <h2 className="nd-row-title">{sub.title}</h2>
+                <div className="nd-qc-track">{sub.gateSummary}</div>
+              </div>
 
-              <div className="feed-amount">
-                {sub.dataStatus === 'READY' ? (
-                  <span style={{ color: 'var(--cp-yellow)' }}>+${sub.payout.toFixed(2)}</span>
-                ) : sub.dataStatus === 'CHECKING' ? (
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontFamily: 'var(--font-mono)',
-                      color: 'var(--text-muted)',
-                    }}
-                  >
-                    AUDITING
+              <div>
+                {isChecking ? (
+                  <span className="nd-status-badge is-live">
+                    <i className="mark-sq sm" />
+                    VALIDATING · VLM CHECK
                   </span>
-                ) : isAlreadyOnHud ? (
-                  <span
-                    style={{
-                      fontSize: 11.5,
-                      fontFamily: 'var(--font-mono)',
-                      color: 'var(--cp-cyan)',
-                    }}
-                  >
-                    ON HUD
-                  </span>
+                ) : isReady ? (
+                  <span className="nd-status-badge is-ready">DATASET READY · PAID</span>
+                ) : (
+                  <span className="nd-status-badge">NEEDS RE-RECORD</span>
+                )}
+              </div>
+
+              <div className="nd-sub-amt">
+                {isReady ? (
+                  <b>+${sub.payout.toFixed(2)}</b>
+                ) : isChecking ? (
+                  <span className="mono-label soft">${sub.payout.toFixed(2)}</span>
+                ) : isRetryingThis ? (
+                  <span className="mono-label">ON GLASSES</span>
                 ) : (
                   <button
                     type="button"
                     id={`retry-task-btn-${sub.id}`}
-                    className="btn-secondary"
-                    style={{ padding: '6px 12px', fontSize: 13 }}
+                    className="btn-outline-sharp sm"
                     onClick={() => onRetryTask(sub.id, sub.taskId)}
                   >
                     <RotateCcw size={13} />
-                    <span>Retry</span>
+                    <span>RETRY</span>
                   </button>
                 )}
               </div>

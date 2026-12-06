@@ -1,87 +1,113 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface LoginScreenProps {
-  totalPoolUsd: number;
   questCount: number;
+  sceneCount: number;
+  glassesPaired: boolean;
+  glassesDevice: string;
   onSignIn: () => void;
+  onPreview: () => void;
 }
 
-export function LoginScreen({ totalPoolUsd, questCount, onSignIn }: LoginScreenProps) {
+export function LoginScreen({
+  questCount,
+  sceneCount,
+  glassesPaired,
+  glassesDevice,
+  onSignIn,
+  onPreview,
+}: LoginScreenProps) {
   return (
-    <main className="login-portal">
-      <section className="login-frame" aria-labelledby="login-heading">
-        <div className="login-top-row">
-          <div className="brand-lockup">
-            <div className="brand-glyph">R</div>
-            <span className="brand-wordmark">ROKID // BOUNTY</span>
-          </div>
+    <main className="nd-login-screen">
+      <div className="nd-login-bg" aria-hidden="true">
+        <img src="/scenes/night-deck/hero.jpg" alt="" />
+        <div className="nd-login-scrim" />
+      </div>
 
-          <span className="pool-live-tag">
-            <span className="live-dot" />
-            <span>POOL LIVE · ${totalPoolUsd.toLocaleString('en-US')}</span>
+      <header className="nd-login-top">
+        <div className="nd-wordmark">ROKID // BOUNTY</div>
+        <div className="nd-spec-pill">109° FOV · 200HZ IMU · SHUTTER ≤ 1/500S</div>
+      </header>
+
+      <section className="nd-login-left" aria-labelledby="nd-login-heading">
+        <div className="eyebrow-row">
+          <i className="mark-sq" />
+          <span className="mono-label">
+            FIRST-PERSON ROBOTICS BOUNTIES · {sceneCount} ACTIVE 3D SCENES
           </span>
         </div>
 
-        <div className="visor-stage" aria-hidden="true">
-          <div className="visor-scanline" />
-          <div className="visor-hud-readout">
-            <span>OPTIC_HUD // 480×640 READY</span>
-            <span>IMU_SYNC // 200HZ LOCKED</span>
-            <span style={{ color: 'var(--cp-green)' }}>{questCount} ACTIVE BOUNTY POOLS</span>
+        <h1 id="nd-login-heading" className="nd-login-headline">
+          Turn everyday tasks into robot data.
+        </h1>
+
+        <p className="nd-login-sub">
+          Explore interactive 3D spatial scenes across Dining, Retail, and Smart Factory, follow
+          three HUD prompts on Rokid Glasses, and earn instant payouts per verified clip.
+        </p>
+
+        <div className="nd-login-steps" aria-label="Onboarding steps">
+          <div className="nd-login-step">
+            <span className="nd-idx is-accent">01</span>
+            <strong>PICK 3D SCENE</strong>
+            <span>Zoom into Dining, Retail, or Factory workstations.</span>
           </div>
-          <div className="visor-payout-sample">
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-secondary)' }}>
-              UP TO
-            </div>
-            <div className="visor-payout-num">$8.00</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
-              PER 60S CLIP
-            </div>
+          <div className="nd-login-step">
+            <span className="nd-idx">02</span>
+            <strong>RECORD POV</strong>
+            <span>Follow three hands-free Rokid Glasses HUD prompts.</span>
+          </div>
+          <div className="nd-login-step">
+            <span className="nd-idx">03</span>
+            <strong>GET PAID</strong>
+            <span>OpenCV + VLM verified clips settle instantly.</span>
           </div>
         </div>
 
-        <div>
-          <h1 id="login-heading" className="login-title">
-            Turn Daily Actions Into Instant Bounties
-          </h1>
-          <p className="login-lead">
-            Claim physical-world quests, follow hands-free prompts on your Rokid Glasses HUD, and
-            earn instant payouts when AI quality check passes.
-          </p>
-        </div>
+        <div className="nd-login-actions">
+          <button
+            type="button"
+            id="login-google-btn"
+            className="btn-voltage lg"
+            onClick={onSignIn}
+          >
+            <span>CONTINUE WITH GOOGLE</span>
+          </button>
 
-        <div className="quest-loop-cards" aria-label="How it works">
-          <div className="loop-step-card">
-            <span className="loop-step-num">STEP 01</span>
-            <span className="loop-step-text">Pick a high-paying quest from the live board</span>
-          </div>
-          <div className="loop-step-card">
-            <span className="loop-step-num">STEP 02</span>
-            <span className="loop-step-text">Record hands-free via Rokid Glasses HUD</span>
-          </div>
-          <div className="loop-step-card">
-            <span className="loop-step-num">STEP 03</span>
-            <span className="loop-step-text">Pass AI check &amp; settle cash immediately</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          id="login-google-btn"
-          className="btn-cyber"
-          style={{ width: '100%', padding: '14px 24px', fontSize: 17.5 }}
-          onClick={onSignIn}
-        >
-          <Sparkles size={17} />
-          <span>Continue with Google</span>
-          <ArrowRight size={18} />
-        </button>
-
-        <div className="login-footer-meta">
-          <span>DEMO: Chloe Chen</span>
-          <span>INSTANT USDC / STRIPE PAYOUT</span>
+          <button
+            type="button"
+            id="login-preview-btn"
+            className="nd-text-cta"
+            onClick={onPreview}
+          >
+            <span>Preview {questCount} open bounties</span>
+            <ArrowRight size={16} />
+          </button>
         </div>
       </section>
+
+      <aside className="nd-hw-float" aria-label="Glasses hardware status">
+        <div>
+          <span className="mono-label soft">
+            {glassesPaired ? glassesDevice : 'HEADSET STANDBY'}
+          </span>
+          <div className="nd-hw-title">
+            {glassesPaired ? 'Rokid Glasses Paired' : 'Scan QR After Sign-In'}
+          </div>
+          <span className="mono-label soft">WAVEGUIDE 480×640 HUD · READY</span>
+        </div>
+        <svg
+          className="nd-reticle-svg"
+          viewBox="0 0 64 48"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          aria-hidden="true"
+        >
+          <path d="M8 16V6h10M56 16V6H46M8 32v10h10M56 32v10H46" />
+          {glassesPaired && <rect x="29" y="21" width="6" height="6" fill="var(--accent)" stroke="none" />}
+        </svg>
+      </aside>
     </main>
   );
 }
