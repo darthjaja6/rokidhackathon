@@ -8,6 +8,7 @@ import {
   deriveAssetCatalog,
   disposeInstance,
   loadCadModel,
+  readDesignTokens,
   setupStudioLighting,
   type AssetCatalogEntry,
 } from '../three/assetLibrary';
@@ -23,10 +24,11 @@ interface AssetVaultPanelProps {
   onTapSound: () => void;
 }
 
-type AssetFilter = 'all' | 'dining' | 'retail' | 'factory' | 'upcoming';
+type AssetFilter = 'all' | 'home' | 'dining' | 'retail' | 'factory' | 'upcoming';
 
 const FILTER_TABS: ReadonlyArray<readonly [AssetFilter, string]> = [
   ['all', 'ALL'],
+  ['home', 'KITCHEN'],
   ['dining', 'DINING'],
   ['retail', 'RETAIL'],
   ['factory', 'FACTORY'],
@@ -77,14 +79,15 @@ export function AssetVaultPanel({
     const host = turntableRef.current;
     if (!host) return;
 
+    const tokens = readDesignTokens();
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080a0f);
+    scene.background = tokens.ground.clone();
     sceneRef.current = scene;
 
     const w = Math.max(host.clientWidth, 260);
     const h = Math.max(host.clientHeight, 260);
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 60);
-    camera.position.set(3.4, 2.35, 3.8);
+    camera.position.set(3.8, 2.55, 4.15);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -105,7 +108,7 @@ export function AssetVaultPanel({
     const pedestal = new THREE.Mesh(
       new THREE.CylinderGeometry(2.15, 2.25, 0.08, 48),
       new THREE.MeshStandardMaterial({
-        color: 0x1e2738,
+        color: tokens.groundAlt.clone().lerp(tokens.hairline, 0.55),
         metalness: 0.35,
         roughness: 0.48,
       })
@@ -114,7 +117,8 @@ export function AssetVaultPanel({
     pedestal.receiveShadow = true;
     scene.add(pedestal);
 
-    const grid = new THREE.GridHelper(12, 12, 0x232d3f, 0x131926);
+    const subGridColor = tokens.ground.clone().lerp(tokens.hairline, 0.42);
+    const grid = new THREE.GridHelper(12, 12, tokens.hairline, subGridColor);
     grid.position.y = -0.08;
     scene.add(grid);
 
@@ -278,11 +282,12 @@ export function AssetVaultPanel({
         )}
 
         <div className="vault-overlay-card">
-          <div className="eyebrow-row" style={{ justifyContent: 'space-between' }}>
+          <div className="eyebrow-row is-spread">
             <span className="mono-label soft">{selectedAsset.sceneName}</span>
             {selectedAsset.status === 'COMING_SOON' && (
-              <span className="mono-label soft">
-                <Lock size={11} /> COMING SOON
+              <span className="eyebrow-row mono-label soft">
+                <Lock size={11} />
+                <span>COMING SOON</span>
               </span>
             )}
           </div>

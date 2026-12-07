@@ -3,12 +3,61 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import type { AssetModelKey, AvailabilityStatus, SceneId, SceneSector } from '../types';
 
-export type RoomShellKey = 'room_island' | 'room_expanded';
-export type ModelFileKey = AssetModelKey | RoomShellKey;
+type RoomShellKey = 'room_island' | 'room_expanded';
+type ModelFileKey = AssetModelKey | RoomShellKey;
 
-export interface AssetBuildOptions {
+interface AssetBuildOptions {
   locked?: boolean;
   castShadow?: boolean;
+}
+
+interface DesignTokenPalette {
+  groundCss: string;
+  groundAltCss: string;
+  inkCss: string;
+  inkSoftCss: string;
+  hairlineCss: string;
+  accentCss: string;
+  ground: THREE.Color;
+  groundAlt: THREE.Color;
+  ink: THREE.Color;
+  inkSoft: THREE.Color;
+  hairline: THREE.Color;
+  accent: THREE.Color;
+}
+
+let cachedTokenPalette: DesignTokenPalette | null = null;
+
+export function readDesignTokens(): DesignTokenPalette {
+  if (cachedTokenPalette) return cachedTokenPalette;
+  const styles = window.getComputedStyle(document.documentElement);
+  const readVar = (name: string): string => {
+    const val = styles.getPropertyValue(name).trim();
+    if (!val) throw new Error(`Missing required CSS design token: ${name}`);
+    return val;
+  };
+  const groundCss = readVar('--ground');
+  const groundAltCss = readVar('--ground-alt');
+  const inkCss = readVar('--ink');
+  const inkSoftCss = readVar('--ink-soft');
+  const hairlineCss = readVar('--hairline');
+  const accentCss = readVar('--accent');
+
+  cachedTokenPalette = {
+    groundCss,
+    groundAltCss,
+    inkCss,
+    inkSoftCss,
+    hairlineCss,
+    accentCss,
+    ground: new THREE.Color(groundCss),
+    groundAlt: new THREE.Color(groundAltCss),
+    ink: new THREE.Color(inkCss),
+    inkSoft: new THREE.Color(inkSoftCss),
+    hairline: new THREE.Color(hairlineCss),
+    accent: new THREE.Color(accentCss),
+  };
+  return cachedTokenPalette;
 }
 
 export interface AssetCatalogEntry {
@@ -100,6 +149,7 @@ export async function loadCadModel(
   const clone = template.clone(true);
   const locked = Boolean(opts.locked);
   const enableShadow = opts.castShadow !== false;
+  const tokens = readDesignTokens();
 
   clone.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
@@ -110,8 +160,8 @@ export async function loadCadModel(
       const srcMat = Array.isArray(node.material) ? node.material[0] : node.material;
       const baseColor =
         srcMat instanceof THREE.MeshStandardMaterial
-          ? srcMat.color.clone().lerp(new THREE.Color(0x1e293b), 0.62)
-          : new THREE.Color(0x1e293b);
+          ? srcMat.color.clone().lerp(tokens.hairline, 0.62)
+          : tokens.hairline.clone();
       node.material = new THREE.MeshStandardMaterial({
         color: baseColor,
         metalness: 0.45,
@@ -149,15 +199,16 @@ export function setupStudioLighting(
   scene: THREE.Scene,
   opts: { shadowExtent: number }
 ): () => void {
+  const tokens = readDesignTokens();
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x0f172a, 0.65);
+  const hemi = new THREE.HemisphereLight(tokens.ink, tokens.groundAlt, 0.65);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xf8fafc, 2.35);
+  const keyLight = new THREE.DirectionalLight(tokens.ink, 2.35);
   keyLight.position.set(11, 20, 13);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -174,11 +225,11 @@ export function setupStudioLighting(
   keyLight.shadow.camera.updateProjectionMatrix();
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.95);
+  const rimLight = new THREE.DirectionalLight(tokens.inkSoft, 0.95);
   rimLight.position.set(-13, 11, -11);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0xfef08a, 0.28);
+  const fillLight = new THREE.DirectionalLight(tokens.accent, 0.22);
   fillLight.position.set(-4, 9, 14);
   scene.add(fillLight);
 
@@ -194,13 +245,14 @@ export function createCaptureBoundary(
   opts: { active: boolean; selected: boolean; locked: boolean }
 ): THREE.Group {
   const g = new THREE.Group();
+  const tokens = readDesignTokens();
   const color = opts.locked
-    ? 0x334155
+    ? tokens.hairline
     : opts.selected
-      ? 0xfcee09
+      ? tokens.accent
       : opts.active
-        ? 0x64748b
-        : 0x475569;
+        ? tokens.inkSoft
+        : tokens.hairline;
   const opacity = opts.locked ? 0.3 : opts.selected ? 0.95 : 0.45;
 
   const padGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.015, d));
@@ -216,7 +268,7 @@ export function createCaptureBoundary(
     const glowPad = new THREE.Mesh(
       new THREE.PlaneGeometry(w, d),
       new THREE.MeshBasicMaterial({
-        color: 0xfcee09,
+        color: tokens.accent,
         transparent: true,
         opacity: 0.07,
         side: THREE.DoubleSide,

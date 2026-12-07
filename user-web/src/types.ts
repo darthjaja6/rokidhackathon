@@ -1,10 +1,14 @@
-export type ActiveTab = 'scene3d' | 'list' | 'assets' | 'status';
+export type ActiveTab = 'scene3d' | 'list' | 'leaderboard' | 'assets' | 'status';
 
 export type AvailabilityStatus = 'ACTIVE' | 'COMING_SOON';
 
-export type SceneId = 'dining' | 'retail' | 'factory' | 'home' | 'warehouse' | 'wetlab';
+export type SceneId = 'home' | 'dining' | 'retail' | 'factory' | 'warehouse' | 'wetlab';
 
 export type AssetModelKey =
+  | 'kitchen_island'
+  | 'kitchen_sink'
+  | 'kitchen_stove'
+  | 'kitchen_laundry'
   | 'pos_counter'
   | 'espresso_bar'
   | 'dish_bay'
@@ -17,11 +21,10 @@ export type AssetModelKey =
   | 'factory_conveyor'
   | 'factory_rack'
   | 'factory_aoi'
-  | 'sector_home'
   | 'sector_warehouse'
   | 'sector_wetlab';
 
-export type DataStatus = 'CHECKING' | 'READY' | 'REJECTED';
+type DataStatus = 'CHECKING' | 'READY' | 'NEEDS_REWORK';
 
 export interface SceneStation {
   id: string;
@@ -34,15 +37,30 @@ export interface SceneStation {
   captureBox: [number, number, number];
 }
 
+interface SceneSetupPreset {
+  id: string;
+  label: string;
+  photoUrl: string;
+  detectedProps: string[];
+}
+
 export interface SceneSector {
   id: SceneId;
   name: string;
   summary: string;
   status: AvailabilityStatus;
+  featuredDemo?: boolean;
   worldPos: [number, number, number];
   stations: SceneStation[];
+  setupPresets?: SceneSetupPreset[];
   previewAssetKey?: AssetModelKey;
   captureBox?: [number, number, number];
+}
+
+interface StepEvalTemplate {
+  passChecks: string[];
+  reworkChecks: StepCheckResult[];
+  reworkNote: string;
 }
 
 export interface BountyTask {
@@ -54,7 +72,14 @@ export interface BountyTask {
   payout: number;
   slotsLeft: number;
   thumbnail: string;
+  requiredProps: string[];
   hudSteps: string[];
+  evalSpec: StepEvalTemplate;
+}
+
+interface StepCheckResult {
+  label: string;
+  passed: boolean;
 }
 
 export interface TaskSubmission {
@@ -66,8 +91,40 @@ export interface TaskSubmission {
   submittedAt: string;
   payout: number;
   dataStatus: DataStatus;
+  score: number | null;
+  stepChecks: StepCheckResult[];
   note: string | null;
   thumbnail: string;
+  videoUrl?: string;
+}
+
+interface LeaderboardPerson {
+  rank: number;
+  handle: string;
+  bestTask: string;
+  avgScore: number;
+  clipsCount: number;
+  earned: number;
+}
+
+export interface SceneLeaderboard {
+  sceneId: SceneId;
+  championHandle: string;
+  championTaskTitle: string;
+  championScore: number;
+  championVideoUrl: string;
+  championPosterUrl: string;
+  leaders: LeaderboardPerson[];
+}
+
+export interface AdminDimensionGap {
+  id: string;
+  axisCode: string;
+  dimensionName: string;
+  scaleSpec: string;
+  collected: number;
+  target: number;
+  mappedTaskIds: string[];
 }
 
 export interface UserSession {

@@ -1,6 +1,8 @@
 import type {
+  AdminDimensionGap,
   BountyTask,
   SceneId,
+  SceneLeaderboard,
   SceneSector,
   SceneStation,
   TaskSubmission,
@@ -18,11 +20,90 @@ export const INITIAL_USER: UserSession = {
 
 export const SCENE_SECTORS: SceneSector[] = [
   {
+    id: 'home',
+    name: 'Home Kitchen',
+    summary: 'Countertop fruit slicing, vegetable prep, kettle pouring, and sink dish rinsing.',
+    status: 'ACTIVE',
+    featuredDemo: true,
+    worldPos: [-8.2, 0, -3.6],
+    setupPresets: [
+      {
+        id: 'apple-board',
+        label: 'APPLE COUNTER',
+        photoUrl: '/scenes/night-deck/kitchen-setup.jpg',
+        detectedProps: ['Cutting Board', 'Chef Knife', 'Red Apples', 'Ceramic Bowl'],
+      },
+      {
+        id: 'kettle-sink',
+        label: 'KETTLE & SINK',
+        photoUrl: '/scenes/night-deck/kettle-pour.jpg',
+        detectedProps: ['Electric Kettle', 'Ceramic Mug', 'Sink Basin', 'Ceramic Dishes'],
+      },
+    ],
+    stations: [
+      {
+        id: 'kitchen-island',
+        sceneId: 'home',
+        name: 'Kitchen Cutting Island',
+        description: 'Slate prep island with walnut cutting board, chef knife, red apples, and ceramic bowl.',
+        status: 'ACTIVE',
+        assetKey: 'kitchen_island',
+        localPos: [-3.3, 0, -1.7],
+        captureBox: [3.2, 2.1, 2.3],
+      },
+      {
+        id: 'kitchen-stove',
+        sceneId: 'home',
+        name: 'Stovetop & Kettle Bar',
+        description: 'Range hood cooktop paired with gooseneck electric kettle and ceramic mugs.',
+        status: 'ACTIVE',
+        assetKey: 'kitchen_stove',
+        localPos: [3.3, 0, -1.7],
+        captureBox: [3.1, 2.2, 2.2],
+      },
+      {
+        id: 'kitchen-sink',
+        sceneId: 'home',
+        name: 'Kitchen Sink & Dish Bay',
+        description: 'Double undermount stainless sink, gooseneck faucet, and slotted plate drying rack.',
+        status: 'ACTIVE',
+        assetKey: 'kitchen_sink',
+        localPos: [-3.3, 0, 2.2],
+        captureBox: [3.1, 2.0, 2.2],
+      },
+      {
+        id: 'kitchen-laundry',
+        sceneId: 'home',
+        name: 'Utility & Laundry Nook',
+        description: 'Twin front-load washer and dryer bay with folding slab.',
+        status: 'COMING_SOON',
+        assetKey: 'kitchen_laundry',
+        localPos: [3.3, 0, 2.2],
+        captureBox: [3.0, 2.1, 2.2],
+      },
+    ],
+  },
+  {
     id: 'dining',
     name: 'Dining & Counter',
     summary: 'POS counter checkout, commercial espresso bar, and table dish bussing.',
     status: 'ACTIVE',
-    worldPos: [-8.2, 0, -3.6],
+    worldPos: [0, 0, -3.6],
+    setupPresets: [
+      {
+        id: 'dining-counter',
+        label: 'CAFÉ COUNTER',
+        photoUrl: '/scenes/night-deck/pos-counter.jpg',
+        detectedProps: [
+          'POS Scanner',
+          'Takeaway Box',
+          'Espresso Machine',
+          'Portafilter',
+          'Beverage Cup',
+          'Bussing Tub',
+        ],
+      },
+    ],
     stations: [
       {
         id: 'pos-counter',
@@ -71,7 +152,15 @@ export const SCENE_SECTORS: SceneSector[] = [
     name: 'Retail Shop',
     summary: 'Gondola shelf restocking, checkout bagging counter, and apparel folding island.',
     status: 'ACTIVE',
-    worldPos: [0, 0, -3.6],
+    worldPos: [8.2, 0, -3.6],
+    setupPresets: [
+      {
+        id: 'retail-floor',
+        label: 'RETAIL AISLE',
+        photoUrl: '/scenes/night-deck/retail-shelf.jpg',
+        detectedProps: ['Shelf Gondola', 'Stock Boxes', 'Structured Bag', 'Technical Jacket'],
+      },
+    ],
     stations: [
       {
         id: 'shelf-gondola',
@@ -120,7 +209,15 @@ export const SCENE_SECTORS: SceneSector[] = [
     name: 'Smart Factory',
     summary: 'Precision M3 screw fastening, roller conveyor tote sorting, and rack harness routing.',
     status: 'ACTIVE',
-    worldPos: [8.2, 0, -3.6],
+    worldPos: [-8.2, 0, 3.9],
+    setupPresets: [
+      {
+        id: 'factory-bench',
+        label: 'ASSEMBLY CELL',
+        photoUrl: '/scenes/night-deck/screw.jpg',
+        detectedProps: ['Torque Driver', 'Servo Housing', 'Alloy Bins', 'Patch Cables'],
+      },
+    ],
     stations: [
       {
         id: 'servo-cell',
@@ -163,16 +260,6 @@ export const SCENE_SECTORS: SceneSector[] = [
         captureBox: [2.9, 2.3, 2.2],
       },
     ],
-  },
-  {
-    id: 'home',
-    name: 'Home & Laundry',
-    summary: 'Domestic kitchen island cooktop, extractor hood, and laundry folding station.',
-    status: 'COMING_SOON',
-    worldPos: [-8.2, 0, 3.9],
-    previewAssetKey: 'sector_home',
-    captureBox: [6.0, 2.4, 4.8],
-    stations: [],
   },
   {
     id: 'warehouse',
@@ -224,12 +311,43 @@ export function formatStationLabel(
 export function splitHudStep(raw: string): { num: string; text: string } {
   const match = raw.match(/^(\d{2})\s+(.*)$/);
   if (!match) {
-    return { num: '•', text: raw };
+    throw new Error(`Invalid HUD step format: "${raw}"`);
   }
   return { num: match[1], text: match[2] };
 }
 
+export function isTaskMatchedByProps(task: BountyTask, detectedProps: string[]): boolean {
+  const norm = new Set(detectedProps.map((p) => p.toLowerCase()));
+  return task.requiredProps.every((req) => norm.has(req.toLowerCase()));
+}
+
 export const BOUNTY_LIST: BountyTask[] = [
+  {
+    id: 'apple-slice',
+    sceneId: 'home',
+    stationId: 'kitchen-island',
+    title: 'Slice & Core Apple into Wedges',
+    duration: '45s',
+    payout: 8.5,
+    slotsLeft: 16,
+    thumbnail: '/scenes/night-deck/apple-slice.jpg',
+    requiredProps: ['Cutting Board', 'Chef Knife', 'Red Apples', 'Ceramic Bowl'],
+    hudSteps: [
+      '01 Hold apple steady with left claw grip',
+      '02 Slice downward into four even wedges',
+      '03 Place wedges in ceramic bowl & say Done',
+    ],
+    evalSpec: {
+      passChecks: ['01 Claw-grip stabilization', '02 Clean 4-wedge knife cut', '03 Placed wedges into bowl'],
+      reworkChecks: [
+        { label: '01 Claw-grip stabilization', passed: true },
+        { label: '02 Clean 4-wedge knife cut', passed: false },
+        { label: '03 Placed wedges into bowl', passed: false },
+      ],
+      reworkNote:
+        'Step 02–03 needs rework: left hand blocked the blade path at 00:14 and wedges were left on the board. Re-record with a clear board view and place all wedges into the bowl.',
+    },
+  },
   {
     id: 'servo-screw',
     sceneId: 'factory',
@@ -239,7 +357,17 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 8.0,
     slotsLeft: 18,
     thumbnail: '/scenes/night-deck/screw.jpg',
+    requiredProps: ['Torque Driver', 'Servo Housing'],
     hudSteps: ['01 Hold module steady', '02 Tighten M3 screw', '03 Say Done'],
+    evalSpec: {
+      passChecks: ['01 Module held steady', '02 M3 fastener seated', '03 Clear release'],
+      reworkChecks: [
+        { label: '01 Module held steady', passed: true },
+        { label: '02 M3 fastener seated', passed: false },
+        { label: '03 Clear release', passed: true },
+      ],
+      reworkNote: 'Step 02 needs rework: driver slipped off screw head. Keep fastener centered in view.',
+    },
   },
   {
     id: 'espresso-pour',
@@ -250,11 +378,46 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 7.5,
     slotsLeft: 24,
     thumbnail: '/scenes/night-deck/espresso.jpg',
+    requiredProps: ['Espresso Machine', 'Portafilter'],
     hudSteps: [
       '01 Hold portafilter on mat',
       '02 Tamp straight down',
       '03 Lock into grouphead & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Portafilter braced', '02 Level vertical tamp', '03 Grouphead lock'],
+      reworkChecks: [
+        { label: '01 Portafilter braced', passed: true },
+        { label: '02 Level vertical tamp', passed: true },
+        { label: '03 Grouphead lock', passed: false },
+      ],
+      reworkNote: 'Step 03 needs rework: clip ended before portafilter locked into grouphead.',
+    },
+  },
+  {
+    id: 'carrot-dice',
+    sceneId: 'home',
+    stationId: 'kitchen-island',
+    title: 'Peel & Dice Carrots on Board',
+    duration: '50s',
+    payout: 7.2,
+    slotsLeft: 20,
+    thumbnail: '/scenes/night-deck/carrot-dice.jpg',
+    requiredProps: ['Cutting Board', 'Chef Knife', 'Carrots', 'Ceramic Bowl'],
+    hudSteps: [
+      '01 Brace peeled carrot on board',
+      '02 Slice uniform rounds smoothly',
+      '03 Gather rounds into bowl & say Done',
+    ],
+    evalSpec: {
+      passChecks: ['01 Steady carrot hold', '02 Even round cuts', '03 Gathered into bowl'],
+      reworkChecks: [
+        { label: '01 Steady carrot hold', passed: true },
+        { label: '02 Even round cuts', passed: false },
+        { label: '03 Gathered into bowl', passed: true },
+      ],
+      reworkNote: 'Step 02 needs rework: hands drifted out of frame mid-cut.',
+    },
   },
   {
     id: 'bin-picking',
@@ -265,11 +428,21 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 7.2,
     slotsLeft: 21,
     thumbnail: '/scenes/night-deck/factory-bin.jpg',
+    requiredProps: ['Alloy Bins'],
     hudSteps: [
       '01 Clear tangled bin view',
       '02 Grasp alloy housing cleanly',
       '03 Place in tray & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Bin view clear', '02 Clean part grasp', '03 Placed in output tray'],
+      reworkChecks: [
+        { label: '01 Bin view clear', passed: true },
+        { label: '02 Clean part grasp', passed: false },
+        { label: '03 Placed in output tray', passed: false },
+      ],
+      reworkNote: 'Step 02 needs rework: part slipped during grasp.',
+    },
   },
   {
     id: 'pos-scan-checkout',
@@ -280,11 +453,21 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 6.8,
     slotsLeft: 22,
     thumbnail: '/scenes/night-deck/pos-counter.jpg',
+    requiredProps: ['POS Scanner', 'Takeaway Box'],
     hudSteps: [
       '01 Hold box barcode in view',
       '02 Trigger handheld scanner',
       '03 Set on pickup pad & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Barcode visible', '02 Scanner beep captured', '03 Placed on pickup pad'],
+      reworkChecks: [
+        { label: '01 Barcode visible', passed: true },
+        { label: '02 Scanner beep captured', passed: false },
+        { label: '03 Placed on pickup pad', passed: true },
+      ],
+      reworkNote: 'Step 02 needs rework: barcode occluded during scan.',
+    },
   },
   {
     id: 'shelf-restock',
@@ -295,11 +478,46 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 6.2,
     slotsLeft: 29,
     thumbnail: '/scenes/night-deck/retail-shelf.jpg',
+    requiredProps: ['Shelf Gondola', 'Stock Boxes'],
     hudSteps: [
       '01 Pick box from stock tote',
       '02 Slide flush to shelf rail',
       '03 Align neighbor edge & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Picked from tote', '02 Flush to front rail', '03 Aligned with neighbor'],
+      reworkChecks: [
+        { label: '01 Picked from tote', passed: true },
+        { label: '02 Flush to front rail', passed: true },
+        { label: '03 Aligned with neighbor', passed: false },
+      ],
+      reworkNote: 'Step 03 needs rework: box left angled on shelf.',
+    },
+  },
+  {
+    id: 'apple-transfer',
+    sceneId: 'home',
+    stationId: 'kitchen-island',
+    title: 'Transfer Sliced Fruit & Tidy Board',
+    duration: '30s',
+    payout: 5.8,
+    slotsLeft: 26,
+    thumbnail: '/scenes/night-deck/apple-bowl.jpg',
+    requiredProps: ['Cutting Board', 'Red Apples', 'Ceramic Bowl'],
+    hudSteps: [
+      '01 Park knife flat along board edge',
+      '02 Lift sliced apple wedges into bowl',
+      '03 Wipe board clean & say Done',
+    ],
+    evalSpec: {
+      passChecks: ['01 Knife parked safely', '02 Wedges placed in bowl', '03 Board wiped clear'],
+      reworkChecks: [
+        { label: '01 Knife parked safely', passed: false },
+        { label: '02 Wedges placed in bowl', passed: true },
+        { label: '03 Board wiped clear', passed: true },
+      ],
+      reworkNote: 'Step 01 needs rework: park knife flat on board edge before transferring fruit.',
+    },
   },
   {
     id: 'checkout-bagging',
@@ -310,11 +528,21 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 5.8,
     slotsLeft: 31,
     thumbnail: '/scenes/night-deck/retail-bag.jpg',
+    requiredProps: ['Structured Bag', 'Stock Boxes'],
     hudSteps: [
       '01 Hold bag rim open',
       '02 Lower accessory box flat',
       '03 Dress bag handles & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Bag rim open', '02 Box seated flat', '03 Handles dressed'],
+      reworkChecks: [
+        { label: '01 Bag rim open', passed: true },
+        { label: '02 Box seated flat', passed: false },
+        { label: '03 Handles dressed', passed: true },
+      ],
+      reworkNote: 'Step 02 needs rework: box tilted inside bag.',
+    },
   },
   {
     id: 'cable-harness',
@@ -325,11 +553,46 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 5.6,
     slotsLeft: 41,
     thumbnail: '/scenes/night-deck/cable.jpg',
+    requiredProps: ['Patch Cables'],
     hudSteps: [
       '01 Thread cable through ring',
       '02 Align connector keyway',
       '03 Click into port & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Routed through D-ring', '02 Keyway aligned', '03 Latched into port'],
+      reworkChecks: [
+        { label: '01 Routed through D-ring', passed: true },
+        { label: '02 Keyway aligned', passed: true },
+        { label: '03 Latched into port', passed: false },
+      ],
+      reworkNote: 'Step 03 needs rework: connector not fully seated.',
+    },
+  },
+  {
+    id: 'kettle-pour',
+    sceneId: 'home',
+    stationId: 'kitchen-stove',
+    title: 'Pour Boiled Kettle into Ceramic Mug',
+    duration: '35s',
+    payout: 5.5,
+    slotsLeft: 32,
+    thumbnail: '/scenes/night-deck/kettle-pour.jpg',
+    requiredProps: ['Electric Kettle', 'Ceramic Mug'],
+    hudSteps: [
+      '01 Steady ceramic mug on coaster',
+      '02 Pour kettle spout smoothly to fill line',
+      '03 Return kettle to base & say Done',
+    ],
+    evalSpec: {
+      passChecks: ['01 Mug steadied', '02 Controlled pour stream', '03 Kettle docked'],
+      reworkChecks: [
+        { label: '01 Mug steadied', passed: true },
+        { label: '02 Controlled pour stream', passed: true },
+        { label: '03 Kettle docked', passed: false },
+      ],
+      reworkNote: 'Step 03 needs rework: show kettle placed back on base before stopping.',
+    },
   },
   {
     id: 'cup-lid-seal',
@@ -340,11 +603,46 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 5.4,
     slotsLeft: 34,
     thumbnail: '/scenes/night-deck/cup-lid.jpg',
+    requiredProps: ['Beverage Cup'],
     hudSteps: [
       '01 Brace cup base with left hand',
       '02 Press lid rim until click',
       '03 Verify seal & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Cup braced', '02 Full rim snap', '03 Seal verified'],
+      reworkChecks: [
+        { label: '01 Cup braced', passed: true },
+        { label: '02 Full rim snap', passed: false },
+        { label: '03 Seal verified', passed: false },
+      ],
+      reworkNote: 'Step 02 needs rework: rear edge of lid remained popped up.',
+    },
+  },
+  {
+    id: 'kitchen-dishes',
+    sceneId: 'home',
+    stationId: 'kitchen-sink',
+    title: 'Rinse & Rack Ceramic Kitchen Plates',
+    duration: '45s',
+    payout: 4.8,
+    slotsLeft: 44,
+    thumbnail: '/scenes/night-deck/dishes.jpg',
+    requiredProps: ['Sink Basin', 'Ceramic Dishes'],
+    hudSteps: [
+      '01 Scrub & rinse plate under tap',
+      '02 Shake excess water clear',
+      '03 Slot upright in drying rack & say Done',
+    ],
+    evalSpec: {
+      passChecks: ['01 Full rinse under tap', '02 Water shaken clear', '03 Slotted upright in rack'],
+      reworkChecks: [
+        { label: '01 Full rinse under tap', passed: true },
+        { label: '02 Water shaken clear', passed: true },
+        { label: '03 Slotted upright in rack', passed: false },
+      ],
+      reworkNote: 'Step 03 needs rework: keep rack placement inside camera view.',
+    },
   },
   {
     id: 'fold-jacket',
@@ -355,30 +653,68 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 4.8,
     slotsLeft: 64,
     thumbnail: '/scenes/night-deck/jacket.jpg',
+    requiredProps: ['Technical Jacket'],
     hudSteps: [
       '01 Smooth jacket flat on island',
       '02 Fold both sleeves inward',
       '03 Fold hem to collar & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Laid flat', '02 Both sleeves folded', '03 Clean hem-to-collar fold'],
+      reworkChecks: [
+        { label: '01 Laid flat', passed: true },
+        { label: '02 Both sleeves folded', passed: false },
+        { label: '03 Clean hem-to-collar fold', passed: false },
+      ],
+      reworkNote: 'Step 02 needs rework: hands left frame at 00:09 while folding left sleeve.',
+    },
   },
   {
-    id: 'wash-dishes',
+    id: 'bussing-dishes',
     sceneId: 'dining',
     stationId: 'dish-scullery',
-    title: 'Wash & Rack Ceramic Dishes',
-    duration: '45s',
-    payout: 4.5,
-    slotsLeft: 58,
+    title: 'Clear & Stack Café Plates in Rinse Bay',
+    duration: '40s',
+    payout: 4.6,
+    slotsLeft: 38,
     thumbnail: '/scenes/night-deck/dishes.jpg',
+    requiredProps: ['Bussing Tub'],
     hudSteps: [
-      '01 Scrub & rinse plate in basin',
-      '02 Shake excess water clear',
+      '01 Lift plate from bussing tub',
+      '02 Rinse clear under scullery tap',
       '03 Slot upright in rack & say Done',
     ],
+    evalSpec: {
+      passChecks: ['01 Lifted from tub', '02 Rinsed under tap', '03 Slotted upright in rack'],
+      reworkChecks: [
+        { label: '01 Lifted from tub', passed: true },
+        { label: '02 Rinsed under tap', passed: true },
+        { label: '03 Slotted upright in rack', passed: false },
+      ],
+      reworkNote: 'Step 03 needs rework: keep plate rack placement centered in camera frame.',
+    },
   },
 ];
 
 export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
+  {
+    id: 'rec-105',
+    taskId: 'apple-slice',
+    sceneId: 'home',
+    stationLabel: formatStationLabel(SCENE_SECTORS, 'home', 'kitchen-island'),
+    title: 'Slice & Core Apple into Wedges',
+    submittedAt: 'Today 21:10',
+    payout: 0,
+    dataStatus: 'NEEDS_REWORK',
+    score: 58,
+    stepChecks: [
+      { label: '01 Claw-grip stabilization', passed: true },
+      { label: '02 Clean 4-wedge knife cut', passed: false },
+      { label: '03 Placed wedges into bowl', passed: false },
+    ],
+    note: 'Step 02–03 needs rework: left hand blocked the blade path at 00:14 and wedges remained on the board.',
+    thumbnail: '/scenes/night-deck/apple-slice.jpg',
+  },
   {
     id: 'rec-104',
     taskId: 'espresso-pour',
@@ -388,6 +724,12 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     submittedAt: 'Today 20:15',
     payout: 7.5,
     dataStatus: 'READY',
+    score: 97,
+    stepChecks: [
+      { label: '01 Portafilter braced', passed: true },
+      { label: '02 Level vertical tamp', passed: true },
+      { label: '03 Grouphead lock', passed: true },
+    ],
     note: null,
     thumbnail: '/scenes/night-deck/espresso.jpg',
   },
@@ -400,31 +742,233 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     submittedAt: 'Today 19:40',
     payout: 6.8,
     dataStatus: 'READY',
+    score: 95,
+    stepChecks: [
+      { label: '01 Barcode visible', passed: true },
+      { label: '02 Scanner beep captured', passed: true },
+      { label: '03 Placed on pickup pad', passed: true },
+    ],
     note: null,
     thumbnail: '/scenes/night-deck/pos-counter.jpg',
   },
   {
-    id: 'rec-102',
-    taskId: 'fold-jacket',
-    sceneId: 'retail',
-    stationLabel: formatStationLabel(SCENE_SECTORS, 'retail', 'apparel-table'),
-    title: 'Fold Long-Sleeve Technical Jacket',
-    submittedAt: 'Yesterday 18:12',
-    payout: 0,
-    dataStatus: 'REJECTED',
-    note: 'Hands left camera frame at 00:09 — re-record with both hands visible',
-    thumbnail: '/scenes/night-deck/jacket.jpg',
-  },
-  {
     id: 'rec-101',
-    taskId: 'wash-dishes',
-    sceneId: 'dining',
-    stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'dish-scullery'),
-    title: 'Wash & Rack Ceramic Dishes',
-    submittedAt: 'Yesterday 16:05',
-    payout: 4.5,
+    taskId: 'kitchen-dishes',
+    sceneId: 'home',
+    stationLabel: formatStationLabel(SCENE_SECTORS, 'home', 'kitchen-sink'),
+    title: 'Rinse & Rack Ceramic Kitchen Plates',
+    submittedAt: 'Yesterday 18:05',
+    payout: 4.8,
     dataStatus: 'READY',
+    score: 94,
+    stepChecks: [
+      { label: '01 Full rinse under tap', passed: true },
+      { label: '02 Water shaken clear', passed: true },
+      { label: '03 Slotted upright in rack', passed: true },
+    ],
     note: null,
     thumbnail: '/scenes/night-deck/dishes.jpg',
+  },
+];
+
+export const SCENE_LEADERBOARDS: SceneLeaderboard[] = [
+  {
+    sceneId: 'home',
+    championHandle: 'chloe.chen',
+    championTaskTitle: 'Slice & Core Apple into Wedges',
+    championScore: 99,
+    championVideoUrl: '/videos/leader_kitchen_apple.mp4',
+    championPosterUrl: '/scenes/night-deck/apple-slice.jpg',
+    leaders: [
+      {
+        rank: 1,
+        handle: 'chloe.chen',
+        bestTask: 'Slice & Core Apple into Wedges',
+        avgScore: 99,
+        clipsCount: 42,
+        earned: 348.5,
+      },
+      {
+        rank: 2,
+        handle: 'marcus.lin',
+        bestTask: 'Peel & Dice Carrots on Board',
+        avgScore: 97,
+        clipsCount: 38,
+        earned: 291.0,
+      },
+      {
+        rank: 3,
+        handle: 'hana.sato',
+        bestTask: 'Slice & Core Apple into Wedges',
+        avgScore: 96,
+        clipsCount: 31,
+        earned: 244.8,
+      },
+      {
+        rank: 4,
+        handle: 'devon.k',
+        bestTask: 'Pour Boiled Kettle into Ceramic Mug',
+        avgScore: 94,
+        clipsCount: 27,
+        earned: 182.4,
+      },
+      {
+        rank: 5,
+        handle: 'iris.wang',
+        bestTask: 'Rinse & Rack Ceramic Kitchen Plates',
+        avgScore: 93,
+        clipsCount: 24,
+        earned: 156.0,
+      },
+    ],
+  },
+  {
+    sceneId: 'dining',
+    championHandle: 'liam.zhou',
+    championTaskTitle: 'Tamp & Lock Espresso Portafilter',
+    championScore: 98,
+    championVideoUrl: '/videos/leader_dining_espresso.mp4',
+    championPosterUrl: '/scenes/night-deck/espresso.jpg',
+    leaders: [
+      {
+        rank: 1,
+        handle: 'liam.zhou',
+        bestTask: 'Tamp & Lock Espresso Portafilter',
+        avgScore: 98,
+        clipsCount: 54,
+        earned: 392.0,
+      },
+      {
+        rank: 2,
+        handle: 'nina.park',
+        bestTask: 'Scan & Bag Takeaway Order at POS',
+        avgScore: 96,
+        clipsCount: 46,
+        earned: 312.8,
+      },
+      {
+        rank: 3,
+        handle: 'alex.rivera',
+        bestTask: 'Snap-Lock Hot Beverage Lid & Sleeve',
+        avgScore: 95,
+        clipsCount: 39,
+        earned: 241.5,
+      },
+      {
+        rank: 4,
+        handle: 'chloe.chen',
+        bestTask: 'Tamp & Lock Espresso Portafilter',
+        avgScore: 94,
+        clipsCount: 28,
+        earned: 198.2,
+      },
+    ],
+  },
+  {
+    sceneId: 'retail',
+    championHandle: 'sofia.m',
+    championTaskTitle: 'Restock & Face Retail Shelf Boxes',
+    championScore: 98,
+    championVideoUrl: '/videos/leader_retail_shelf.mp4',
+    championPosterUrl: '/scenes/night-deck/retail-shelf.jpg',
+    leaders: [
+      {
+        rank: 1,
+        handle: 'sofia.m',
+        bestTask: 'Restock & Face Retail Shelf Boxes',
+        avgScore: 98,
+        clipsCount: 49,
+        earned: 303.8,
+      },
+      {
+        rank: 2,
+        handle: 'ethan.wu',
+        bestTask: 'Pack Boxed Goods into Structured Bag',
+        avgScore: 96,
+        clipsCount: 41,
+        earned: 237.8,
+      },
+      {
+        rank: 3,
+        handle: 'maya.tan',
+        bestTask: 'Fold Long-Sleeve Technical Jacket',
+        avgScore: 94,
+        clipsCount: 35,
+        earned: 189.0,
+      },
+    ],
+  },
+  {
+    sceneId: 'factory',
+    championHandle: 'kenji.t',
+    championTaskTitle: 'Fasten Precision M3 Screws',
+    championScore: 99,
+    championVideoUrl: '/videos/leader_factory_screw.mp4',
+    championPosterUrl: '/scenes/night-deck/screw.jpg',
+    leaders: [
+      {
+        rank: 1,
+        handle: 'kenji.t',
+        bestTask: 'Fasten Precision M3 Screws',
+        avgScore: 99,
+        clipsCount: 61,
+        earned: 472.0,
+      },
+      {
+        rank: 2,
+        handle: 'olivia.g',
+        bestTask: 'Pick & Sort Machined Alloy Housings',
+        avgScore: 97,
+        clipsCount: 48,
+        earned: 345.6,
+      },
+      {
+        rank: 3,
+        handle: 'noah.shen',
+        bestTask: 'Route & Plug Braided Patch Cables',
+        avgScore: 95,
+        clipsCount: 37,
+        earned: 229.4,
+      },
+    ],
+  },
+];
+
+export const ADMIN_DIMENSION_GAPS: AdminDimensionGap[] = [
+  {
+    id: 'dim-tool-slicing',
+    axisCode: 'AXIS-01 · MANIPULATION PRIMITIVE [TBD]',
+    dimensionName: 'Tool-Mediated Severing & Asymmetric Bimanual Hold',
+    scaleSpec: 'Organic deformable solids (6–10 cm) · Knife force coupling + claw stabilization',
+    collected: 320,
+    target: 1000,
+    mappedTaskIds: ['apple-slice', 'carrot-dice', 'apple-transfer'],
+  },
+  {
+    id: 'dim-deformable-pack',
+    axisCode: 'AXIS-02 · OBJECT COMPLIANCE SCALE [TBD]',
+    dimensionName: 'Compliant Fabric Folding & Structured Bag Packing',
+    scaleSpec: 'Non-rigid garments & open-rim containers (20–45 cm) · Self-occlusion recovery',
+    collected: 480,
+    target: 1000,
+    mappedTaskIds: ['fold-jacket', 'checkout-bagging', 'pos-scan-checkout'],
+  },
+  {
+    id: 'dim-fine-fastener',
+    axisCode: 'AXIS-03 · CONTACT TOLERANCE SCALE [TBD]',
+    dimensionName: 'Sub-5mm Threaded Fastening & Keyed Port Insertion',
+    scaleSpec: 'Rigid alloy / braided connectors (< 5 mm tolerance) · Fine wrist rotation',
+    collected: 610,
+    target: 1000,
+    mappedTaskIds: ['servo-screw', 'cable-harness', 'bin-picking'],
+  },
+  {
+    id: 'dim-liquid-vessel',
+    axisCode: 'AXIS-04 · FLUID & BAYONET KINEMATICS [TBD]',
+    dimensionName: 'Continuous Spout Pouring & Pressurized Rim Sealing',
+    scaleSpec: 'Dynamic center-of-mass vessels · Tilt trajectory + snap-fit termination',
+    collected: 760,
+    target: 1000,
+    mappedTaskIds: ['kettle-pour', 'espresso-pour', 'cup-lid-seal'],
   },
 ];

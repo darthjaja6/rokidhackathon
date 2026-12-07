@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { ScanLine, Unplug, X } from 'lucide-react';
+import { readDesignTokens } from '../three/assetLibrary';
 import type { BountyTask, UserSession } from '../types';
 
 interface GlassesModalProps {
@@ -19,6 +20,7 @@ export function GlassesModal({
   onUnpair,
 }: GlassesModalProps) {
   const [qrUrl, setQrUrl] = useState<string>('');
+  const [qrError, setQrError] = useState<string | null>(null);
 
   const payload = JSON.stringify({
     protocol: 'rokid-embodied-bounty/v1',
@@ -37,13 +39,23 @@ export function GlassesModal({
   useEffect(() => {
     if (user.glassesPaired) return;
     let active = true;
+    const { groundCss, inkCss } = readDesignTokens();
     QRCode.toDataURL(payload, {
       width: 200,
       margin: 1,
-      color: { dark: '#080a0f', light: '#f1f5f9' },
-    }).then((url) => {
-      if (active) setQrUrl(url);
-    });
+      color: { dark: groundCss, light: inkCss },
+    })
+      .then((url) => {
+        if (active) {
+          setQrError(null);
+          setQrUrl(url);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setQrError(err instanceof Error ? err.message : 'Failed to encode pairing QR code');
+        }
+      });
     return () => {
       active = false;
     };
@@ -120,7 +132,13 @@ export function GlassesModal({
 
             <div className="nd-qr-wrap">
               <div className="nd-qr-frame has-ticks">
-                {qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />}
+                {qrError ? (
+                  <span className="mono-label" role="alert">
+                    QR ERROR: {qrError}
+                  </span>
+                ) : (
+                  qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />
+                )}
               </div>
             </div>
 

@@ -23,3 +23,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Track curated static showcase videos
+!public/videos/*.mp4

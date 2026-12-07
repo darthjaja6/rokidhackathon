@@ -35,15 +35,21 @@ POLYHAVEN_MODEL_IDS = (
     "dining_table",
     "drill_press_01",
     "electric_stove",
+    "fish_knife",
+    "food_apple_01",
     "industrial_microscope",
     "industrial_pastic_container",
     "industrial_storage_cart",
     "metal_office_desk",
     "metal_tool_chest",
+    "pot_enamel_01",
     "steel_frame_shelves_01",
     "tea_set_01",
     "tool_cart",
     "utility_box_01",
+    "vintage_electric_kettle",
+    "wooden_bowl_01",
+    "wooden_cutting_board",
 )
 
 
@@ -164,6 +170,8 @@ def build_palette():
         "ceramic": make_mat("CAD_Ceramic", "#edf2f8", metallic=0.05, roughness=0.20),
         "kraft_box": make_mat("CAD_KraftBox", "#7f92ab", metallic=0.12, roughness=0.50),
         "fabric_alt": make_mat("CAD_FabricAlt", "#5b6e88", metallic=0.08, roughness=0.62),
+        "walnut_wood": make_mat("CAD_WalnutWood", "#4c3626", metallic=0.05, roughness=0.45),
+        "apple_red": make_mat("CAD_AppleRed", "#b8292f", metallic=0.04, roughness=0.25),
         "glass": make_mat("CAD_Glass", "#cfe3f7", metallic=0.08, roughness=0.06, alpha=0.34),
         "voltage_led": make_mat(
             "CAD_VoltageLED",
@@ -404,7 +412,11 @@ def import_polyhaven(
 
         lname = m.name.lower()
         chosen = pal[default_mat_key]
-        if any(k in lname for k in ("mug", "cup", "plate", "saucer", "tea")):
+        if default_mat_key in ("walnut_wood", "apple_red"):
+            chosen = pal[default_mat_key]
+        elif "knife" in asset_id and "handle" in lname:
+            chosen = pal["carbon"]
+        elif any(k in lname for k in ("mug", "cup", "plate", "saucer", "tea")):
             chosen = pal["ceramic"]
         elif any(k in lname for k in ("cable", "strap", "belt", "plug", "cloth")):
             chosen = pal["carbon"]
@@ -1172,40 +1184,182 @@ def build_factory_aoi(pal: dict, ph_dir: str):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 5. Upcoming Macro Sector Dioramas (SEC-04, SEC-05, SEC-06)
+# 5. Home Kitchen Workstations (Hero Scene — Apple Slicing & Prep) + Upcoming Sectors
 # ─────────────────────────────────────────────────────────────────────────────
-def build_sector_home(pal: dict, ph_dir: str):
-    # Kitchen island + electric_stove + range hood + stools + twin front-load washer/dryer
-    add_box("KitchenIsland", (1.96, 0.96, 0.88), (-0.88, -0.10, 0.44), pal["gunmetal"], bevel=0.014)
-    add_box("KitchenCounter", (2.06, 1.04, 0.06), (-0.88, -0.10, 0.91), pal["ceramic"], bevel=0.010)
-    add_box("RangeHoodChimney", (0.36, 0.34, 0.68), (-0.88, -0.10, 2.02), pal["satin_steel"], bevel=0.008)
-    add_box("RangeHoodCanopy", (1.06, 0.68, 0.12), (-0.88, -0.10, 1.64), pal["satin_steel"], bevel=0.010)
+def build_kitchen_island(pal: dict, ph_dir: str):
+    # Sleek matte carbon & slate kitchen prep island with walnut cutting board, red apples, chef knife & white bowl
+    add_box("IslandPlinth", (2.06, 0.94, 0.08), (0.0, 0.06, 0.04), pal["carbon"], bevel=0.008)
+    add_box("IslandCabinet", (2.14, 1.00, 0.78), (0.0, 0.06, 0.47), pal["gunmetal"], bevel=0.014)
+    # Waterfall side slabs + slate countertop
+    add_box("WaterfallL", (0.06, 1.08, 0.92), (-1.10, 0.06, 0.46), pal["slate_alt"], bevel=0.010)
+    add_box("WaterfallR", (0.06, 1.08, 0.92), (1.10, 0.06, 0.46), pal["slate_alt"], bevel=0.010)
+    add_box("SlateCounterTop", (2.26, 1.08, 0.06), (0.0, 0.06, 0.89), pal["carbon"], bevel=0.010)
 
+    # Front drawer faces & satin steel pulls
+    for dx in (-0.68, 0.0, 0.68):
+        for dz in (0.34, 0.66):
+            add_box(f"DrawerFace_{dx}_{dz}", (0.62, 0.025, 0.26), (dx, -0.45, dz), pal["slate_tile"], bevel=0.006)
+            add_box(f"DrawerPull_{dx}_{dz}", (0.24, 0.03, 0.02), (dx, -0.475, dz + 0.07), pal["satin_steel"], bevel=0.004)
+
+    # Overhead architectural pendant light bar
+    for px in (-0.72, 0.72):
+        add_cyl(f"PendantRod_{px}", 0.012, 0.56, (px, 0.06, 1.88), pal["titanium"])
+    add_box("PendantHousing", (1.68, 0.10, 0.05), (0.0, 0.06, 1.60), pal["gunmetal"], bevel=0.008)
+    add_box("PendantDiffuser", (1.60, 0.06, 0.018), (0.0, 0.06, 1.57), pal["optic_led"], bevel=0.0)
+
+    # Hero Walnut Cutting Board + Red Apples + Chef Knife + Ceramic Bowl
     import_polyhaven(
         ph_dir,
-        "electric_stove",
+        "wooden_cutting_board",
         pal,
-        target_size=(0.68, 0.76, 0.90),
-        loc=(-0.88, 0.88, 0.0),
-        max_verts_total=3000,
-        default_mat_key="titanium",
+        target_size=(0.64, 0.44, 0.04),
+        loc=(-0.10, 0.04, 0.92),
+        max_verts_total=2600,
+        default_mat_key="walnut_wood",
     )
-    for sx in (-1.32, -0.44):
+    for ai, (ax, ay, sc) in enumerate(((-0.26, 0.08, 0.105), (-0.12, 0.14, 0.10), (0.04, 0.02, 0.088))):
+        import_polyhaven(
+            ph_dir,
+            "food_apple_01",
+            pal,
+            uniform_height=sc,
+            loc=(ax, ay, 0.96),
+            rot_z_deg=ai * 48.0,
+            max_verts_total=1400,
+            default_mat_key="apple_red",
+        )
+    import_polyhaven(
+        ph_dir,
+        "fish_knife",
+        pal,
+        target_size=(0.34, 0.06, 0.026),
+        loc=(0.28, -0.02, 0.922),
+        rot_z_deg=76.0,
+        max_verts_total=1800,
+        default_mat_key="satin_steel",
+    )
+    add_box("KnifeVoltageAccent", (0.024, 0.024, 0.016), (0.29, -0.09, 0.935), pal["voltage_led"], bevel=0.0)
+    import_polyhaven(
+        ph_dir,
+        "wooden_bowl_01",
+        pal,
+        target_size=(0.28, 0.28, 0.115),
+        loc=(0.44, 0.22, 0.92),
+        max_verts_total=1800,
+        default_mat_key="ceramic",
+    )
+
+    # Counter stools tucked along back side
+    for sx in (-0.56, 0.56):
         import_polyhaven(
             ph_dir,
             "bar_chair_round_01",
             pal,
-            uniform_height=0.66,
-            loc=(sx, -0.82, 0.0),
-            max_verts_total=2000,
+            uniform_height=0.64,
+            loc=(sx, 0.78, 0.0),
+            max_verts_total=1800,
             default_mat_key="titanium",
         )
 
-    # Twin front-load washer & dryer
-    for wi, wx in enumerate((0.78, 1.56)):
-        add_box(f"WasherBody_{wi}", (0.70, 0.72, 0.92), (wx, 0.24, 0.46), pal["titanium"], bevel=0.016)
-        add_cyl(f"WasherDrumRing_{wi}", 0.23, 0.05, (wx, -0.13, 0.46), pal["satin_steel"], rot=(math.radians(90), 0, 0))
-        add_cyl(f"WasherGlass_{wi}", 0.18, 0.03, (wx, -0.14, 0.46), pal["glass"], rot=(math.radians(90), 0, 0))
+
+def build_kitchen_sink(pal: dict, ph_dir: str):
+    # Undermount double-basin stainless kitchen sink + gooseneck tap + dish rack & ceramic plates
+    cab = add_box("KitchenSinkCab", (1.96, 0.86, 0.86), (0.0, 0.04, 0.43), pal["gunmetal"], bevel=0.014)
+    top = add_box("KitchenSinkTop", (2.04, 0.92, 0.06), (0.0, 0.04, 0.89), pal["carbon"], bevel=0.010)
+    for bx in (-0.34, 0.22):
+        boolean_cut(cab, (0.50, 0.52, 0.34), (bx, 0.04, 0.74))
+        boolean_cut(top, (0.50, 0.52, 0.14), (bx, 0.04, 0.89))
+        basin = add_box(f"SinkBasin_{bx}", (0.52, 0.54, 0.28), (bx, 0.04, 0.74), pal["satin_steel"], bevel=0.008)
+        boolean_cut(basin, (0.47, 0.49, 0.28), (bx, 0.04, 0.77))
+
+    add_box("SinkBacksplash", (2.04, 0.05, 0.28), (0.0, 0.475, 1.05), pal["slate_tile"], bevel=0.008)
+    add_curve_tube(
+        "KitchenGooseneckTap",
+        [(-0.06, 0.36, 0.92), (-0.06, 0.36, 1.24), (-0.06, 0.16, 1.32), (-0.06, 0.06, 1.18)],
+        0.018,
+        pal["satin_steel"],
+    )
+    add_cyl("TapBase", 0.032, 0.06, (-0.06, 0.36, 0.95), pal["titanium"])
+
+    # Slotted drying rack with upright ceramic plates & bowl
+    add_box("DishRackTray", (0.46, 0.48, 0.04), (0.72, 0.04, 0.94), pal["titanium"], bevel=0.006)
+    for pi in range(5):
+        px = 0.57 + pi * 0.07
+        add_cyl(f"CleanPlate_{pi}", 0.13, 0.018, (px, 0.04, 1.07), pal["ceramic"], rot=(0, math.radians(82), 0))
+    import_polyhaven(
+        ph_dir,
+        "wooden_bowl_01",
+        pal,
+        target_size=(0.22, 0.22, 0.09),
+        loc=(-0.76, 0.02, 0.92),
+        max_verts_total=1500,
+        default_mat_key="ceramic",
+    )
+
+
+def build_kitchen_stove(pal: dict, ph_dir: str):
+    # Electric stove + architectural range hood + enamel pot + side kettle & ceramic mugs counter
+    import_polyhaven(
+        ph_dir,
+        "electric_stove",
+        pal,
+        target_size=(0.78, 0.80, 0.90),
+        loc=(-0.48, 0.06, 0.0),
+        max_verts_total=3200,
+        default_mat_key="titanium",
+    )
+    import_polyhaven(
+        ph_dir,
+        "pot_enamel_01",
+        pal,
+        target_size=(0.28, 0.24, 0.16),
+        loc=(-0.34, -0.02, 0.90),
+        max_verts_total=2000,
+        default_mat_key="gunmetal",
+    )
+
+    add_box("SideKettleCab", (1.06, 0.82, 0.86), (0.48, 0.06, 0.43), pal["gunmetal"], bevel=0.012)
+    add_box("SideKettleTop", (1.12, 0.88, 0.06), (0.48, 0.06, 0.89), pal["carbon"], bevel=0.010)
+    import_polyhaven(
+        ph_dir,
+        "vintage_electric_kettle",
+        pal,
+        uniform_height=0.25,
+        loc=(0.34, 0.04, 0.92),
+        rot_z_deg=-35.0,
+        max_verts_total=2400,
+        default_mat_key="satin_steel",
+    )
+    import_polyhaven(
+        ph_dir,
+        "tea_set_01",
+        pal,
+        target_size=(0.34, 0.26, 0.14),
+        loc=(0.72, 0.06, 0.92),
+        max_verts_total=2000,
+        default_mat_key="ceramic",
+    )
+
+    add_box("HoodCanopy", (0.92, 0.64, 0.10), (-0.48, 0.10, 1.66), pal["satin_steel"], bevel=0.010)
+    add_box("HoodChimney", (0.34, 0.32, 0.56), (-0.48, 0.18, 1.98), pal["titanium"], bevel=0.008)
+
+
+def build_kitchen_laundry(pal: dict, ph_dir: str):
+    # Utility & front-load washer/dryer bay with folding counter slab
+    for wi, wx in enumerate((-0.44, 0.44)):
+        add_box(f"WasherChassis_{wi}", (0.76, 0.76, 0.88), (wx, 0.06, 0.44), pal["titanium"], bevel=0.016)
+        add_box(f"WasherPanel_{wi}", (0.72, 0.03, 0.14), (wx, -0.33, 0.78), pal["gunmetal"], bevel=0.005)
+        add_cyl(f"DrumBezel_{wi}", 0.23, 0.05, (wx, -0.33, 0.42), pal["satin_steel"], rot=(math.radians(90), 0, 0))
+        add_cyl(f"DrumWindow_{wi}", 0.18, 0.03, (wx, -0.34, 0.42), pal["glass"], rot=(math.radians(90), 0, 0))
+    add_box("FoldingSlab", (1.76, 0.84, 0.05), (0.0, 0.06, 0.91), pal["carbon"], bevel=0.010)
+    for si in range(3):
+        add_box(
+            f"FoldedLinen_{si}",
+            (0.38, 0.30, 0.045),
+            (0.38, 0.04, 0.96 + si * 0.048),
+            pal["ceramic"] if si % 2 == 0 else pal["fabric_alt"],
+            bevel=0.010,
+        )
 
 
 def build_sector_warehouse(pal: dict, ph_dir: str):
@@ -1279,6 +1433,10 @@ def main():
     jobs = [
         ("room_island.glb", lambda pal: build_room_shell(pal, ph_dir, 6.0, 4.8, 1.55, expanded=False)),
         ("room_expanded.glb", lambda pal: build_room_shell(pal, ph_dir, 11.2, 8.2, 2.42, expanded=True)),
+        ("kitchen_island.glb", lambda pal: build_kitchen_island(pal, ph_dir)),
+        ("kitchen_sink.glb", lambda pal: build_kitchen_sink(pal, ph_dir)),
+        ("kitchen_stove.glb", lambda pal: build_kitchen_stove(pal, ph_dir)),
+        ("kitchen_laundry.glb", lambda pal: build_kitchen_laundry(pal, ph_dir)),
         ("pos_counter.glb", lambda pal: build_pos_counter(pal, ph_dir)),
         ("espresso_bar.glb", lambda pal: build_espresso_bar(pal, ph_dir)),
         ("dish_bay.glb", lambda pal: build_dish_bay(pal, ph_dir)),
@@ -1291,7 +1449,6 @@ def main():
         ("factory_conveyor.glb", lambda pal: build_factory_conveyor(pal, ph_dir)),
         ("factory_rack.glb", lambda pal: build_factory_rack(pal, ph_dir)),
         ("factory_aoi.glb", lambda pal: build_factory_aoi(pal, ph_dir)),
-        ("sector_home.glb", lambda pal: build_sector_home(pal, ph_dir)),
         ("sector_warehouse.glb", lambda pal: build_sector_warehouse(pal, ph_dir)),
         ("sector_wetlab.glb", lambda pal: build_sector_wetlab(pal, ph_dir)),
     ]
@@ -1301,7 +1458,7 @@ def main():
         builder(pal)
         export_glb(out_dir, filename)
 
-    print("ALL 17 BLENDER CAD GLB MODELS EXPORTED SUCCESSFULLY.")
+    print("ALL 20 BLENDER CAD GLB MODELS EXPORTED SUCCESSFULLY.")
 
 
 if __name__ == "__main__":

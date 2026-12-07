@@ -1,9 +1,10 @@
-import { ArrowRight, RotateCcw, UploadCloud } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowRight, Check, FileVideo, RotateCcw, UploadCloud, X } from 'lucide-react';
 import { splitHudStep } from '../data/mockData';
 import type { BountyTask, TaskSubmission } from '../types';
 import { useAnimatedNumber } from '../utils/useAnimatedNumber';
 
-export type VerificationStage = 'idle' | 'opencv' | 'vlm' | 'done_pass' | 'done_fail';
+export type VerificationStage = 'idle' | 'framing' | 'steps' | 'done_pass' | 'done_rework';
 
 interface StatusPanelProps {
   activeTask: BountyTask | null;
@@ -11,8 +12,8 @@ interface StatusPanelProps {
   submissions: TaskSubmission[];
   verifyStage: VerificationStage;
   lastRewardBurst: number | null;
-  onUploadClip: (pass: boolean) => void;
-  onRetryTask: (submissionId: string, taskId: string) => void;
+  onUploadClip: (pass: boolean, customVideoUrl?: string) => void;
+  onReworkTask: (submissionId: string, taskId: string) => void;
   onGoToBounties: () => void;
 }
 
@@ -23,20 +24,24 @@ export function StatusPanel({
   verifyStage,
   lastRewardBurst,
   onUploadClip,
-  onRetryTask,
+  onReworkTask,
   onGoToBounties,
 }: StatusPanelProps) {
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
+
   const readyItems = submissions.filter((s) => s.dataStatus === 'READY');
-  const finishedItems = submissions.filter((s) => s.dataStatus !== 'CHECKING');
+  const scoredReady = readyItems.filter((s) => s.score !== null);
   const totalEarned = readyItems.reduce((sum, item) => sum + item.payout, 0);
   const animatedEarned = useAnimatedNumber(totalEarned);
 
-  const passRate =
-    finishedItems.length > 0
-      ? Math.round((readyItems.length / finishedItems.length) * 100)
-      : 100;
+  const avgScore =
+    scoredReady.length > 0
+      ? Math.round(
+          scoredReady.reduce((acc, item) => acc + (item.score ?? 0), 0) / scoredReady.length
+        )
+      : 96;
 
-  const isBusy = verifyStage === 'opencv' || verifyStage === 'vlm';
+  const isBusy = verifyStage === 'framing' || verifyStage === 'steps';
 
   return (
     <section className="app-panel-wrap" aria-label="My Status">
@@ -47,7 +52,11 @@ export function StatusPanel({
               <div className="nd-cockpit-info">
                 <div className="eyebrow-row">
                   <i className="mark-sq" />
-                  <span className="mono-label">ACTIVE ON ROKID GLASSES</span>
+                  <span className="mono-label">
+                    {retryingSubmissionId
+                      ? 'REWORK GUIDANCE ON ROKID GLASSES'
+                      : 'ACTIVE GUIDANCE ON ROKID GLASSES'}
+                  </span>
                 </div>
                 <h1 className="nd-cockpit-title">
                   {activeTask.title}{' '}
@@ -66,6 +75,20 @@ export function StatusPanel({
               </div>
 
               <div className="nd-cockpit-btns">
+                <input
+                  ref={videoInputRef}
+                  type="file"
+                  accept="video/*"
+                  className="sr-only-input"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const blobUrl = URL.createObjectURL(file);
+                    e.target.value = '';
+                    onUploadClip(true, blobUrl);
+                  }}
+                />
+
                 <button
                   type="button"
                   id="upload-recording-btn"
@@ -74,7 +97,7 @@ export function StatusPanel({
                   onClick={() => onUploadClip(true)}
                 >
                   <UploadCloud size={16} />
-                  <span>UPLOAD &amp; VERIFY</span>
+                  <span>DEMO UPLOAD (PASS)</span>
                 </button>
 
                 <button
@@ -84,7 +107,18 @@ export function StatusPanel({
                   disabled={isBusy}
                   onClick={() => onUploadClip(false)}
                 >
-                  <span>TEST REJECT</span>
+                  <span>DEMO REWORK</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="upload-video-file-btn"
+                  className="btn-outline-sharp sm"
+                  disabled={isBusy}
+                  onClick={() => videoInputRef.current?.click()}
+                >
+                  <FileVideo size={14} />
+                  <span>UPLOAD VIDEO</span>
                 </button>
               </div>
             </div>
@@ -93,31 +127,27 @@ export function StatusPanel({
           {verifyStage !== 'idle' && (
             <div className="nd-gate-bar" role="status" aria-live="polite">
               <div
-                className={`nd-gate-step ${
-                  verifyStage === 'opencv'
-                    ? 'is-active'
-                    : verifyStage === 'done_fail'
-                      ? 'is-fail'
-                      : 'is-done'
-                }`}
+                className={`nd-gate-step ${verifyStage === 'framing' ? 'is-active' : 'is-done'}`}
               >
-                {verifyStage === 'opencv' && <i className="mark-sq sm" />}
-                <span>01 · FRAMING CHECK</span>
+                {verifyStage === 'framing' && <i className="mark-sq sm" />}
+                <span>01 · HANDS &amp; SETUP FRAME</span>
               </div>
               <div
                 className={`nd-gate-step ${
-                  verifyStage === 'vlm'
+                  verifyStage === 'steps'
                     ? 'is-active'
                     : verifyStage === 'done_pass'
                       ? 'is-done'
-                      : ''
+                      : verifyStage === 'done_rework'
+                        ? 'is-fail'
+                        : ''
                 }`}
               >
-                {verifyStage === 'vlm' && <i className="mark-sq sm" />}
-                <span>02 · ACTION CHECK</span>
+                {verifyStage === 'steps' && <i className="mark-sq sm" />}
+                <span>02 · TASK STEP EVALUATION</span>
               </div>
               <div className={`nd-gate-step ${verifyStage === 'done_pass' ? 'is-done' : ''}`}>
-                <span>03 · PAID</span>
+                <span>03 · SCORE &amp; SETTLEMENT</span>
               </div>
             </div>
           )}
@@ -136,13 +166,13 @@ export function StatusPanel({
         </div>
 
         <div className="nd-kpi-card">
-          <span className="mono-label soft">COMPLETED TASKS</span>
+          <span className="mono-label soft">VERIFIED CLIPS</span>
           <b className="nd-kpi-val">{readyItems.length}</b>
         </div>
 
         <div className="nd-kpi-card">
-          <span className="mono-label soft">PASS RATE</span>
-          <b className="nd-kpi-val">{passRate}%</b>
+          <span className="mono-label soft">AVG QUALITY SCORE</span>
+          <b className="nd-kpi-val">{avgScore}/100</b>
         </div>
       </div>
 
@@ -170,7 +200,11 @@ export function StatusPanel({
           return (
             <article key={sub.id} id={`data-row-${sub.id}`} className="nd-sub-row">
               <div className={`nd-thumb sm ${isChecking ? 'has-ticks' : ''}`}>
-                <img src={sub.thumbnail} alt={sub.title} />
+                {sub.videoUrl ? (
+                  <video src={sub.videoUrl} muted loop autoPlay playsInline />
+                ) : (
+                  <img src={sub.thumbnail} alt={sub.title} />
+                )}
               </div>
 
               <div className="nd-info">
@@ -179,7 +213,23 @@ export function StatusPanel({
                     {sub.stationLabel} · {sub.submittedAt}
                   </span>
                 </div>
+
                 <h2 className="nd-row-title">{sub.title}</h2>
+
+                {sub.stepChecks.length > 0 && (
+                  <div className="nd-step-eval-row">
+                    {sub.stepChecks.map((chk) => (
+                      <span
+                        key={chk.label}
+                        className={`nd-eval-chip ${chk.passed ? 'is-ok' : 'is-miss'}`}
+                      >
+                        {chk.passed ? <Check size={11} /> : <X size={11} />}
+                        <span>{chk.label}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
                 {sub.note && <div className="nd-sub-note">{sub.note}</div>}
               </div>
 
@@ -187,12 +237,16 @@ export function StatusPanel({
                 {isChecking ? (
                   <span className="nd-status-badge is-live">
                     <i className="mark-sq sm" />
-                    {verifyStage === 'vlm' ? 'CHECKING STEPS' : 'CHECKING FRAME'}
+                    {verifyStage === 'steps' ? 'EVALUATING STEPS' : 'CHECKING FRAME'}
                   </span>
                 ) : isReady ? (
-                  <span className="nd-status-badge is-ready">PAID</span>
+                  <span className="nd-status-badge is-ready">
+                    {sub.score !== null ? `${sub.score}/100 · ` : ''}PAID
+                  </span>
                 ) : (
-                  <span className="nd-status-badge">NEEDS RETRY</span>
+                  <span className="nd-status-badge">
+                    {sub.score !== null ? `${sub.score}/100 · ` : ''}NEEDS REWORK
+                  </span>
                 )}
               </div>
 
@@ -206,13 +260,13 @@ export function StatusPanel({
                 ) : (
                   <button
                     type="button"
-                    id={`retry-task-btn-${sub.id}`}
+                    id={`rework-task-btn-${sub.id}`}
                     className="btn-outline-sharp sm"
                     disabled={isBusy}
-                    onClick={() => onRetryTask(sub.id, sub.taskId)}
+                    onClick={() => onReworkTask(sub.id, sub.taskId)}
                   >
                     <RotateCcw size={13} />
-                    <span>RETRY</span>
+                    <span>REWORK</span>
                   </button>
                 )}
               </div>

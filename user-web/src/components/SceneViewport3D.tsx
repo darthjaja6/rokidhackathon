@@ -5,9 +5,11 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Camera,
   Check,
   Lock,
   RotateCcw,
+  Upload,
   X,
 } from 'lucide-react';
 import {
@@ -15,9 +17,10 @@ import {
   createCaptureBoundary,
   disposeInstance,
   loadCadModel,
+  readDesignTokens,
   setupStudioLighting,
 } from '../three/assetLibrary';
-import { splitHudStep } from '../data/mockData';
+import { isTaskMatchedByProps, splitHudStep } from '../data/mockData';
 import type { BountyTask, SceneId, SceneSector, SceneStation } from '../types';
 
 interface PinOverlay {
@@ -30,6 +33,12 @@ interface PinOverlay {
   kind: 'sector' | 'station';
 }
 
+interface CapturedSceneSetup {
+  presetId: string | null;
+  photoUrl: string;
+  props: string[];
+}
+
 interface SceneViewport3DProps {
   sectors: SceneSector[];
   bounties: BountyTask[];
@@ -38,8 +47,12 @@ interface SceneViewport3DProps {
   isModalOpen: boolean;
   selectedSceneId: SceneId | null;
   selectedStationId: string | null;
+  selectedTaskId: string | null;
+  drawerOpen: boolean;
+  onSetDrawerOpen: (open: boolean) => void;
   onSelectScene: (sceneId: SceneId | null) => void;
   onSelectStation: (stationId: string | null) => void;
+  onSelectTask: (taskId: string | null) => void;
   onDispatchTask: (task: BountyTask) => void;
   onGoToStatus: () => void;
   onTapSound: () => void;
@@ -49,7 +62,8 @@ interface SceneViewport3DProps {
 function computeCameraPose(
   aspect: number,
   scene: SceneSector | null,
-  stationId: string | null
+  stationId: string | null,
+  drawerVisible: boolean
 ): { pos: [number, number, number]; target: [number, number, number] } {
   if (!scene) {
     const k = Math.max(1.0, 1.62 / Math.max(aspect, 0.58));
@@ -59,19 +73,22 @@ function computeCameraPose(
     };
   }
   const k = Math.max(1.0, 1.48 / Math.max(aspect, 0.58));
+  const drawerOffset = drawerVisible && aspect > 1.15 ? 1.8 : 0;
+  const portraitSheetOpen = drawerVisible && aspect <= 0.95;
+  const targetYShift = portraitSheetOpen ? -3.1 : 0;
+  const targetZShift = portraitSheetOpen ? 5.2 : 0;
   const st = stationId ? scene.stations.find((x) => x.id === stationId) ?? null : null;
   if (!st) {
     return {
-      pos: [0, 9.2 * k, 11.4 * k],
-      target: [0, 0.55, 0.25],
+      pos: [drawerOffset, 9.2 * k, 11.4 * k],
+      target: [drawerOffset, 0.55 + targetYShift, 0.25 + targetZShift],
     };
   }
-  const drawerOffset = aspect > 1.15 ? 1.75 : 0;
   const sx = st.localPos[0] * 0.24 + drawerOffset;
   const sz = st.localPos[2] * 0.18;
   return {
     pos: [sx + 0.6 * k, 8.9 * k, sz + 11.2 * k],
-    target: [sx, 0.55, sz + 0.2],
+    target: [sx, 0.55 + targetYShift, sz + 0.2 + targetZShift],
   };
 }
 
@@ -83,27 +100,44 @@ export function SceneViewport3D({
   isModalOpen,
   selectedSceneId,
   selectedStationId,
+  selectedTaskId,
+  drawerOpen,
+  onSetDrawerOpen,
   onSelectScene,
   onSelectStation,
+  onSelectTask,
   onDispatchTask,
   onGoToStatus,
   onTapSound,
   onLockedNotice,
 }: SceneViewport3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const hudTlRef = useRef<HTMLDivElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const createdBlobUrlsRef = useRef<string[]>([]);
   const pinElsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const buildSeqRef = useRef<number>(0);
   const selectedStationIdRef = useRef<string | null>(selectedStationId);
+  const drawerVisibleRef = useRef<boolean>(false);
   const stationBoundariesRef = useRef<
     Map<string, { holder: THREE.Group; box: [number, number, number]; locked: boolean }>
   >(new Map());
 
   const [hoveredSectorId, setHoveredSectorId] = useState<string | null>(null);
-  const [pickedTaskId, setPickedTaskId] = useState<string | null>(null);
+  const [sceneSetups, setSceneSetups] = useState<Partial<Record<SceneId, CapturedSceneSetup>>>({});
+
   const [aspect, setAspect] = useState<number>(1.7);
   const [isLoadingModels, setIsLoadingModels] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState<number>(0);
+
+  useEffect(() => {
+    return () => {
+      createdBlobUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+      createdBlobUrlsRef.current = [];
+    };
+  }, []);
 
   const activeSectors = useMemo(
     () => sectors.filter((s) => s.status === 'ACTIVE'),
@@ -120,16 +154,47 @@ export function SceneViewport3D({
     return selectedScene.stations.find((st) => st.id === selectedStationId) ?? null;
   }, [selectedScene, selectedStationId]);
 
-  const stationBounties = useMemo(() => {
-    if (!selectedStation) return [];
-    return bounties
-      .filter((b) => b.stationId === selectedStation.id)
-      .sort((a, b) => b.payout - a.payout);
-  }, [bounties, selectedStation]);
+  const drawerVisible = Boolean(selectedScene && drawerOpen);
 
   useEffect(() => {
     selectedStationIdRef.current = selectedStationId;
-  }, [selectedStationId]);
+    drawerVisibleRef.current = drawerVisible;
+  }, [selectedStationId, drawerVisible]);
+
+  const sceneTasks = useMemo(() => {
+    if (!selectedScene) return [];
+    return bounties
+      .filter((b) => b.sceneId === selectedScene.id)
+      .sort((a, b) => b.payout - a.payout);
+  }, [bounties, selectedScene]);
+
+  const allSceneProps = useMemo(() => {
+    const seen = new Set<string>();
+    for (const task of sceneTasks) {
+      for (const p of task.requiredProps) seen.add(p);
+    }
+    return Array.from(seen);
+  }, [sceneTasks]);
+
+  const currentSetup = selectedScene ? sceneSetups[selectedScene.id] ?? null : null;
+
+  const { matchedTasks, unmatchedTasks } = useMemo(() => {
+    if (!currentSetup) {
+      return { matchedTasks: [] as BountyTask[], unmatchedTasks: sceneTasks };
+    }
+    const matched: BountyTask[] = [];
+    const unmatched: BountyTask[] = [];
+    for (const t of sceneTasks) {
+      if (isTaskMatchedByProps(t, currentSetup.props)) matched.push(t);
+      else unmatched.push(t);
+    }
+    return { matchedTasks: matched, unmatchedTasks: unmatched };
+  }, [sceneTasks, currentSetup]);
+
+  const stationBounties = useMemo(() => {
+    if (!selectedStation) return [];
+    return sceneTasks.filter((b) => b.stationId === selectedStation.id);
+  }, [sceneTasks, selectedStation]);
 
   useEffect(() => {
     if (!selectedScene || isModalOpen) return;
@@ -154,11 +219,11 @@ export function SceneViewport3D({
           id: sec.id,
           metric:
             sec.status === 'ACTIVE'
-              ? `${secBounties.length} BOUNTIES · UP TO $${topPay.toFixed(2)}`
+              ? `${secBounties.length} TASKS · UP TO $${topPay.toFixed(2)}`
               : 'COMING SOON',
           title: sec.name,
           status: sec.status,
-          selected: hoveredSectorId === sec.id,
+          selected: hoveredSectorId === sec.id || Boolean(sec.featuredDemo && !hoveredSectorId),
           worldAnchor: [sec.worldPos[0], 2.3, sec.worldPos[2]],
           kind: 'sector',
         };
@@ -253,16 +318,17 @@ export function SceneViewport3D({
     const container = mountRef.current;
     if (!container) return;
 
+    const tokens = readDesignTokens();
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080a0f);
-    scene.fog = new THREE.FogExp2(0x080a0f, 0.013);
+    scene.background = tokens.ground.clone();
+    scene.fog = new THREE.FogExp2(tokens.ground.getHex(), 0.013);
 
     const w = Math.max(container.clientWidth, 260);
     const h = Math.max(container.clientHeight, 260);
     const initAspect = w / h;
     setAspect(initAspect);
 
-    const initPose = computeCameraPose(initAspect, null, null);
+    const initPose = computeCameraPose(initAspect, null, null, false);
     const camera = new THREE.PerspectiveCamera(38, initAspect, 0.1, 130);
     camera.position.set(...initPose.pos);
 
@@ -283,7 +349,8 @@ export function SceneViewport3D({
     controls.target.set(...initPose.target);
     controls.update();
 
-    const grid = new THREE.GridHelper(60, 60, 0x232d3f, 0x111723);
+    const subGridColor = tokens.ground.clone().lerp(tokens.hairline, 0.42);
+    const grid = new THREE.GridHelper(60, 60, tokens.hairline, subGridColor);
     grid.position.y = -0.24;
     scene.add(grid);
 
@@ -432,8 +499,27 @@ export function SceneViewport3D({
 
       const cw = container.clientWidth;
       const ch = container.clientHeight;
-      const desktopDrawerOpen = Boolean(selectedStationIdRef.current) && cw > 860;
-      const mobileDrawerOpen = Boolean(selectedStationIdRef.current) && cw <= 860;
+      const cRect = container.getBoundingClientRect();
+      let drawerBox: { left: number; right: number; top: number; bottom: number } | null = null;
+      if (drawerVisibleRef.current && drawerRef.current) {
+        const dRect = drawerRef.current.getBoundingClientRect();
+        drawerBox = {
+          left: dRect.left - cRect.left - 8,
+          right: dRect.right - cRect.left + 8,
+          top: dRect.top - cRect.top - 8,
+          bottom: dRect.bottom - cRect.top + 8,
+        };
+      }
+      let hudBox: { left: number; right: number; top: number; bottom: number } | null = null;
+      if (hudTlRef.current) {
+        const hRect = hudTlRef.current.getBoundingClientRect();
+        hudBox = {
+          left: hRect.left - cRect.left - 6,
+          right: hRect.right - cRect.left + 6,
+          top: hRect.top - cRect.top - 6,
+          bottom: hRect.bottom - cRect.top + 8,
+        };
+      }
 
       for (const pin of pinsRef.current) {
         const el = pinElsRef.current.get(pin.id);
@@ -457,10 +543,21 @@ export function SceneViewport3D({
         const x = Math.max(halfW, Math.min(cw - halfW, (projVec.x * 0.5 + 0.5) * cw));
         const y = Math.max(64, Math.min(ch - 20, (-projVec.y * 0.5 + 0.5) * ch));
 
-        const underDesktopDrawer =
-          desktopDrawerOpen && !pin.selected && x + pinW * 0.5 > cw - 404 && y - pinH < 560;
+        const overlapsDrawer =
+          drawerBox !== null &&
+          x + pinW * 0.5 > drawerBox.left &&
+          x - pinW * 0.5 < drawerBox.right &&
+          y > drawerBox.top &&
+          y - pinH < drawerBox.bottom;
 
-        if (underDesktopDrawer || mobileDrawerOpen) {
+        const overlapsHud =
+          hudBox !== null &&
+          x + pinW * 0.5 > hudBox.left &&
+          x - pinW * 0.5 < hudBox.right &&
+          y > hudBox.top &&
+          y - pinH < hudBox.bottom;
+
+        if (overlapsDrawer || overlapsHud) {
           el.style.visibility = 'hidden';
         } else {
           el.style.visibility = 'visible';
@@ -506,6 +603,7 @@ export function SceneViewport3D({
     async function populateStage() {
       setIsLoadingModels(true);
       setLoadError(null);
+      const tokens = readDesignTokens();
       await applyStudioHdr(activeSceneRef);
       const nextRoot = new THREE.Group();
       const nextPickables: Array<{ root: THREE.Object3D; kind: 'sector' | 'station'; id: string }> =
@@ -540,7 +638,7 @@ export function SceneViewport3D({
 
               const beacon = new THREE.Mesh(
                 new THREE.BoxGeometry(0.16, 0.08, 0.16),
-                new THREE.MeshBasicMaterial({ color: 0xfcee09 })
+                new THREE.MeshBasicMaterial({ color: tokens.accent })
               );
               beacon.position.set(2.74, 0.06, 2.14);
               island.add(beacon);
@@ -631,25 +729,100 @@ export function SceneViewport3D({
   }, [selectedScene, selectedStationId]);
 
   useEffect(() => {
-    const pose = computeCameraPose(aspect, selectedScene, selectedStationId);
+    const pose = computeCameraPose(aspect, selectedScene, selectedStationId, drawerVisible);
     triggerCameraGlide(pose.pos, pose.target);
-  }, [aspect, selectedScene, selectedStationId]);
+  }, [aspect, selectedScene, selectedStationId, drawerVisible]);
 
   function handleResetCamera() {
     onTapSound();
-    const pose = computeCameraPose(aspect, selectedScene, selectedStationId);
+    const pose = computeCameraPose(aspect, selectedScene, selectedStationId, drawerVisible);
     triggerCameraGlide(pose.pos, pose.target);
   }
 
+  function applyDemoPreset(scene: SceneSector, presetIndex = 0) {
+    const preset = scene.setupPresets?.[presetIndex];
+    if (!preset) return;
+    onTapSound();
+    onSetDrawerOpen(true);
+    setSceneSetups((prev) => ({
+      ...prev,
+      [scene.id]: {
+        presetId: preset.id,
+        photoUrl: preset.photoUrl,
+        props: [...preset.detectedProps],
+      },
+    }));
+  }
+
+  function handleUploadedPhoto(scene: SceneSector, file: File) {
+    onTapSound();
+    const url = URL.createObjectURL(file);
+    createdBlobUrlsRef.current.push(url);
+    const defaultProps = scene.setupPresets?.[0]?.detectedProps ?? allSceneProps.slice(0, 4);
+    onSetDrawerOpen(true);
+    setSceneSetups((prev) => ({
+      ...prev,
+      [scene.id]: {
+        presetId: null,
+        photoUrl: url,
+        props: [...defaultProps],
+      },
+    }));
+  }
+
+  function toggleSetupProp(sceneId: SceneId, propName: string) {
+    onTapSound();
+    setSceneSetups((prev) => {
+      const cur = prev[sceneId];
+      if (!cur) return prev;
+      const exists = cur.props.includes(propName);
+      const nextProps = exists
+        ? cur.props.filter((p) => p !== propName)
+        : [...cur.props, propName];
+      return {
+        ...prev,
+        [sceneId]: { ...cur, presetId: null, props: nextProps },
+      };
+    });
+  }
+
+  function clearSceneSetup(sceneId: SceneId) {
+    onTapSound();
+    setSceneSetups((prev) => {
+      const next = { ...prev };
+      delete next[sceneId];
+      return next;
+    });
+  }
+
+  function handlePickTaskFromList(task: BountyTask) {
+    onSelectTask(task.id);
+    onSelectStation(task.stationId);
+  }
+
   const currentTask =
-    stationBounties.find((t) => t.id === pickedTaskId) ?? stationBounties[0] ?? null;
+    stationBounties.find((t) => t.id === selectedTaskId) ?? stationBounties[0] ?? null;
   const isCurrentClaimed = currentTask ? currentTask.id === activeTaskId : false;
 
   return (
     <section className="stage-3d-full" aria-label="3D Spatial Bounties">
       <div ref={mountRef} className="vp-canvas-host" />
 
-      <div className="stage-hud-tl">
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="sr-only-input"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (!file || !selectedScene) return;
+          e.target.value = '';
+          handleUploadedPhoto(selectedScene, file);
+        }}
+      />
+
+      <div ref={hudTlRef} className="stage-hud-tl">
         {selectedScene ? (
           <div className="stage-nav-bar">
             <button
@@ -689,10 +862,25 @@ export function SceneViewport3D({
         ) : (
           <div className="stage-hud-chip">
             <i className="mark-sq sm" />
-            <span>SELECT A SCENE TO ENTER</span>
+            <span>SELECT A 3D SCENE TO ENTER</span>
           </div>
         )}
       </div>
+
+      {selectedScene && !drawerVisible && (
+        <button
+          type="button"
+          id="reopen-scene-drawer-btn"
+          className="stage-reopen-btn"
+          onClick={() => {
+            onTapSound();
+            onSetDrawerOpen(true);
+          }}
+        >
+          <Camera size={14} />
+          <span>SETUP &amp; TASKS ({sceneTasks.length})</span>
+        </button>
+      )}
 
       <button
         type="button"
@@ -770,95 +958,319 @@ export function SceneViewport3D({
         </div>
       )}
 
-      {selectedScene && selectedStation && currentTask && (
-        <aside className="station-detail-drawer" aria-label="Workstation Bounty Detail">
-          <div className="drawer-head">
-            <div>
-              <span className="mono-label soft">{selectedScene.name}</span>
-              <h2 className="drawer-station-name">{selectedStation.name}</h2>
-            </div>
-            <button
-              type="button"
-              id="close-station-drawer-btn"
-              className="icon-sq-btn sm"
-              onClick={() => onSelectStation(null)}
-              aria-label="Close workstation detail"
-            >
-              <X size={15} />
-            </button>
-          </div>
-
-          {stationBounties.length > 1 && (
-            <div className="drawer-task-tabs" role="tablist" aria-label="Workstation Tasks">
-              {stationBounties.map((t, idx) => (
+      {selectedScene && drawerVisible && (
+        <aside
+          ref={drawerRef}
+          className="station-detail-drawer"
+          aria-label="Scene Setup & Task Guidance"
+        >
+          {!selectedStation || !currentTask ? (
+            <>
+              <div className="drawer-head">
+                <div>
+                  <span className="mono-label soft">
+                    {sceneTasks.length} TASKS IN SCENE SUPERSET
+                  </span>
+                  <h2 className="drawer-station-name">{selectedScene.name}</h2>
+                </div>
                 <button
-                  key={t.id}
                   type="button"
-                  role="tab"
-                  aria-selected={currentTask.id === t.id}
-                  id={`drawer-task-tab-${t.id}`}
-                  className={`drawer-task-tab ${currentTask.id === t.id ? 'is-on' : ''}`}
+                  id="close-scene-drawer-btn"
+                  className="icon-sq-btn sm"
                   onClick={() => {
                     onTapSound();
-                    setPickedTaskId(t.id);
+                    onSetDrawerOpen(false);
                   }}
+                  aria-label="Hide panel"
                 >
-                  <span>TASK 0{idx + 1}</span>
-                  <b>${t.payout.toFixed(2)}</b>
+                  <X size={15} />
                 </button>
-              ))}
-            </div>
-          )}
+              </div>
 
-          <div className="drawer-shot has-ticks">
-            <img src={currentTask.thumbnail} alt={currentTask.title} />
-            <span className="nd-cam-chip">{currentTask.duration}</span>
-          </div>
-
-          <div className="drawer-title-row">
-            <h3 className="drawer-task-title">{currentTask.title}</h3>
-            <b className="drawer-task-pay">${currentTask.payout.toFixed(2)}</b>
-          </div>
-
-          <div className="drawer-steps">
-            {currentTask.hudSteps.map((raw) => {
-              const { num, text } = splitHudStep(raw);
-              return (
-                <div key={raw} className="drawer-step-row">
-                  <span className="nd-idx is-accent">{num}</span>
-                  <span>{text}</span>
+              {!currentSetup ? (
+                <div className="setup-scan-box">
+                  <p className="setup-scan-copy">
+                    Snap a photo of your counter to detect available items and get personalized task
+                    recommendations.
+                  </p>
+                  <div className="setup-scan-btns">
+                    <button
+                      type="button"
+                      id="snap-demo-photo-btn"
+                      className="btn-voltage full"
+                      onClick={() => applyDemoPreset(selectedScene, 0)}
+                    >
+                      <Camera size={15} />
+                      <span>SNAP DEMO PHOTO</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="upload-setup-photo-btn"
+                      className="btn-outline-sharp full sm"
+                      onClick={() => photoInputRef.current?.click()}
+                    >
+                      <Upload size={14} />
+                      <span>UPLOAD YOUR PHOTO</span>
+                    </button>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              ) : (
+                <div className="setup-result-box">
+                  {(selectedScene.setupPresets?.length ?? 0) > 1 && (
+                    <div className="drawer-task-tabs">
+                      {selectedScene.setupPresets!.map((pr, idx) => (
+                        <button
+                          key={pr.id}
+                          type="button"
+                          id={`preset-tab-${pr.id}`}
+                          className={`drawer-task-tab ${currentSetup.presetId === pr.id ? 'is-on' : ''}`}
+                          onClick={() => applyDemoPreset(selectedScene, idx)}
+                        >
+                          <span>{pr.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-          {isCurrentClaimed ? (
-            <button
-              type="button"
-              id={`scene-active-btn-${currentTask.id}`}
-              className="btn-outline-sharp full"
-              onClick={onGoToStatus}
-            >
-              <Check size={15} />
-              <span>ON GLASSES · UPLOAD CLIP</span>
-            </button>
+                  <div className="setup-photo-preview has-ticks">
+                    <img src={currentSetup.photoUrl} alt="Captured scene setup" />
+                    <div className="setup-photo-bar">
+                      <button
+                        type="button"
+                        className="nd-cam-btn"
+                        onClick={() => photoInputRef.current?.click()}
+                      >
+                        UPLOAD
+                      </button>
+                      <button
+                        type="button"
+                        id="clear-setup-photo-btn"
+                        className="nd-cam-btn"
+                        onClick={() => clearSceneSetup(selectedScene.id)}
+                      >
+                        RESET
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="setup-props-wrap">
+                    <span className="mono-label soft">DETECTED ITEMS (TAP TO ADJUST)</span>
+                    <div className="setup-prop-chips">
+                      {allSceneProps.map((prop) => {
+                        const active = currentSetup.props.includes(prop);
+                        return (
+                          <button
+                            key={prop}
+                            type="button"
+                            className={`setup-prop-chip ${active ? 'is-on' : ''}`}
+                            onClick={() => toggleSetupProp(selectedScene.id, prop)}
+                          >
+                            {active && <Check size={10} />}
+                            <span>{prop}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {currentSetup ? (
+                <div className="superset-group">
+                  <div className="eyebrow-row">
+                    <i className="mark-sq sm" />
+                    <span className="mono-label">
+                      RECOMMENDED FOR YOUR SETUP ({matchedTasks.length})
+                    </span>
+                  </div>
+
+                  {matchedTasks.length > 0 ? (
+                    <div className="superset-list">
+                      {matchedTasks.map((task, idx) => (
+                        <button
+                          key={task.id}
+                          type="button"
+                          id={`rec-task-${task.id}`}
+                          className={`superset-row is-matched ${idx === 0 ? 'is-top-match' : ''}`}
+                          onClick={() => handlePickTaskFromList(task)}
+                        >
+                          <div className="superset-row-left">
+                            <strong>{task.title}</strong>
+                            <span className="mono-label soft">{task.duration} · READY TO DO</span>
+                          </div>
+                          <b className="superset-row-pay">${task.payout.toFixed(2)}</b>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="setup-scan-copy">
+                      No tasks match the selected items. Tap items above or try another photo.
+                    </p>
+                  )}
+
+                  {unmatchedTasks.length > 0 && (
+                    <>
+                      <span className="mono-label soft">
+                        OTHER TASKS IN SCENE ({unmatchedTasks.length})
+                      </span>
+                      <div className="superset-list">
+                        {unmatchedTasks.map((task) => {
+                          const missing = task.requiredProps.filter(
+                            (r) => !currentSetup.props.includes(r)
+                          );
+                          return (
+                            <button
+                              key={task.id}
+                              type="button"
+                              className="superset-row is-unmatched"
+                              onClick={() => handlePickTaskFromList(task)}
+                            >
+                              <div className="superset-row-left">
+                                <strong>{task.title}</strong>
+                                <span className="mono-label soft">
+                                  Missing: {missing.join(', ')}
+                                </span>
+                              </div>
+                              <b className="superset-row-pay">${task.payout.toFixed(2)}</b>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="superset-group">
+                  <span className="mono-label soft">SCENE TASK SUPERSET</span>
+                  <div className="superset-list">
+                    {sceneTasks.map((task) => (
+                      <button
+                        key={task.id}
+                        type="button"
+                        id={`superset-task-${task.id}`}
+                        className="superset-row"
+                        onClick={() => handlePickTaskFromList(task)}
+                      >
+                        <div className="superset-row-left">
+                          <strong>{task.title}</strong>
+                          <span className="mono-label soft">{task.duration}</span>
+                        </div>
+                        <b className="superset-row-pay">${task.payout.toFixed(2)}</b>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
-            <button
-              type="button"
-              id={`scene-claim-btn-${currentTask.id}`}
-              className="btn-voltage full"
-              disabled={currentTask.slotsLeft === 0}
-              onClick={() => onDispatchTask(currentTask)}
-            >
-              <span>
-                {currentTask.slotsLeft === 0
-                  ? 'SOLD OUT'
-                  : isPreviewMode
-                    ? 'SIGN IN & SEND TO GLASSES'
-                    : 'SEND TO GLASSES'}
-              </span>
-              {currentTask.slotsLeft > 0 && <ArrowRight size={16} />}
-            </button>
+            <>
+              <div className="drawer-head">
+                <div>
+                  <button
+                    type="button"
+                    id="drawer-back-setup-btn"
+                    className="drawer-back-link"
+                    onClick={() => onSelectStation(null)}
+                  >
+                    ← {currentSetup ? 'RECOMMENDED TASKS' : 'SCENE SETUP & TASKS'}
+                  </button>
+                  <h2 className="drawer-station-name">{selectedStation.name}</h2>
+                </div>
+                <button
+                  type="button"
+                  id="close-station-drawer-btn"
+                  className="icon-sq-btn sm"
+                  onClick={() => {
+                    onSetDrawerOpen(false);
+                    onSelectStation(null);
+                  }}
+                  aria-label="Close workstation detail"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              {stationBounties.length > 1 && (
+                <div className="drawer-task-tabs" role="tablist" aria-label="Workstation Tasks">
+                  {stationBounties.map((t, idx) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={currentTask.id === t.id}
+                      id={`drawer-task-tab-${t.id}`}
+                      className={`drawer-task-tab ${currentTask.id === t.id ? 'is-on' : ''}`}
+                      onClick={() => {
+                        onTapSound();
+                        onSelectTask(t.id);
+                      }}
+                    >
+                      <span>0{idx + 1} · {t.duration}</span>
+                      <b>${t.payout.toFixed(2)}</b>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="drawer-shot has-ticks">
+                <img src={currentTask.thumbnail} alt={currentTask.title} />
+                <span className="nd-cam-chip">{currentTask.duration}</span>
+              </div>
+
+              <div className="drawer-title-row">
+                <h3 className="drawer-task-title">{currentTask.title}</h3>
+                <b className="drawer-task-pay">${currentTask.payout.toFixed(2)}</b>
+              </div>
+
+              <div className="drawer-req-line">
+                {currentTask.requiredProps.map((prop) => (
+                  <span key={prop} className="mono-label soft">
+                    {prop}
+                  </span>
+                ))}
+              </div>
+
+              <div className="drawer-steps">
+                {currentTask.hudSteps.map((raw) => {
+                  const { num, text } = splitHudStep(raw);
+                  return (
+                    <div key={raw} className="drawer-step-row">
+                      <span className="nd-idx is-accent">{num}</span>
+                      <span>{text}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {isCurrentClaimed ? (
+                <button
+                  type="button"
+                  id={`scene-active-btn-${currentTask.id}`}
+                  className="btn-outline-sharp full"
+                  onClick={onGoToStatus}
+                >
+                  <Check size={15} />
+                  <span>ON GLASSES · UPLOAD &amp; EVALUATE</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  id={`scene-claim-btn-${currentTask.id}`}
+                  className="btn-voltage full"
+                  disabled={currentTask.slotsLeft === 0}
+                  onClick={() => onDispatchTask(currentTask)}
+                >
+                  <span>
+                    {currentTask.slotsLeft === 0
+                      ? 'SOLD OUT'
+                      : isPreviewMode
+                        ? 'SIGN IN & SEND TO GLASSES'
+                        : 'SEND GUIDANCE TO GLASSES'}
+                  </span>
+                  {currentTask.slotsLeft > 0 && <ArrowRight size={16} />}
+                </button>
+              )}
+            </>
           )}
         </aside>
       )}

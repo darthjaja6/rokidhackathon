@@ -10,7 +10,7 @@ interface BountyListPanelProps {
   bounties: BountyTask[];
   activeTaskId: string | null;
   onSelectClaim: (task: BountyTask) => void;
-  onJumpToScene: (sceneId: SceneId, stationId: string) => void;
+  onJumpToScene: (sceneId: SceneId, stationId: string, taskId: string) => void;
   onGoToStatus: () => void;
   onTapSound: () => void;
 }
@@ -134,7 +134,7 @@ export function BountyListPanel({
                   <button
                     type="button"
                     className="nd-scene-link"
-                    onClick={() => onJumpToScene(item.sceneId, item.stationId)}
+                    onClick={() => onJumpToScene(item.sceneId, item.stationId, item.id)}
                     title="Inspect workstation in 3D Scene"
                   >
                     <span>3D</span>

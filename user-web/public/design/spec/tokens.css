@@ -57,6 +57,7 @@
   --app-max: 92.5rem;  /* 宽屏桌面 Web App 内容容器上限 (1480px) */
   --app-pad: clamp(1rem, 2.2vw, 2rem);  /* 桌面 Web App 边缘留白 */
   --topbar-h: 56px;  /* 桌面单层顶栏高度 */
+  --mobile-dock-h: 66px;  /* 移动端底部导航栏高度 */
 
   /* lines */
   --hair: 1px;  /* 细线 */
