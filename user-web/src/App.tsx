@@ -1,28 +1,46 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Cuboid, Glasses, Volume2, VolumeX } from 'lucide-react';
-import { BountiesWorkspace } from './components/BountiesWorkspace';
-import { GlassesPanel } from './components/GlassesPanel';
+import { Activity, Box, Cuboid, Glasses, List, Volume2, VolumeX } from 'lucide-react';
+import { AssetVaultPanel } from './components/AssetVaultPanel';
+import { BountyListPanel } from './components/BountyListPanel';
+import { GlassesModal } from './components/GlassesModal';
 import { LoginScreen } from './components/LoginScreen';
+import { SceneViewport3D } from './components/SceneViewport3D';
 import { StatusPanel, type VerificationStage } from './components/StatusPanel';
+import { TaskPreviewModal } from './components/TaskPreviewModal';
 import {
   BOUNTY_LIST,
-  formatStationTag,
+  formatStationLabel,
   INITIAL_SUBMISSIONS,
   INITIAL_USER,
+  lookupStation,
   SCENE_SECTORS,
 } from './data/mockData';
-import type { ActiveTab, BountyTask, TaskSubmission, UserSession } from './types';
+import type {
+  ActiveTab,
+  BountyTask,
+  SceneId,
+  TaskSubmission,
+  UserSession,
+} from './types';
 import { playTone } from './utils/sfx';
 import { useAnimatedNumber } from './utils/useAnimatedNumber';
 
 export default function App() {
   const [user, setUser] = useState<UserSession>(INITIAL_USER);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('bounties');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('scene3d');
+  const [selectedSceneId, setSelectedSceneId] = useState<SceneId | null>(null);
+  const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
+
   const [bounties, setBounties] = useState<BountyTask[]>(BOUNTY_LIST);
   const [submissions, setSubmissions] = useState<TaskSubmission[]>(INITIAL_SUBMISSIONS);
   const [verifyStage, setVerifyStage] = useState<VerificationStage>('idle');
   const [lastRewardBurst, setLastRewardBurst] = useState<number | null>(null);
   const [retryingSubId, setRetryingSubId] = useState<string | null>(null);
+
+  const [previewModalTask, setPreviewModalTask] = useState<BountyTask | null>(null);
+  const [glassesModalOpen, setGlassesModalOpen] = useState<boolean>(false);
+  const [pendingPairTask, setPendingPairTask] = useState<BountyTask | null>(null);
+
   const [soundOn, setSoundOn] = useState<boolean>(true);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -71,38 +89,94 @@ export default function App() {
   const activeSceneCount = SCENE_SECTORS.filter((s) => s.status === 'ACTIVE').length;
 
   function switchTab(next: ActiveTab) {
-    if (user.authMode === 'preview' && next !== 'bounties') {
+    if (user.authMode === 'preview' && next === 'status') {
       playTone('tap', soundOn);
-      showToast('Sign in with Google to access contributor status & glasses link');
+      showToast('Sign in with Google to view your task status');
       return;
     }
     playTone('tap', soundOn);
     setActiveTab(next);
   }
 
-  function handleConfirmClaim(task: BountyTask) {
-    playTone('claim', soundOn);
-    resetVerifyPipeline();
-    setRetryingSubId(null);
-    setUser((prev) => ({ ...prev, authMode: 'signed_in', activeTaskId: task.id }));
-    setActiveTab('status');
-    showToast(`Deployed "${task.title}" to Rokid Glasses HUD`);
+  function handleSelectScene(nextSceneId: SceneId | null) {
+    playTone('tap', soundOn);
+    setSelectedSceneId(nextSceneId);
+    setSelectedStationId(null);
   }
 
-  function handleSignInAndDispatch(task: BountyTask) {
+  function handleSelectStation(nextStationId: string | null) {
+    playTone('tap', soundOn);
+    setSelectedStationId(nextStationId);
+  }
+
+  function handleJumpToSceneStation(sceneId: SceneId, stationId: string) {
+    lookupStation(SCENE_SECTORS, sceneId, stationId);
+    playTone('tap', soundOn);
+    setActiveTab('scene3d');
+    setSelectedSceneId(sceneId);
+    setSelectedStationId(stationId);
+  }
+
+  function handleOpenAssetInScene(sceneId: SceneId, stationId: string | null) {
+    playTone('tap', soundOn);
+    setActiveTab('scene3d');
+    if (!stationId) {
+      setSelectedSceneId(null);
+      setSelectedStationId(null);
+      return;
+    }
+    lookupStation(SCENE_SECTORS, sceneId, stationId);
+    setSelectedSceneId(sceneId);
+    setSelectedStationId(stationId);
+  }
+
+  function handleDispatchTask(task: BountyTask) {
+    setPreviewModalTask(null);
     resetVerifyPipeline();
     setRetryingSubId(null);
+
     if (user.glassesPaired) {
       playTone('claim', soundOn);
       setUser((prev) => ({ ...prev, authMode: 'signed_in', activeTaskId: task.id }));
       setActiveTab('status');
-      showToast(`Signed in & deployed "${task.title}" to Rokid Glasses HUD`);
+      showToast(`Sent "${task.title}" to Rokid Glasses`);
     } else {
       playTone('tap', soundOn);
-      setUser((prev) => ({ ...prev, authMode: 'signed_in', activeTaskId: null }));
-      setActiveTab('glasses');
-      showToast('Signed in — pair your Rokid Glasses to dispatch this bounty');
+      setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
+      setPendingPairTask(task);
+      setGlassesModalOpen(true);
     }
+  }
+
+  function handlePairGlasses() {
+    playTone('claim', soundOn);
+    const queued = pendingPairTask;
+    setPendingPairTask(null);
+    setGlassesModalOpen(false);
+
+    if (queued) {
+      setUser((prev) => ({
+        ...prev,
+        authMode: 'signed_in',
+        glassesPaired: true,
+        activeTaskId: queued.id,
+      }));
+      setActiveTab('status');
+      showToast(`Glasses linked — sent "${queued.title}"`);
+    } else {
+      setUser((prev) => ({ ...prev, glassesPaired: true }));
+      showToast('Rokid Glasses linked');
+    }
+  }
+
+  function handleUnpairGlasses() {
+    playTone('tap', soundOn);
+    resetVerifyPipeline();
+    setRetryingSubId(null);
+    setPendingPairTask(null);
+    setGlassesModalOpen(false);
+    setUser((prev) => ({ ...prev, glassesPaired: false, activeTaskId: null }));
+    showToast('Rokid Glasses disconnected');
   }
 
   function handleUploadClip(pass: boolean) {
@@ -124,12 +198,16 @@ export default function App() {
       id: subId,
       taskId: currentTask.id,
       sceneId: currentTask.sceneId,
-      stationName: formatStationTag(SCENE_SECTORS, currentTask.sceneId, currentTask.stationId),
+      stationLabel: formatStationLabel(
+        SCENE_SECTORS,
+        currentTask.sceneId,
+        currentTask.stationId
+      ),
       title: currentTask.title,
-      submittedAt: 'Just now · 200Hz IMU synced',
+      submittedAt: 'Just now',
       payout: currentTask.payout,
       dataStatus: 'CHECKING',
-      gateSummary: 'Gate 1: 109° FOV screening…  →  Gate 2: Queued',
+      note: 'Checking camera framing…',
       thumbnail: currentTask.thumbnail,
     };
 
@@ -153,12 +231,12 @@ export default function App() {
                   ...item,
                   payout: 0,
                   dataStatus: 'REJECTED',
-                  gateSummary: 'Gate 1: 109° FOV ✗  ·  Hands left frame — click Retry',
+                  note: 'Hands left camera frame — click Retry to record again',
                 }
               : item
           )
         );
-        showToast('Quality gate rejected clip — click Retry to re-record');
+        showToast('Clip rejected — keep both hands in view and click Retry');
 
         const tReset = window.setTimeout(() => setVerifyStage('idle'), 1800);
         verifyTimersRef.current.push(tReset);
@@ -171,9 +249,7 @@ export default function App() {
       setVerifyStage('vlm');
       setSubmissions((prev) =>
         prev.map((item) =>
-          item.id === subId
-            ? { ...item, gateSummary: 'Gate 1: 109° FOV ✓  →  Gate 2: VLM step check…' }
-            : item
+          item.id === subId ? { ...item, note: 'Verifying three action steps…' } : item
         )
       );
     }, 620);
@@ -189,7 +265,7 @@ export default function App() {
             ? {
                 ...item,
                 dataStatus: 'READY',
-                gateSummary: 'Gate 1: 109° FOV ✓  →  Gate 2: VLM verified ✓',
+                note: null,
               }
             : item
         )
@@ -199,7 +275,7 @@ export default function App() {
           b.id === currentTask.id ? { ...b, slotsLeft: Math.max(0, b.slotsLeft - 1) } : b
         )
       );
-      showToast(`Bounty settled! +$${currentTask.payout.toFixed(2)} credited`);
+      showToast(`Task paid! +$${currentTask.payout.toFixed(2)} added`);
 
       const tReset = window.setTimeout(() => {
         setVerifyStage('idle');
@@ -212,37 +288,37 @@ export default function App() {
   }
 
   function handleRetryTask(submissionId: string, taskId: string) {
-    if (!user.glassesPaired) {
-      playTone('tap', soundOn);
-      setActiveTab('glasses');
-      showToast('Pair your Rokid Glasses first to re-record');
-      return;
-    }
     const target = bounties.find((b) => b.id === taskId);
     if (!target) throw new Error(`Unknown taskId: ${taskId}`);
+
+    if (!user.glassesPaired) {
+      playTone('tap', soundOn);
+      setPendingPairTask(target);
+      setGlassesModalOpen(true);
+      return;
+    }
+
     playTone('claim', soundOn);
     resetVerifyPipeline();
     setRetryingSubId(submissionId);
     setUser((prev) => ({ ...prev, activeTaskId: target.id }));
-    showToast(`Sent "${target.title}" back to Rokid Glasses HUD`);
+    showToast(`Sent "${target.title}" back to Rokid Glasses`);
   }
 
   if (user.authMode === 'signed_out') {
     return (
       <LoginScreen
-        questCount={bounties.length}
+        bountyCount={bounties.length}
         sceneCount={activeSceneCount}
-        glassesPaired={user.glassesPaired}
-        glassesDevice={user.glassesDevice}
         onSignIn={() => {
           playTone('claim', soundOn);
           setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
-          setActiveTab('bounties');
+          setActiveTab('scene3d');
         }}
         onPreview={() => {
           playTone('tap', soundOn);
           setUser((prev) => ({ ...prev, authMode: 'preview' }));
-          setActiveTab('bounties');
+          setActiveTab('scene3d');
         }}
       />
     );
@@ -254,25 +330,54 @@ export default function App() {
       ? bounties.find((b) => b.id === user.activeTaskId) ?? null
       : null;
 
-  return (
-    <div className="nd-app-shell">
-      <div className="nd-ambient-band" aria-hidden="true">
-        <img src="/scenes/night-deck/hero.jpg" alt="" />
-      </div>
+  const isFullViewportStage = activeTab === 'scene3d' || activeTab === 'assets';
 
+  return (
+    <div className={`nd-app-shell ${isFullViewportStage ? 'is-viewport-locked' : ''}`}>
       <header className="nd-topbar">
         <div className="nd-topbar-inner">
-          <div className="nd-wordmark">ROKID // BOUNTY</div>
+          <button
+            type="button"
+            className="nd-wordmark"
+            onClick={() => {
+              playTone('tap', soundOn);
+              setActiveTab('scene3d');
+              setSelectedSceneId(null);
+              setSelectedStationId(null);
+            }}
+          >
+            ROKID // BOUNTY
+          </button>
 
           <nav className="nd-tabs" aria-label="Primary Navigation">
             <button
               type="button"
-              id="tab-bounties"
-              className={`nd-tab ${activeTab === 'bounties' ? 'is-on' : ''}`}
-              onClick={() => switchTab('bounties')}
+              id="tab-scene3d"
+              className={`nd-tab ${activeTab === 'scene3d' ? 'is-on' : ''}`}
+              onClick={() => switchTab('scene3d')}
             >
-              {activeTab === 'bounties' && <i className="mark-sq sm" />}
-              <span>BOUNTIES</span>
+              {activeTab === 'scene3d' && <i className="mark-sq sm" />}
+              <span>3D SCENES</span>
+            </button>
+
+            <button
+              type="button"
+              id="tab-list"
+              className={`nd-tab ${activeTab === 'list' ? 'is-on' : ''}`}
+              onClick={() => switchTab('list')}
+            >
+              {activeTab === 'list' && <i className="mark-sq sm" />}
+              <span>LIST</span>
+            </button>
+
+            <button
+              type="button"
+              id="tab-assets"
+              className={`nd-tab ${activeTab === 'assets' ? 'is-on' : ''}`}
+              onClick={() => switchTab('assets')}
+            >
+              {activeTab === 'assets' && <i className="mark-sq sm" />}
+              <span>ASSETS</span>
             </button>
 
             <button
@@ -285,19 +390,22 @@ export default function App() {
               <span>MY STATUS</span>
               {activeTask && activeTab !== 'status' && <i className="mark-sq sm" />}
             </button>
-
-            <button
-              type="button"
-              id="tab-glasses"
-              className={`nd-tab ${activeTab === 'glasses' ? 'is-on' : ''}`}
-              onClick={() => switchTab('glasses')}
-            >
-              {activeTab === 'glasses' && <i className="mark-sq sm" />}
-              <span>GLASSES</span>
-            </button>
           </nav>
 
           <div className="nd-topbar-right">
+            {activeTask && activeTab !== 'status' && (
+              <button
+                type="button"
+                id="header-active-task-btn"
+                className="nd-active-chip"
+                onClick={() => switchTab('status')}
+                title="Upload active recording"
+              >
+                <i className="mark-sq sm" />
+                <span>ON GLASSES · UPLOAD</span>
+              </button>
+            )}
+
             {isPreview ? (
               <button
                 type="button"
@@ -311,30 +419,45 @@ export default function App() {
                 SIGN IN
               </button>
             ) : (
-              <button
-                type="button"
-                id="header-wallet-btn"
-                className="nd-dev-pill"
-                onClick={() => switchTab('status')}
-                title="View settled balance"
-              >
-                <span className="mono-pay-inline">${rollingHeaderBalance.toFixed(2)}</span>
-                <span className="nd-dev-device-desktop">
-                  <span className="nd-pill-sep"> · </span>
-                  <span>{user.glassesPaired ? user.glassesDevice : 'UNPAIRED'}</span>
-                </span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  id="header-glasses-btn"
+                  className={`nd-dev-pill ${user.glassesPaired ? 'is-paired' : ''}`}
+                  onClick={() => {
+                    playTone('tap', soundOn);
+                    setPendingPairTask(null);
+                    setGlassesModalOpen(true);
+                  }}
+                  title="Rokid Glasses connection"
+                >
+                  <Glasses size={14} />
+                  <span className="nd-dev-device-desktop">
+                    {user.glassesPaired ? user.glassesDevice : 'PAIR GLASSES'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="header-wallet-btn"
+                  className="nd-dev-pill"
+                  onClick={() => switchTab('status')}
+                  title="View settled balance"
+                >
+                  <span className="mono-pay-inline">${rollingHeaderBalance.toFixed(2)}</span>
+                </button>
+              </>
             )}
 
             <button
               type="button"
               id="toggle-sound-btn"
-              className="icon-sq-btn"
+              className="icon-sq-btn sm"
               onClick={() => setSoundOn((prev) => !prev)}
               aria-label={soundOn ? 'Mute UI sound effects' : 'Enable UI sound effects'}
               title={soundOn ? 'Sound FX: On' : 'Sound FX: Muted'}
             >
-              {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
             </button>
 
             <button
@@ -344,6 +467,9 @@ export default function App() {
               onClick={() => {
                 resetVerifyPipeline();
                 setRetryingSubId(null);
+                setPreviewModalTask(null);
+                setGlassesModalOpen(false);
+                setPendingPairTask(null);
                 setUser((prev) => ({ ...prev, authMode: 'signed_out', activeTaskId: null }));
               }}
             >
@@ -353,20 +479,55 @@ export default function App() {
         </div>
       </header>
 
-      <main className="nd-stage">
-        {activeTab === 'bounties' && (
-          <BountiesWorkspace
+      <main className={`nd-main ${isFullViewportStage ? 'is-full-bleed' : ''}`}>
+        {activeTab === 'scene3d' && (
+          <SceneViewport3D
             sectors={SCENE_SECTORS}
             bounties={bounties}
             activeTaskId={activeTask?.id ?? null}
-            glassesPaired={user.glassesPaired}
             isPreviewMode={isPreview}
-            onSignInAndDispatch={handleSignInAndDispatch}
-            onConfirmClaim={handleConfirmClaim}
+            isModalOpen={Boolean(previewModalTask) || glassesModalOpen}
+            selectedSceneId={selectedSceneId}
+            selectedStationId={selectedStationId}
+            onSelectScene={handleSelectScene}
+            onSelectStation={handleSelectStation}
+            onDispatchTask={handleDispatchTask}
             onGoToStatus={() => switchTab('status')}
-            onGoToGlasses={() => switchTab('glasses')}
             onTapSound={() => playTone('tap', soundOn)}
-            onNotify={showToast}
+            onLockedNotice={(label) => {
+              playTone('tap', soundOn);
+              showToast(label);
+            }}
+          />
+        )}
+
+        {activeTab === 'list' && (
+          <BountyListPanel
+            sectors={SCENE_SECTORS}
+            bounties={bounties}
+            activeTaskId={activeTask?.id ?? null}
+            onSelectClaim={(task) => {
+              playTone('tap', soundOn);
+              setPreviewModalTask(task);
+            }}
+            onJumpToScene={handleJumpToSceneStation}
+            onGoToStatus={() => switchTab('status')}
+            onTapSound={() => playTone('tap', soundOn)}
+          />
+        )}
+
+        {activeTab === 'assets' && (
+          <AssetVaultPanel
+            sectors={SCENE_SECTORS}
+            bounties={bounties}
+            activeTaskId={activeTask?.id ?? null}
+            onOpenInScene={handleOpenAssetInScene}
+            onClaimTask={(task) => {
+              playTone('tap', soundOn);
+              setPreviewModalTask(task);
+            }}
+            onGoToStatus={() => switchTab('status')}
+            onTapSound={() => playTone('tap', soundOn)}
           />
         )}
 
@@ -379,24 +540,7 @@ export default function App() {
             lastRewardBurst={lastRewardBurst}
             onUploadClip={handleUploadClip}
             onRetryTask={handleRetryTask}
-            onGoToBounties={() => switchTab('bounties')}
-          />
-        )}
-
-        {activeTab === 'glasses' && (
-          <GlassesPanel
-            user={user}
-            onPair={() => {
-              playTone('claim', soundOn);
-              setUser((prev) => ({ ...prev, glassesPaired: true }));
-              showToast('Rokid Glasses linked');
-            }}
-            onUnpair={() => {
-              playTone('tap', soundOn);
-              setRetryingSubId(null);
-              setUser((prev) => ({ ...prev, glassesPaired: false, activeTaskId: null }));
-              showToast('Rokid Glasses disconnected');
-            }}
+            onGoToBounties={() => switchTab('scene3d')}
           />
         )}
       </main>
@@ -404,12 +548,32 @@ export default function App() {
       <nav className="nd-mobile-dock" aria-label="Mobile Navigation">
         <button
           type="button"
-          id="mobile-tab-bounties"
-          className={`nd-dock-tab ${activeTab === 'bounties' ? 'is-on' : ''}`}
-          onClick={() => switchTab('bounties')}
+          id="mobile-tab-scene3d"
+          className={`nd-dock-tab ${activeTab === 'scene3d' ? 'is-on' : ''}`}
+          onClick={() => switchTab('scene3d')}
         >
           <Cuboid size={16} />
-          <span>BOUNTIES</span>
+          <span>3D SCENES</span>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-tab-list"
+          className={`nd-dock-tab ${activeTab === 'list' ? 'is-on' : ''}`}
+          onClick={() => switchTab('list')}
+        >
+          <List size={16} />
+          <span>LIST</span>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-tab-assets"
+          className={`nd-dock-tab ${activeTab === 'assets' ? 'is-on' : ''}`}
+          onClick={() => switchTab('assets')}
+        >
+          <Box size={16} />
+          <span>ASSETS</span>
         </button>
 
         <button
@@ -419,19 +583,36 @@ export default function App() {
           onClick={() => switchTab('status')}
         >
           <Activity size={16} />
-          <span>MY STATUS</span>
-        </button>
-
-        <button
-          type="button"
-          id="mobile-tab-glasses"
-          className={`nd-dock-tab ${activeTab === 'glasses' ? 'is-on' : ''}`}
-          onClick={() => switchTab('glasses')}
-        >
-          <Glasses size={16} />
-          <span>GLASSES</span>
+          <span>STATUS</span>
         </button>
       </nav>
+
+      {previewModalTask && (
+        <TaskPreviewModal
+          task={previewModalTask}
+          stationLabel={formatStationLabel(
+            SCENE_SECTORS,
+            previewModalTask.sceneId,
+            previewModalTask.stationId
+          )}
+          isPreviewMode={isPreview}
+          onClose={() => setPreviewModalTask(null)}
+          onDispatch={handleDispatchTask}
+        />
+      )}
+
+      {glassesModalOpen && (
+        <GlassesModal
+          user={user}
+          pendingTask={pendingPairTask}
+          onClose={() => {
+            setGlassesModalOpen(false);
+            setPendingPairTask(null);
+          }}
+          onPair={handlePairGlasses}
+          onUnpair={handleUnpairGlasses}
+        />
+      )}
 
       {toast && (
         <div className="nd-toast" role="status" aria-live="polite">

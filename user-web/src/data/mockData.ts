@@ -19,20 +19,16 @@ export const INITIAL_USER: UserSession = {
 export const SCENE_SECTORS: SceneSector[] = [
   {
     id: 'dining',
-    code: 'SEC-01',
-    shortName: '01 Dining',
     name: 'Dining & Counter',
     summary: 'POS counter checkout, commercial espresso bar, and table dish bussing.',
     status: 'ACTIVE',
-    worldPos: [-7.2, 0, -3.5],
+    worldPos: [-8.2, 0, -3.6],
     stations: [
       {
         id: 'pos-counter',
         sceneId: 'dining',
-        code: 'DN-01',
         name: 'POS Checkout Counter',
-        description: 'L-shaped carbon checkout counter, dual-screen POS terminal, handheld scanner & takeaway box.',
-        fovSpec: '109° Counter POV',
+        description: 'L-shaped checkout counter with dual-screen POS, scanner, and takeaway box.',
         status: 'ACTIVE',
         assetKey: 'pos_counter',
         localPos: [-3.3, 0, -1.7],
@@ -41,10 +37,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'espresso-bar',
         sceneId: 'dining',
-        code: 'DN-02',
         name: 'Espresso & Beverage Bar',
-        description: 'Commercial dual-group espresso chassis, portafilters, burr grinder hopper & tamper mat.',
-        fovSpec: '109° Barista POV',
+        description: 'Dual-group commercial espresso machine, portafilters, grinder, and tamper mat.',
         status: 'ACTIVE',
         assetKey: 'espresso_bar',
         localPos: [3.3, 0, -1.7],
@@ -53,10 +47,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'dish-scullery',
         sceneId: 'dining',
-        code: 'DN-03',
         name: 'Table Bussing & Dish Bay',
-        description: 'Dining table bussing tub paired with deep stainless rinse basin, tap & slotted plate rack.',
-        fovSpec: '109° Basin POV',
+        description: 'Bussing tub paired with stainless rinse basin, tap, and slotted plate rack.',
         status: 'ACTIVE',
         assetKey: 'dish_bay',
         localPos: [-3.3, 0, 2.2],
@@ -65,10 +57,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'hot-prep-pass',
         sceneId: 'dining',
-        code: 'DN-04',
         name: 'Hot Kitchen Plating Pass',
         description: 'Overhead heat-lamp chef pass counter for portioning and container sealing.',
-        fovSpec: '109° Pass POV',
         status: 'COMING_SOON',
         assetKey: 'hot_prep',
         localPos: [3.3, 0, 2.2],
@@ -78,20 +68,16 @@ export const SCENE_SECTORS: SceneSector[] = [
   },
   {
     id: 'retail',
-    code: 'SEC-02',
-    shortName: '02 Retail',
     name: 'Retail Shop',
     summary: 'Gondola shelf restocking, checkout bagging counter, and apparel folding island.',
     status: 'ACTIVE',
-    worldPos: [0, 0, -3.5],
+    worldPos: [0, 0, -3.6],
     stations: [
       {
         id: 'shelf-gondola',
         sceneId: 'retail',
-        code: 'RT-01',
         name: 'Shelf Gondola Restock',
-        description: 'Four-tier anodized retail shelving spine stocked with aligned boxes, rail marker & tote.',
-        fovSpec: '109° Shelf POV',
+        description: 'Four-tier retail shelving unit stocked with aligned boxes and restock tote.',
         status: 'ACTIVE',
         assetKey: 'retail_gondola',
         localPos: [-3.3, 0, -1.7],
@@ -100,10 +86,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'retail-bagging',
         sceneId: 'retail',
-        code: 'RT-02',
         name: 'Retail Bagging Counter',
-        description: 'Recessed bi-optic flatbed scanner counter, payment terminal pole & structured retail bag.',
-        fovSpec: '109° Bagging POV',
+        description: 'Flatbed scanner counter, payment terminal pole, and structured retail bag.',
         status: 'ACTIVE',
         assetKey: 'retail_checkout',
         localPos: [3.3, 0, -1.7],
@@ -112,10 +96,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'apparel-table',
         sceneId: 'retail',
-        code: 'RT-03',
         name: 'Apparel Folding Island',
-        description: 'Tiered boutique display table with folded shell stacks alongside an A-frame garment rail.',
-        fovSpec: '109° Cloth POV',
+        description: 'Tiered boutique display table with folded stacks alongside a garment rail.',
         status: 'ACTIVE',
         assetKey: 'apparel_table',
         localPos: [-3.3, 0, 2.2],
@@ -124,10 +106,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'chilled-cooler',
         sceneId: 'retail',
-        code: 'RT-04',
         name: 'Glass-Door Beverage Cooler',
-        description: 'Double-door upright commercial cooler for articulated door-handle + grasp trajectories.',
-        fovSpec: '109° Door POV',
+        description: 'Double-door upright cooler for door-handle and bottle grasp recordings.',
         status: 'COMING_SOON',
         assetKey: 'beverage_cooler',
         localPos: [3.3, 0, 2.2],
@@ -137,20 +117,16 @@ export const SCENE_SECTORS: SceneSector[] = [
   },
   {
     id: 'factory',
-    code: 'SEC-03',
-    shortName: '03 Factory',
     name: 'Smart Factory',
     summary: 'Precision M3 screw fastening, roller conveyor tote sorting, and rack harness routing.',
     status: 'ACTIVE',
-    worldPos: [7.2, 0, -3.5],
+    worldPos: [8.2, 0, -3.6],
     stations: [
       {
         id: 'servo-cell',
         sceneId: 'factory',
-        code: 'FC-01',
         name: 'Precision M3 Assembly Cell',
-        description: 'Heavy ESD workbench, articulated 6-DOF robot arm, overhead gantry & CNC servo fixture.',
-        fovSpec: '109° Fastener POV',
+        description: 'Industrial workbench with articulated robot arm, overhead gantry, and servo fixture.',
         status: 'ACTIVE',
         assetKey: 'factory_assembly',
         localPos: [-3.3, 0, -1.7],
@@ -159,10 +135,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'conveyor-sorting',
         sceneId: 'factory',
-        code: 'FC-02',
         name: 'Conveyor Tote Sorting',
-        description: 'Steel roller conveyor frame, optical sensor bridge, and dual tote bins holding alloy housings.',
-        fovSpec: '109° Bin-Pick POV',
+        description: 'Roller conveyor frame, sensor bridge, and dual tote bins holding alloy housings.',
         status: 'ACTIVE',
         assetKey: 'factory_conveyor',
         localPos: [3.3, 0, -1.7],
@@ -171,10 +145,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'patch-rack',
         sceneId: 'factory',
-        code: 'FC-03',
         name: 'Control Rack & Harness Bay',
-        description: 'Open-frame 42U control cabinet with patch panels, D-ring guides & curved cable bundles.',
-        fovSpec: '109° Harness POV',
+        description: 'Open-frame control cabinet with patch panels, cable guides, and harness bundles.',
         status: 'ACTIVE',
         assetKey: 'factory_rack',
         localPos: [-3.3, 0, 2.2],
@@ -183,10 +155,8 @@ export const SCENE_SECTORS: SceneSector[] = [
       {
         id: 'pcb-aoi-rig',
         sceneId: 'factory',
-        code: 'FC-04',
         name: 'Optical PCB Inspection Rig',
-        description: 'XY precision gantry optical inspection head over a clamped fine-pitch PCB carrier.',
-        fovSpec: '109° Bench POV',
+        description: 'Precision gantry optical inspection head over a clamped circuit board carrier.',
         status: 'COMING_SOON',
         assetKey: 'factory_aoi',
         localPos: [3.3, 0, 2.2],
@@ -196,41 +166,32 @@ export const SCENE_SECTORS: SceneSector[] = [
   },
   {
     id: 'home',
-    code: 'SEC-04',
-    shortName: '04 Home',
     name: 'Home & Laundry',
-    summary: 'Domestic kitchen island cooktop, extractor hood, and front-load laundry folding station.',
+    summary: 'Domestic kitchen island cooktop, extractor hood, and laundry folding station.',
     status: 'COMING_SOON',
-    worldPos: [-7.2, 0, 3.8],
+    worldPos: [-8.2, 0, 3.9],
     previewAssetKey: 'sector_home',
     captureBox: [6.0, 2.4, 4.8],
-    fovSpec: 'Domestic Multi-POV',
     stations: [],
   },
   {
     id: 'warehouse',
-    code: 'SEC-05',
-    shortName: '05 Logistics',
     name: 'Logistics Hub',
-    summary: 'Multi-bay industrial pallet racking, stacked cartons, and autonomous mobile robot deck.',
+    summary: 'Multi-bay pallet racking, stacked cartons, and autonomous mobile robot deck.',
     status: 'COMING_SOON',
-    worldPos: [0, 0, 3.8],
+    worldPos: [0, 0, 3.9],
     previewAssetKey: 'sector_warehouse',
     captureBox: [6.0, 2.6, 4.8],
-    fovSpec: 'Aisle Picking POV',
     stations: [],
   },
   {
     id: 'wetlab',
-    code: 'SEC-06',
-    shortName: '06 Wet Lab',
     name: 'Bio & Wet Lab',
     summary: 'Biosafety laminar hood, micropipette carousel, and benchtop micro-centrifuge.',
     status: 'COMING_SOON',
-    worldPos: [7.2, 0, 3.8],
+    worldPos: [8.2, 0, 3.9],
     previewAssetKey: 'sector_wetlab',
     captureBox: [6.0, 2.4, 4.8],
-    fovSpec: 'Sterile Bench POV',
     stations: [],
   },
 ];
@@ -251,9 +212,21 @@ export function lookupStation(
   return { sector, station };
 }
 
-export function formatStationTag(sectors: SceneSector[], sceneId: SceneId, stationId: string): string {
+export function formatStationLabel(
+  sectors: SceneSector[],
+  sceneId: SceneId,
+  stationId: string
+): string {
   const { sector, station } = lookupStation(sectors, sceneId, stationId);
-  return `${sector.name.toUpperCase()} // ${station.name.toUpperCase()}`;
+  return `${sector.name} · ${station.name}`;
+}
+
+export function splitHudStep(raw: string): { num: string; text: string } {
+  const match = raw.match(/^(\d{2})\s+(.*)$/);
+  if (!match) {
+    return { num: '•', text: raw };
+  }
+  return { num: match[1], text: match[2] };
 }
 
 export const BOUNTY_LIST: BountyTask[] = [
@@ -265,8 +238,6 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '60s',
     payout: 8.0,
     slotsLeft: 18,
-    totalSlots: 80,
-    labDemandCount: 5,
     thumbnail: '/scenes/night-deck/screw.jpg',
     hudSteps: ['01 Hold module steady', '02 Tighten M3 screw', '03 Say Done'],
   },
@@ -278,10 +249,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '50s',
     payout: 7.5,
     slotsLeft: 24,
-    totalSlots: 100,
-    labDemandCount: 4,
     thumbnail: '/scenes/night-deck/espresso.jpg',
-    hudSteps: ['01 Hold portafilter on mat', '02 Tamp straight down', '03 Lock into grouphead & say Done'],
+    hudSteps: [
+      '01 Hold portafilter on mat',
+      '02 Tamp straight down',
+      '03 Lock into grouphead & say Done',
+    ],
   },
   {
     id: 'bin-picking',
@@ -291,10 +264,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '55s',
     payout: 7.2,
     slotsLeft: 21,
-    totalSlots: 90,
-    labDemandCount: 4,
     thumbnail: '/scenes/night-deck/factory-bin.jpg',
-    hudSteps: ['01 Clear tangled bin view', '02 Grasp alloy housing cleanly', '03 Place in tray & say Done'],
+    hudSteps: [
+      '01 Clear tangled bin view',
+      '02 Grasp alloy housing cleanly',
+      '03 Place in tray & say Done',
+    ],
   },
   {
     id: 'pos-scan-checkout',
@@ -304,10 +279,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '45s',
     payout: 6.8,
     slotsLeft: 22,
-    totalSlots: 95,
-    labDemandCount: 3,
     thumbnail: '/scenes/night-deck/pos-counter.jpg',
-    hudSteps: ['01 Hold box barcode in view', '02 Trigger handheld scanner', '03 Set on pickup pad & say Done'],
+    hudSteps: [
+      '01 Hold box barcode in view',
+      '02 Trigger handheld scanner',
+      '03 Set on pickup pad & say Done',
+    ],
   },
   {
     id: 'shelf-restock',
@@ -317,10 +294,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '50s',
     payout: 6.2,
     slotsLeft: 29,
-    totalSlots: 110,
-    labDemandCount: 3,
     thumbnail: '/scenes/night-deck/retail-shelf.jpg',
-    hudSteps: ['01 Pick box from stock tote', '02 Slide flush to shelf rail', '03 Align neighbor edge & say Done'],
+    hudSteps: [
+      '01 Pick box from stock tote',
+      '02 Slide flush to shelf rail',
+      '03 Align neighbor edge & say Done',
+    ],
   },
   {
     id: 'checkout-bagging',
@@ -330,10 +309,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '40s',
     payout: 5.8,
     slotsLeft: 31,
-    totalSlots: 100,
-    labDemandCount: 2,
     thumbnail: '/scenes/night-deck/retail-bag.jpg',
-    hudSteps: ['01 Hold bag rim open', '02 Lower accessory box flat', '03 Dress bag handles & say Done'],
+    hudSteps: [
+      '01 Hold bag rim open',
+      '02 Lower accessory box flat',
+      '03 Dress bag handles & say Done',
+    ],
   },
   {
     id: 'cable-harness',
@@ -343,10 +324,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '40s',
     payout: 5.6,
     slotsLeft: 41,
-    totalSlots: 120,
-    labDemandCount: 3,
     thumbnail: '/scenes/night-deck/cable.jpg',
-    hudSteps: ['01 Thread cable through ring', '02 Align connector keyway', '03 Click into port & say Done'],
+    hudSteps: [
+      '01 Thread cable through ring',
+      '02 Align connector keyway',
+      '03 Click into port & say Done',
+    ],
   },
   {
     id: 'cup-lid-seal',
@@ -356,10 +339,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '35s',
     payout: 5.4,
     slotsLeft: 34,
-    totalSlots: 120,
-    labDemandCount: 2,
     thumbnail: '/scenes/night-deck/cup-lid.jpg',
-    hudSteps: ['01 Brace cup base with left hand', '02 Press lid rim until click', '03 Verify seal & say Done'],
+    hudSteps: [
+      '01 Brace cup base with left hand',
+      '02 Press lid rim until click',
+      '03 Verify seal & say Done',
+    ],
   },
   {
     id: 'fold-jacket',
@@ -369,10 +354,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '35s',
     payout: 4.8,
     slotsLeft: 64,
-    totalSlots: 180,
-    labDemandCount: 3,
     thumbnail: '/scenes/night-deck/jacket.jpg',
-    hudSteps: ['01 Smooth jacket flat on island', '02 Fold both sleeves inward', '03 Fold hem to collar & say Done'],
+    hudSteps: [
+      '01 Smooth jacket flat on island',
+      '02 Fold both sleeves inward',
+      '03 Fold hem to collar & say Done',
+    ],
   },
   {
     id: 'wash-dishes',
@@ -382,10 +369,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     duration: '45s',
     payout: 4.5,
     slotsLeft: 58,
-    totalSlots: 200,
-    labDemandCount: 3,
     thumbnail: '/scenes/night-deck/dishes.jpg',
-    hudSteps: ['01 Scrub & rinse plate in basin', '02 Shake excess water clear', '03 Slot upright in rack & say Done'],
+    hudSteps: [
+      '01 Scrub & rinse plate in basin',
+      '02 Shake excess water clear',
+      '03 Slot upright in rack & say Done',
+    ],
   },
 ];
 
@@ -394,48 +383,48 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     id: 'rec-104',
     taskId: 'espresso-pour',
     sceneId: 'dining',
-    stationName: formatStationTag(SCENE_SECTORS, 'dining', 'espresso-bar'),
+    stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'espresso-bar'),
     title: 'Tamp & Lock Espresso Portafilter',
-    submittedAt: 'Today 20:15 · LeRobot v2 #104',
+    submittedAt: 'Today 20:15',
     payout: 7.5,
     dataStatus: 'READY',
-    gateSummary: 'Gate 1: 109° FOV ✓  →  Gate 2: VLM verified ✓',
+    note: null,
     thumbnail: '/scenes/night-deck/espresso.jpg',
   },
   {
     id: 'rec-103',
     taskId: 'pos-scan-checkout',
     sceneId: 'dining',
-    stationName: formatStationTag(SCENE_SECTORS, 'dining', 'pos-counter'),
+    stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'pos-counter'),
     title: 'Scan & Bag Takeaway Order at POS',
-    submittedAt: 'Today 19:40 · LeRobot v2 #103',
+    submittedAt: 'Today 19:40',
     payout: 6.8,
     dataStatus: 'READY',
-    gateSummary: 'Gate 1: 109° FOV ✓  →  Gate 2: VLM verified ✓',
+    note: null,
     thumbnail: '/scenes/night-deck/pos-counter.jpg',
   },
   {
     id: 'rec-102',
     taskId: 'fold-jacket',
     sceneId: 'retail',
-    stationName: formatStationTag(SCENE_SECTORS, 'retail', 'apparel-table'),
+    stationLabel: formatStationLabel(SCENE_SECTORS, 'retail', 'apparel-table'),
     title: 'Fold Long-Sleeve Technical Jacket',
-    submittedAt: 'Yesterday · Hands left 109° FOV (00:09)',
+    submittedAt: 'Yesterday 18:12',
     payout: 0,
     dataStatus: 'REJECTED',
-    gateSummary: 'Gate 1: 109° FOV ✗  ·  Hands left frame at 00:09',
+    note: 'Hands left camera frame at 00:09 — re-record with both hands visible',
     thumbnail: '/scenes/night-deck/jacket.jpg',
   },
   {
     id: 'rec-101',
     taskId: 'wash-dishes',
     sceneId: 'dining',
-    stationName: formatStationTag(SCENE_SECTORS, 'dining', 'dish-scullery'),
+    stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'dish-scullery'),
     title: 'Wash & Rack Ceramic Dishes',
-    submittedAt: 'Yesterday 20:05 · LeRobot v2 #101',
+    submittedAt: 'Yesterday 16:05',
     payout: 4.5,
     dataStatus: 'READY',
-    gateSummary: 'Gate 1: 109° FOV ✓  →  Gate 2: VLM verified ✓',
+    note: null,
     thumbnail: '/scenes/night-deck/dishes.jpg',
   },
 ];

@@ -1,6 +1,4 @@
-export type ActiveTab = 'bounties' | 'status' | 'glasses';
-
-export type BountyViewMode = 'scene3d' | 'list' | 'assets';
+export type ActiveTab = 'scene3d' | 'list' | 'assets' | 'status';
 
 export type AvailabilityStatus = 'ACTIVE' | 'COMING_SOON';
 
@@ -28,10 +26,8 @@ export type DataStatus = 'CHECKING' | 'READY' | 'REJECTED';
 export interface SceneStation {
   id: string;
   sceneId: SceneId;
-  code: string;
   name: string;
   description: string;
-  fovSpec: string;
   status: AvailabilityStatus;
   assetKey: AssetModelKey;
   localPos: [number, number, number];
@@ -40,8 +36,6 @@ export interface SceneStation {
 
 export interface SceneSector {
   id: SceneId;
-  code: string;
-  shortName: string;
   name: string;
   summary: string;
   status: AvailabilityStatus;
@@ -49,7 +43,6 @@ export interface SceneSector {
   stations: SceneStation[];
   previewAssetKey?: AssetModelKey;
   captureBox?: [number, number, number];
-  fovSpec?: string;
 }
 
 export interface BountyTask {
@@ -60,8 +53,6 @@ export interface BountyTask {
   duration: string;
   payout: number;
   slotsLeft: number;
-  totalSlots: number;
-  labDemandCount: number;
   thumbnail: string;
   hudSteps: string[];
 }
@@ -70,12 +61,12 @@ export interface TaskSubmission {
   id: string;
   taskId: string;
   sceneId: SceneId;
-  stationName: string;
+  stationLabel: string;
   title: string;
   submittedAt: string;
   payout: number;
   dataStatus: DataStatus;
-  gateSummary: string;
+  note: string | null;
   thumbnail: string;
 }
 

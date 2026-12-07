@@ -29,7 +29,9 @@
   --text-xs: 0.75rem;  /* 12：标签、页脚 */
   --text-sm: 0.875rem;  /* 14：说明、表格、卡片正文 */
   --text-base: 1.0625rem;  /* 17：正文 */
+  --text-sub: 1.1875rem;  /* 19：紧凑行标题与标识 */
   --text-md: 1.375rem;  /* 22：导语、卡片标题 */
+  --text-pay: 1.7rem;  /* 27.2：列表与抽屉金额 */
   --text-lg: 2rem;  /* 32：区块标题 */
   --text-kpi: 2.35rem;  /* 37.6：核心金额与仪表盘大数字 */
   --text-xl: clamp(2.5rem, 5.4vw, 4.25rem);  /* 页面与首屏标题 */
@@ -52,6 +54,9 @@
   --measure: 38rem;  /* 正文行宽上限 */
   --page-max: 78rem;
   --page-pad: clamp(1.25rem, 5vw, 4rem);
+  --app-max: 92.5rem;  /* 宽屏桌面 Web App 内容容器上限 (1480px) */
+  --app-pad: clamp(1rem, 2.2vw, 2rem);  /* 桌面 Web App 边缘留白 */
+  --topbar-h: 56px;  /* 桌面单层顶栏高度 */
 
   /* lines */
   --hair: 1px;  /* 细线 */

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Layers } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { lookupStation } from '../data/mockData';
 import type { BountyTask, SceneId, SceneSector } from '../types';
 
@@ -44,7 +44,7 @@ export function BountyListPanel({
   }, [bounties, sceneFilter, sortBy]);
 
   return (
-    <div className="list-view-wrap">
+    <section className="app-panel-wrap" aria-label="Bounty List">
       <div className="list-toolbar">
         <div className="filter-strip" role="tablist" aria-label="Filter Bounties by Scene">
           <button
@@ -58,7 +58,7 @@ export function BountyListPanel({
               setSceneFilter('all');
             }}
           >
-            ALL SCENES ({bounties.length})
+            ALL ({bounties.length})
           </button>
           {activeSectors.map((sec) => {
             const count = bounties.filter((b) => b.sceneId === sec.id).length;
@@ -111,7 +111,6 @@ export function BountyListPanel({
         {visibleBounties.map((item, idx) => {
           const isFeatured = idx === 0;
           const isClaimed = item.id === activeTaskId;
-          const fillPct = Math.round(((item.totalSlots - item.slotsLeft) / item.totalSlots) * 100);
           const { sector, station } = lookupStation(sectors, item.sceneId, item.stationId);
 
           return (
@@ -121,11 +120,7 @@ export function BountyListPanel({
               className={`nd-row ${isFeatured ? 'is-featured' : ''}`}
             >
               <div className={`nd-thumb ${isFeatured ? 'has-ticks' : ''}`}>
-                <img src={item.thumbnail} alt={item.title} loading="lazy" />
-                <span className="nd-cam-chip">
-                  {isFeatured && <i className="mark-sq sm" />}
-                  REC · {item.duration} · 109° POV
-                </span>
+                <img src={item.thumbnail} alt={item.title} />
               </div>
 
               <div className="nd-info">
@@ -133,39 +128,25 @@ export function BountyListPanel({
                   <span className={`nd-idx ${isFeatured ? 'is-accent' : ''}`}>
                     {String(idx + 1).padStart(2, '0')}
                   </span>
+                  <span className="mono-label soft">
+                    {sector.name} · {station.name} · {item.duration}
+                  </span>
                   <button
                     type="button"
                     className="nd-scene-link"
                     onClick={() => onJumpToScene(item.sceneId, item.stationId)}
-                    title="Inspect this workstation in 3D Scene View"
+                    title="Inspect workstation in 3D Scene"
                   >
-                    <Layers size={11} />
-                    <span>
-                      {sector.name.toUpperCase()} // {station.name.toUpperCase()}
-                    </span>
+                    <span>3D</span>
+                    <ArrowUpRight size={11} />
                   </button>
-                  <span className="mono-label soft">
-                    {item.slotsLeft} SLOTS LEFT · {item.labDemandCount} LABS UNIFIED
-                  </span>
-                  <span className="nd-sbar">
-                    <i style={{ width: `${fillPct}%` }} />
-                  </span>
                 </div>
 
                 <h2 className="nd-row-title">{item.title}</h2>
-
-                <div className="nd-step-pills">
-                  {item.hudSteps.map((st) => (
-                    <span key={st} className="nd-sp-pill">
-                      {st}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               <div className="nd-pay-col">
                 <b className="nd-pay-num">${item.payout.toFixed(2)}</b>
-                <span className="mono-label soft">PER CLIP</span>
               </div>
 
               <div className="nd-act-col">
@@ -187,11 +168,7 @@ export function BountyListPanel({
                     disabled={item.slotsLeft === 0}
                     onClick={() => onSelectClaim(item)}
                   >
-                    {item.slotsLeft === 0
-                      ? 'SOLD OUT'
-                      : isFeatured
-                        ? 'SEND TO GLASSES'
-                        : 'SELECT →'}
+                    {item.slotsLeft === 0 ? 'SOLD OUT' : 'SEND TO GLASSES'}
                   </button>
                 )}
               </div>
@@ -199,6 +176,6 @@ export function BountyListPanel({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

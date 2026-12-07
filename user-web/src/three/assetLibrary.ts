@@ -14,13 +14,12 @@ export interface AssetBuildOptions {
 export interface AssetCatalogEntry {
   key: AssetModelKey;
   stationId: string | null;
-  code: string;
   name: string;
   sceneId: SceneId;
+  sceneName: string;
   category: 'Workstation' | 'Macro Sector';
   status: AvailabilityStatus;
   captureBox: [number, number, number];
-  fovSpec: string;
   description: string;
 }
 
@@ -31,27 +30,25 @@ export function deriveAssetCatalog(sectors: SceneSector[]): AssetCatalogEntry[] 
       out.push({
         key: st.assetKey,
         stationId: st.id,
-        code: st.code,
         name: st.name,
         sceneId: st.sceneId,
+        sceneName: sec.name,
         category: 'Workstation',
         status: st.status,
         captureBox: st.captureBox,
-        fovSpec: st.fovSpec,
         description: st.description,
       });
     }
-    if (sec.previewAssetKey && sec.captureBox && sec.fovSpec) {
+    if (sec.previewAssetKey && sec.captureBox) {
       out.push({
         key: sec.previewAssetKey,
         stationId: null,
-        code: sec.code,
         name: sec.name,
         sceneId: sec.id,
+        sceneName: sec.name,
         category: 'Macro Sector',
         status: sec.status,
         captureBox: sec.captureBox,
-        fovSpec: sec.fovSpec,
         description: sec.summary,
       });
     }

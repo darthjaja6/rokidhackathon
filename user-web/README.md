@@ -8,13 +8,13 @@ All colors, typography (`Chakra Petch` + `JetBrains Mono`), spacing scales, and 
 
 ## Application Views
 
-1. **Sign-In & Read-Only Preview**: Full-bleed landing page introducing the 3-step capture loop (`Pick 3D Scene` → `Record POV` → `Get Paid`), with options to sign in or browse open bounties in read-only preview mode.
-2. **Bounties (`3D Scene` / `List View` / `3D Assets`)**:
-   - **3D Scene View (Default)**: Interactive Three.js PBR stage (`HDRLoader` studio IBL + `PCFShadowMap` real-time shadows) showing 6 solid Blender CAD spatial sectors (`3 Active` + `3 Coming Soon`). Selecting an active sector zooms into its interior 3D workstations—each framed by a `109° POV` capture boundary—to inspect rewards and dispatch HUD steps.
-   - **List View**: High-contrast aligned flat list filterable by scene, highlighting cash payouts (`$4.50`–`$8.00` per verified clip).
-   - **3D Assets**: Interactive 3D CAD turntable catalog (`src/three/assetLibrary.ts`) loading solid `.glb` assemblies (`public/models/*.glb`) built in Blender 4.0.
-3. **My Status**: Tracks settled earnings, verified clip count, QC pass rate, and two-stage verification (`OpenCV 109° FOV` + `VLM 3-step check`) followed by episode settlement.
-4. **Glasses**: Generates a QR matrix for pairing the Rokid Glasses companion app.
+After the pre-sign-in landing screen, a single full-width desktop topbar routes across four workspaces alongside a quick Rokid Glasses hardware modal:
+
+1. **Sign-In & Read-Only Preview**: Full-bleed widescreen landing page introducing the 3-step capture loop (`Pick Scene` → `Record POV` → `Get Paid`), with Google sign-in and instant read-only bounty preview.
+2. **3D Scenes (Full-Bleed Default Stage)**: Full-viewport Three.js PBR stage (`100vw × calc(100vh - 56px)`, `HDRLoader` studio IBL + `PCFShadowMap` shadows) displaying 6 solid Blender CAD spatial scenes (`3 Active` + `3 Coming Soon`) without permanent sidebars. Clicking an active scene glides inside its 4-workstation 3D room; clicking a workstation opens a compact floating detail card for one-click dispatch to Rokid Glasses.
+3. **List**: Widescreen low-density bounty list filterable by scene and sortable by top payout or shortest duration, highlighting cash rewards (`$4.50`–`$8.00` per clip).
+4. **Assets**: Full-viewport master-detail 3D CAD turntable (`src/three/assetLibrary.ts`) inspecting the solid `.glb` assemblies (`public/models/*.glb`) built in Blender 4.0.
+5. **My Status & Glasses Link**: Action-first upload and verification cockpit, settled balance and pass-rate metrics, exception-focused submission history, and state-aware QR pairing modal for Rokid Glasses.
 
 ## Rebuilding 3D CAD `.glb` Assets (Optional)
 

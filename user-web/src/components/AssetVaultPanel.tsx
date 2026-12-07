@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { AlertTriangle, ArrowUpRight, Box, Check, Lock } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Check, Lock } from 'lucide-react';
 import {
   applyStudioHdr,
   createCaptureBoundary,
@@ -25,6 +25,14 @@ interface AssetVaultPanelProps {
 
 type AssetFilter = 'all' | 'dining' | 'retail' | 'factory' | 'upcoming';
 
+const FILTER_TABS: ReadonlyArray<readonly [AssetFilter, string]> = [
+  ['all', 'ALL'],
+  ['dining', 'DINING'],
+  ['retail', 'RETAIL'],
+  ['factory', 'FACTORY'],
+  ['upcoming', 'SOON'],
+];
+
 export function AssetVaultPanel({
   sectors,
   bounties,
@@ -39,8 +47,10 @@ export function AssetVaultPanel({
   const [selectedKey, setSelectedKey] = useState<string>(catalog[0].key);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState<number>(0);
+
   const turntableRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
+  const stageRef = useRef<THREE.Group | null>(null);
   const loadSeqRef = useRef<number>(0);
 
   const filteredAssets = useMemo(() => {
@@ -58,22 +68,10 @@ export function AssetVaultPanel({
 
   const linkedBounties = useMemo(() => {
     if (!selectedAsset.stationId) return [];
-    return bounties.filter((b) => b.stationId === selectedAsset.stationId);
+    return bounties
+      .filter((b) => b.stationId === selectedAsset.stationId)
+      .sort((a, b) => b.payout - a.payout);
   }, [bounties, selectedAsset]);
-
-  const filterTabs = useMemo(() => {
-    const countFor = (sc: SceneId) => catalog.filter((a) => a.sceneId === sc).length;
-    const soonCount = catalog.filter((a) => a.status === 'COMING_SOON').length;
-    return [
-      ['all', `ALL ASSETS (${catalog.length})`],
-      ['dining', `01 · DINING & COUNTER (${countFor('dining')})`],
-      ['retail', `02 · RETAIL SHOP (${countFor('retail')})`],
-      ['factory', `03 · SMART FACTORY (${countFor('factory')})`],
-      ['upcoming', `COMING SOON (${soonCount})`],
-    ] as const;
-  }, [catalog]);
-
-  const stageRef = useRef<THREE.Group | null>(null);
 
   useEffect(() => {
     const host = turntableRef.current;
@@ -86,11 +84,11 @@ export function AssetVaultPanel({
     const w = Math.max(host.clientWidth, 260);
     const h = Math.max(host.clientHeight, 260);
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 60);
-    camera.position.set(3.2, 2.35, 3.6);
+    camera.position.set(3.4, 2.35, 3.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, h);
+    renderer.setSize(w, h, false);
     host.appendChild(renderer.domElement);
 
     const disposeLighting = setupStudioLighting(renderer, scene, { shadowExtent: 5 });
@@ -98,8 +96,8 @@ export function AssetVaultPanel({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 1.5;
-    controls.target.set(0, 0.85, 0);
+    controls.autoRotateSpeed = 1.4;
+    controls.target.set(w > 720 ? 0.36 : 0, 0.85, 0);
     controls.maxPolarAngle = Math.PI * 0.46;
     controls.minDistance = 2.2;
     controls.maxDistance = 8.5;
@@ -116,7 +114,7 @@ export function AssetVaultPanel({
     pedestal.receiveShadow = true;
     scene.add(pedestal);
 
-    const grid = new THREE.GridHelper(10, 10, 0x232d3f, 0x131926);
+    const grid = new THREE.GridHelper(12, 12, 0x232d3f, 0x131926);
     grid.position.y = -0.08;
     scene.add(grid);
 
@@ -129,7 +127,7 @@ export function AssetVaultPanel({
       const nh = Math.max(host.clientHeight, 240);
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
+      renderer.setSize(nw, nh, false);
     });
     resizeObs.observe(host);
 
@@ -204,71 +202,103 @@ export function AssetVaultPanel({
       });
   }, [selectedAsset, reloadNonce]);
 
-  const footprintLabel = `${selectedAsset.captureBox.join('m × ')}m`;
-
   return (
-    <div className="vault-layout">
-      <div className="vault-showcase">
-        <div className="vault-turntable-wrap">
-          <div className="vault-turntable-tag">
-            <i className="mark-sq sm" />
-            <span>BLENDER CAD TURNTABLE · {selectedAsset.code}</span>
-          </div>
-          <div ref={turntableRef} className="vault-turntable-canvas" />
-          {loadError && (
-            <div className="vp-error-banner" role="alert">
-              <AlertTriangle size={15} />
-              <span>{loadError}</span>
-              <button
-                type="button"
-                className="btn-outline-sharp sm"
-                onClick={() => setReloadNonce((n) => n + 1)}
-              >
-                RETRY
-              </button>
-            </div>
-          )}
+    <section className="vault-split-shell" aria-label="3D Asset Library">
+      <aside className="vault-sidebar">
+        <div className="vault-filter-bar" role="tablist" aria-label="Filter 3D Assets">
+          {FILTER_TABS.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={filter === key}
+              id={`asset-filter-${key}`}
+              className={`vault-filter-pill ${filter === key ? 'is-on' : ''}`}
+              onClick={() => {
+                onTapSound();
+                setFilter(key);
+              }}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        <div className="vault-spec-box">
+        <div className="vault-list">
+          {filteredAssets.map((item) => {
+            const isSel = item.key === selectedAsset.key;
+            const locked = item.status === 'COMING_SOON';
+            const itemBounties = item.stationId
+              ? bounties.filter((b) => b.stationId === item.stationId)
+              : [];
+            const topPay = itemBounties.reduce((m, b) => Math.max(m, b.payout), 0);
+
+            return (
+              <button
+                key={item.key}
+                type="button"
+                id={`asset-card-${item.key}`}
+                className={`vault-row ${isSel ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
+                onClick={() => {
+                  onTapSound();
+                  setSelectedKey(item.key);
+                }}
+              >
+                <div className="vault-row-main">
+                  <strong className="vault-row-name">{item.name}</strong>
+                  <span className="mono-label soft">{item.sceneName}</span>
+                </div>
+
+                {locked ? (
+                  <span className="mono-label soft">SOON</span>
+                ) : (
+                  <b className="vault-row-pay">${topPay.toFixed(2)}</b>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      <div className="vault-stage">
+        <div ref={turntableRef} className="vault-turntable-canvas" />
+
+        {loadError && (
+          <div className="vp-error-banner" role="alert">
+            <AlertTriangle size={15} />
+            <span>{loadError}</span>
+            <button
+              type="button"
+              className="btn-outline-sharp sm"
+              onClick={() => setReloadNonce((n) => n + 1)}
+            >
+              RETRY
+            </button>
+          </div>
+        )}
+
+        <div className="vault-overlay-card">
           <div className="eyebrow-row" style={{ justifyContent: 'space-between' }}>
-            <span className="mono-label soft">
-              SCENE: {selectedAsset.sceneId.toUpperCase()} · {selectedAsset.category.toUpperCase()}
-            </span>
-            {selectedAsset.status === 'ACTIVE' ? (
-              <span className="state-pill is-active">
-                <i className="mark-sq sm" /> ACTIVE MODEL
-              </span>
-            ) : (
-              <span className="state-pill is-soon">
+            <span className="mono-label soft">{selectedAsset.sceneName}</span>
+            {selectedAsset.status === 'COMING_SOON' && (
+              <span className="mono-label soft">
                 <Lock size={11} /> COMING SOON
               </span>
             )}
           </div>
 
-          <h2 className="vault-asset-title">{selectedAsset.name}</h2>
-          <p className="vault-asset-desc">{selectedAsset.description}</p>
-
-          <div className="vault-kv-grid">
-            <div className="vault-kv">
-              <span className="mono-label soft">CAPTURE BOUNDARY</span>
-              <strong>{footprintLabel}</strong>
-            </div>
-            <div className="vault-kv">
-              <span className="mono-label soft">GLASSES CAMERA</span>
-              <strong>{selectedAsset.fovSpec}</strong>
-            </div>
-          </div>
+          <h2 className="vault-overlay-title">{selectedAsset.name}</h2>
+          <p className="vault-overlay-desc">{selectedAsset.description}</p>
 
           {selectedAsset.status === 'ACTIVE' ? (
-            <div className="vault-actions-area">
+            <div className="vault-overlay-actions">
               {linkedBounties.map((b, idx) => {
                 const isClaimed = b.id === activeTaskId;
                 return (
                   <div key={b.id} className="vault-linked-bounty">
                     <div>
-                      <span className="mono-label soft">MAPPED BOUNTY ({b.duration})</span>
                       <div className="vault-bounty-name">{b.title}</div>
+                      <span className="mono-label soft">{b.duration}</span>
                     </div>
                     <div className="vault-bounty-right">
                       <b className="vault-bounty-pay">${b.payout.toFixed(2)}</b>
@@ -290,7 +320,7 @@ export function AssetVaultPanel({
                           onClick={() => onClaimTask(b)}
                           disabled={b.slotsLeft === 0}
                         >
-                          {b.slotsLeft === 0 ? 'FULL' : 'CLAIM'}
+                          {b.slotsLeft === 0 ? 'FULL' : 'SEND'}
                         </button>
                       )}
                     </div>
@@ -304,79 +334,17 @@ export function AssetVaultPanel({
                 className="btn-outline-sharp full"
                 onClick={() => onOpenInScene(selectedAsset.sceneId, selectedAsset.stationId)}
               >
-                <span>LOCATE IN 3D SCENE</span>
+                <span>OPEN IN 3D SCENE</span>
                 <ArrowUpRight size={15} />
               </button>
             </div>
           ) : (
-            <div className="vault-soon-banner">
-              <Lock size={14} />
-              <span>
-                Solid CAD geometry staged in vault · Bounty capture batch opening next release.
-              </span>
-            </div>
+            <div className="vault-soon-note">Opening in upcoming bounty release.</div>
           )}
         </div>
-      </div>
 
-      <div className="filter-strip" role="tablist" aria-label="Filter 3D Asset Library">
-        {filterTabs.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={filter === key}
-            id={`asset-filter-${key}`}
-            className={`filter-tab ${filter === key ? 'is-on' : ''}`}
-            onClick={() => {
-              onTapSound();
-              setFilter(key);
-            }}
-          >
-            {label}
-          </button>
-        ))}
+        <span className="vault-credit-tag">Blender 4.0 CAD · CC0 Poly Haven</span>
       </div>
-
-      <div className="vault-grid">
-        {filteredAssets.map((item) => {
-          const isSel = item.key === selectedAsset.key;
-          const locked = item.status === 'COMING_SOON';
-          return (
-            <button
-              key={item.key}
-              type="button"
-              id={`asset-card-${item.key}`}
-              className={`vault-card ${isSel ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
-              onClick={() => {
-                onTapSound();
-                setSelectedKey(item.key);
-              }}
-            >
-              <div className="vault-card-top">
-                <span className="mono-label soft vault-card-code">
-                  <Box size={12} />
-                  <span>
-                    {item.code} · {item.sceneId.toUpperCase()}
-                  </span>
-                </span>
-                {locked ? (
-                  <span className="mono-tag-soon">SOON</span>
-                ) : (
-                  <span className="mono-tag-live">ACTIVE</span>
-                )}
-              </div>
-              <strong className="vault-card-name">{item.name}</strong>
-              <span className="vault-card-foot">{item.captureBox.join('m × ')}m</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <p className="vault-credit-note">
-        CAD assemblies built in Blender 4.0 · Incorporates CC0 3D meshes &amp; studio HDRI via Poly
-        Haven.
-      </p>
-    </div>
+    </section>
   );
 }

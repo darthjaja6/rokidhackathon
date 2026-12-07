@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { AlertTriangle, ArrowLeft, Crosshair, Lock, RotateCcw } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Lock,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import {
   applyStudioHdr,
   createCaptureBoundary,
@@ -9,11 +17,11 @@ import {
   loadCadModel,
   setupStudioLighting,
 } from '../three/assetLibrary';
+import { splitHudStep } from '../data/mockData';
 import type { BountyTask, SceneId, SceneSector, SceneStation } from '../types';
 
 interface PinOverlay {
   id: string;
-  code: string;
   metric: string;
   title: string;
   status: 'ACTIVE' | 'COMING_SOON';
@@ -25,10 +33,16 @@ interface PinOverlay {
 interface SceneViewport3DProps {
   sectors: SceneSector[];
   bounties: BountyTask[];
+  activeTaskId: string | null;
+  isPreviewMode: boolean;
+  isModalOpen: boolean;
   selectedSceneId: SceneId | null;
   selectedStationId: string | null;
   onSelectScene: (sceneId: SceneId | null) => void;
-  onSelectStation: (station: SceneStation) => void;
+  onSelectStation: (stationId: string | null) => void;
+  onDispatchTask: (task: BountyTask) => void;
+  onGoToStatus: () => void;
+  onTapSound: () => void;
   onLockedNotice: (label: string) => void;
 }
 
@@ -37,29 +51,43 @@ function computeCameraPose(
   scene: SceneSector | null,
   stationId: string | null
 ): { pos: [number, number, number]; target: [number, number, number] } {
-  const k = Math.max(1.0, 1.46 / Math.max(aspect, 0.55));
   if (!scene) {
+    const k = Math.max(1.0, 1.62 / Math.max(aspect, 0.58));
     return {
-      pos: [0, 14.8 * k, 17.6 * k],
-      target: [0, 0.4, 0.35],
+      pos: [0, 14.2 * k, 17.8 * k],
+      target: [0, 0.4, 0.3],
     };
   }
+  const k = Math.max(1.0, 1.48 / Math.max(aspect, 0.58));
   const st = stationId ? scene.stations.find((x) => x.id === stationId) ?? null : null;
-  const sx = st ? st.localPos[0] * 0.18 : 0;
-  const sz = st ? st.localPos[2] * 0.15 : 0;
+  if (!st) {
+    return {
+      pos: [0, 9.2 * k, 11.4 * k],
+      target: [0, 0.55, 0.25],
+    };
+  }
+  const drawerOffset = aspect > 1.15 ? 1.75 : 0;
+  const sx = st.localPos[0] * 0.24 + drawerOffset;
+  const sz = st.localPos[2] * 0.18;
   return {
-    pos: [sx + 0.8 * k, 9.6 * k, sz + 11.8 * k],
-    target: [sx, 0.55, sz + 0.25],
+    pos: [sx + 0.6 * k, 8.9 * k, sz + 11.2 * k],
+    target: [sx, 0.55, sz + 0.2],
   };
 }
 
 export function SceneViewport3D({
   sectors,
   bounties,
+  activeTaskId,
+  isPreviewMode,
+  isModalOpen,
   selectedSceneId,
   selectedStationId,
   onSelectScene,
   onSelectStation,
+  onDispatchTask,
+  onGoToStatus,
+  onTapSound,
   onLockedNotice,
 }: SceneViewport3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -71,19 +99,51 @@ export function SceneViewport3D({
   >(new Map());
 
   const [hoveredSectorId, setHoveredSectorId] = useState<string | null>(null);
-  const [aspect, setAspect] = useState<number>(1.5);
+  const [pickedTaskId, setPickedTaskId] = useState<string | null>(null);
+  const [aspect, setAspect] = useState<number>(1.7);
   const [isLoadingModels, setIsLoadingModels] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState<number>(0);
+
+  const activeSectors = useMemo(
+    () => sectors.filter((s) => s.status === 'ACTIVE'),
+    [sectors]
+  );
 
   const selectedScene = useMemo(
     () => sectors.find((s) => s.id === selectedSceneId) ?? null,
     [sectors, selectedSceneId]
   );
 
+  const selectedStation = useMemo<SceneStation | null>(() => {
+    if (!selectedScene || !selectedStationId) return null;
+    return selectedScene.stations.find((st) => st.id === selectedStationId) ?? null;
+  }, [selectedScene, selectedStationId]);
+
+  const stationBounties = useMemo(() => {
+    if (!selectedStation) return [];
+    return bounties
+      .filter((b) => b.stationId === selectedStation.id)
+      .sort((a, b) => b.payout - a.payout);
+  }, [bounties, selectedStation]);
+
   useEffect(() => {
     selectedStationIdRef.current = selectedStationId;
   }, [selectedStationId]);
+
+  useEffect(() => {
+    if (!selectedScene || isModalOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      if (selectedStationIdRef.current) {
+        onSelectStation(null);
+      } else {
+        onSelectScene(null);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedScene, isModalOpen, onSelectScene, onSelectStation]);
 
   const pins = useMemo<PinOverlay[]>(() => {
     if (!selectedScene) {
@@ -92,15 +152,14 @@ export function SceneViewport3D({
         const topPay = secBounties.reduce((m, b) => Math.max(m, b.payout), 0);
         return {
           id: sec.id,
-          code: sec.code,
           metric:
             sec.status === 'ACTIVE'
-              ? `${secBounties.length} QST · $${topPay.toFixed(2)}`
-              : 'SOON',
+              ? `${secBounties.length} BOUNTIES · UP TO $${topPay.toFixed(2)}`
+              : 'COMING SOON',
           title: sec.name,
           status: sec.status,
           selected: hoveredSectorId === sec.id,
-          worldAnchor: [sec.worldPos[0], 2.25, sec.worldPos[2]],
+          worldAnchor: [sec.worldPos[0], 2.3, sec.worldPos[2]],
           kind: 'sector',
         };
       });
@@ -109,10 +168,15 @@ export function SceneViewport3D({
     return selectedScene.stations.map((st) => {
       const stBounties = bounties.filter((b) => b.stationId === st.id);
       const topPay = stBounties.reduce((m, b) => Math.max(m, b.payout), 0);
+      const metric =
+        st.status !== 'ACTIVE'
+          ? 'SOON'
+          : stBounties.length > 1
+            ? `${stBounties.length} TASKS · $${topPay.toFixed(2)}`
+            : `$${topPay.toFixed(2)}`;
       return {
         id: st.id,
-        code: st.code,
-        metric: st.status === 'ACTIVE' ? `$${topPay.toFixed(2)}` : 'SOON',
+        metric,
         title: st.name,
         status: st.status,
         selected: selectedStationId === st.id,
@@ -191,7 +255,7 @@ export function SceneViewport3D({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x080a0f);
-    scene.fog = new THREE.FogExp2(0x080a0f, 0.014);
+    scene.fog = new THREE.FogExp2(0x080a0f, 0.013);
 
     const w = Math.max(container.clientWidth, 260);
     const h = Math.max(container.clientHeight, 260);
@@ -199,15 +263,15 @@ export function SceneViewport3D({
     setAspect(initAspect);
 
     const initPose = computeCameraPose(initAspect, null, null);
-    const camera = new THREE.PerspectiveCamera(38, initAspect, 0.1, 120);
+    const camera = new THREE.PerspectiveCamera(38, initAspect, 0.1, 130);
     camera.position.set(...initPose.pos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, h);
+    renderer.setSize(w, h, false);
     container.appendChild(renderer.domElement);
 
-    const disposeLighting = setupStudioLighting(renderer, scene, { shadowExtent: 16 });
+    const disposeLighting = setupStudioLighting(renderer, scene, { shadowExtent: 19 });
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -215,11 +279,11 @@ export function SceneViewport3D({
     controls.maxPolarAngle = Math.PI * 0.45;
     controls.minPolarAngle = Math.PI * 0.1;
     controls.minDistance = 4.2;
-    controls.maxDistance = 40;
+    controls.maxDistance = 44;
     controls.target.set(...initPose.target);
     controls.update();
 
-    const grid = new THREE.GridHelper(52, 52, 0x232d3f, 0x111723);
+    const grid = new THREE.GridHelper(60, 60, 0x232d3f, 0x111723);
     grid.position.y = -0.24;
     scene.add(grid);
 
@@ -291,13 +355,20 @@ export function SceneViewport3D({
     function onPointerUp(e: PointerEvent) {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
       const hit = hitTest(e.clientX, e.clientY);
-      if (!hit) return;
       const {
         sectors: curSectors,
         onSelectScene: selScene,
         onSelectStation: selSt,
         onLockedNotice: lockMsg,
+        inScene,
       } = callbacksRef.current;
+
+      if (!hit) {
+        if (inScene && selectedStationIdRef.current) {
+          selSt(null);
+        }
+        return;
+      }
 
       if (hit.kind === 'sector') {
         const sec = curSectors.find((s) => s.id === hit.id);
@@ -315,7 +386,7 @@ export function SceneViewport3D({
             if (st.status === 'COMING_SOON') {
               lockMsg(`${st.name} — Coming Soon`);
             } else {
-              selSt(st);
+              selSt(st.id);
             }
             break;
           }
@@ -335,7 +406,7 @@ export function SceneViewport3D({
       const nextAspect = nw / nh;
       camera.aspect = nextAspect;
       camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
+      renderer.setSize(nw, nh, false);
       setAspect((prev) => (Math.abs(prev - nextAspect) > 0.02 ? nextAspect : prev));
     });
     resizeObs.observe(container);
@@ -346,7 +417,7 @@ export function SceneViewport3D({
     function animate() {
       rafId = window.requestAnimationFrame(animate);
       const eng = engineRef.current;
-      if (!eng) return;
+      if (!eng || !container) return;
 
       if (eng.glide.active) {
         const u = Math.min(1, (performance.now() - eng.glide.startMs) / eng.glide.durationMs);
@@ -359,8 +430,11 @@ export function SceneViewport3D({
       eng.controls.update();
       renderer.render(scene, camera);
 
-      const cw = renderer.domElement.clientWidth;
-      const ch = renderer.domElement.clientHeight;
+      const cw = container.clientWidth;
+      const ch = container.clientHeight;
+      const desktopDrawerOpen = Boolean(selectedStationIdRef.current) && cw > 860;
+      const mobileDrawerOpen = Boolean(selectedStationIdRef.current) && cw <= 860;
+
       for (const pin of pinsRef.current) {
         const el = pinElsRef.current.get(pin.id);
         if (!el) continue;
@@ -377,11 +451,22 @@ export function SceneViewport3D({
           continue;
         }
         el.style.display = 'flex';
-        const halfW = Math.max(52, el.offsetWidth * 0.5 + 8);
+        const pinW = el.offsetWidth;
+        const pinH = el.offsetHeight;
+        const halfW = Math.max(56, pinW * 0.5 + 10);
         const x = Math.max(halfW, Math.min(cw - halfW, (projVec.x * 0.5 + 0.5) * cw));
-        const y = Math.max(50, Math.min(ch - 16, (-projVec.y * 0.5 + 0.5) * ch));
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
+        const y = Math.max(64, Math.min(ch - 20, (-projVec.y * 0.5 + 0.5) * ch));
+
+        const underDesktopDrawer =
+          desktopDrawerOpen && !pin.selected && x + pinW * 0.5 > cw - 404 && y - pinH < 560;
+
+        if (underDesktopDrawer || mobileDrawerOpen) {
+          el.style.visibility = 'hidden';
+        } else {
+          el.style.visibility = 'visible';
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+        }
       }
     }
     animate();
@@ -551,175 +636,232 @@ export function SceneViewport3D({
   }, [aspect, selectedScene, selectedStationId]);
 
   function handleResetCamera() {
-    const pose = computeCameraPose(aspect, selectedScene, null);
+    onTapSound();
+    const pose = computeCameraPose(aspect, selectedScene, selectedStationId);
     triggerCameraGlide(pose.pos, pose.target);
   }
 
-  return (
-    <div className="viewport-3d-frame">
-      <div className="vp-header-stack">
-        <div className="vp-topbar">
-          <div className="vp-breadcrumb">
-            {selectedScene ? (
-              <>
-                <button
-                  type="button"
-                  id="vp-back-sectors-btn"
-                  className="vp-back-btn"
-                  onClick={() => {
-                    setHoveredSectorId(null);
-                    onSelectScene(null);
-                  }}
-                >
-                  <ArrowLeft size={13} />
-                  <span>SECTORS</span>
-                </button>
-                <span className="vp-sep">/</span>
-                <span className="vp-active-crumb">
-                  <i className="mark-sq sm" />
-                  {selectedScene.code} · {selectedScene.name}
-                </span>
-              </>
-            ) : (
-              <span className="vp-active-crumb">
-                <i className="mark-sq sm" />
-                6 SPATIAL SECTORS · CLICK SCENE TO EXPAND
-              </span>
-            )}
-          </div>
+  const currentTask =
+    stationBounties.find((t) => t.id === pickedTaskId) ?? stationBounties[0] ?? null;
+  const isCurrentClaimed = currentTask ? currentTask.id === activeTaskId : false;
 
-          <div className="vp-controls">
-            <span className="vp-hint-label">ORBIT · ZOOM</span>
+  return (
+    <section className="stage-3d-full" aria-label="3D Spatial Bounties">
+      <div ref={mountRef} className="vp-canvas-host" />
+
+      <div className="stage-hud-tl">
+        {selectedScene ? (
+          <div className="stage-nav-bar">
             <button
               type="button"
-              id="vp-reset-cam-btn"
-              className="vp-ctrl-btn"
-              onClick={handleResetCamera}
-              title="Reset 3D camera angle"
+              id="vp-back-sectors-btn"
+              className="stage-back-btn"
+              onClick={() => {
+                setHoveredSectorId(null);
+                onSelectScene(null);
+              }}
             >
-              <RotateCcw size={13} />
-              <span>RESET</span>
+              <ArrowLeft size={14} />
+              <span>ALL SCENES</span>
             </button>
-          </div>
-        </div>
 
-        <div className="vp-sector-strip" role="tablist" aria-label="3D Scenes">
+            <div className="stage-scene-pills" role="tablist" aria-label="Active 3D Scenes">
+              {activeSectors.map((sec) => {
+                const isOn = sec.id === selectedScene.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isOn}
+                    id={`scene-switch-${sec.id}`}
+                    className={`stage-scene-pill ${isOn ? 'is-on' : ''}`}
+                    onClick={() => {
+                      if (!isOn) onSelectScene(sec.id);
+                    }}
+                  >
+                    {sec.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="stage-hud-chip">
+            <i className="mark-sq sm" />
+            <span>SELECT A SCENE TO ENTER</span>
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        id="vp-reset-cam-btn"
+        className="stage-reset-btn"
+        onClick={handleResetCamera}
+        aria-label="Reset 3D camera"
+        title="Reset 3D camera"
+      >
+        <RotateCcw size={15} />
+      </button>
+
+      {isLoadingModels && (
+        <div className="vp-loading-badge" role="status">
+          <i className="mark-sq sm" />
+          <span>LOADING 3D SCENE…</span>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="vp-error-banner" role="alert">
+          <AlertTriangle size={15} />
+          <span>3D SCENE LOAD FAILED: {loadError}</span>
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedSceneId === null}
-            id="sector-pill-all"
-            className={`vp-sector-pill ${selectedSceneId === null ? 'is-on' : ''}`}
-            onClick={() => {
-              setHoveredSectorId(null);
-              onSelectScene(null);
-            }}
+            className="btn-outline-sharp sm"
+            onClick={() => setReloadNonce((n) => n + 1)}
           >
-            <span>ALL ({sectors.length})</span>
+            RETRY
           </button>
-          {sectors.map((sec) => {
-            const locked = sec.status === 'COMING_SOON';
-            const on = selectedSceneId === sec.id;
+        </div>
+      )}
+
+      {!loadError && (
+        <div className="vp-pins-layer">
+          {pins.map((pin) => {
+            const locked = pin.status === 'COMING_SOON';
             return (
               <button
-                key={sec.id}
+                key={pin.id}
+                ref={(el) => {
+                  if (el) pinElsRef.current.set(pin.id, el);
+                  else pinElsRef.current.delete(pin.id);
+                }}
                 type="button"
-                role="tab"
-                aria-selected={on}
-                id={`sector-pill-${sec.id}`}
-                className={`vp-sector-pill ${on ? 'is-on' : ''} ${locked ? 'is-locked' : ''}`}
+                id={`pin-3d-${pin.id}`}
+                className={`vp-pin ${pin.selected ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
                 onClick={() => {
-                  if (locked) {
-                    onLockedNotice(`${sec.name} — Coming Soon`);
-                  } else {
-                    setHoveredSectorId(null);
-                    onSelectScene(sec.id);
+                  if (pin.kind === 'sector') {
+                    if (locked) {
+                      onLockedNotice(`${pin.title} — Coming Soon`);
+                    } else {
+                      setHoveredSectorId(null);
+                      onSelectScene(pin.id as SceneId);
+                    }
+                  } else if (selectedScene) {
+                    const st = selectedScene.stations.find((s) => s.id === pin.id);
+                    if (!st) return;
+                    if (locked) {
+                      onLockedNotice(`${st.name} — Coming Soon`);
+                    } else {
+                      onSelectStation(st.id);
+                    }
                   }
                 }}
               >
-                {locked && <Lock size={10} />}
-                <span className="vp-pill-text">{sec.shortName}</span>
+                <span className="vp-pin-metric">
+                  {locked && <Lock size={10} />}
+                  <span>{pin.metric}</span>
+                </span>
+                <strong className="vp-pin-title">{pin.title}</strong>
               </button>
             );
           })}
         </div>
-      </div>
+      )}
 
-      <div className="vp-canvas-stage">
-        <div ref={mountRef} className="vp-canvas-host" />
-
-        {isLoadingModels && (
-          <div className="vp-loading-badge" role="status">
-            <i className="mark-sq sm" />
-            <span>STREAMING SOLID CAD MESHES…</span>
-          </div>
-        )}
-
-        {loadError && (
-          <div className="vp-error-banner" role="alert">
-            <AlertTriangle size={15} />
-            <span>3D ASSET STREAM ERROR: {loadError}</span>
+      {selectedScene && selectedStation && currentTask && (
+        <aside className="station-detail-drawer" aria-label="Workstation Bounty Detail">
+          <div className="drawer-head">
+            <div>
+              <span className="mono-label soft">{selectedScene.name}</span>
+              <h2 className="drawer-station-name">{selectedStation.name}</h2>
+            </div>
             <button
               type="button"
-              className="btn-outline-sharp sm"
-              onClick={() => setReloadNonce((n) => n + 1)}
+              id="close-station-drawer-btn"
+              className="icon-sq-btn sm"
+              onClick={() => onSelectStation(null)}
+              aria-label="Close workstation detail"
             >
-              RETRY
+              <X size={15} />
             </button>
           </div>
-        )}
 
-        {!loadError && (
-          <div className="vp-pins-layer">
-            {pins.map((pin) => {
-              const locked = pin.status === 'COMING_SOON';
-              return (
+          {stationBounties.length > 1 && (
+            <div className="drawer-task-tabs" role="tablist" aria-label="Workstation Tasks">
+              {stationBounties.map((t, idx) => (
                 <button
-                  key={pin.id}
-                  ref={(el) => {
-                    if (el) pinElsRef.current.set(pin.id, el);
-                    else pinElsRef.current.delete(pin.id);
-                  }}
+                  key={t.id}
                   type="button"
-                  id={`pin-3d-${pin.id}`}
-                  className={`vp-pin ${pin.selected ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
+                  role="tab"
+                  aria-selected={currentTask.id === t.id}
+                  id={`drawer-task-tab-${t.id}`}
+                  className={`drawer-task-tab ${currentTask.id === t.id ? 'is-on' : ''}`}
                   onClick={() => {
-                    if (pin.kind === 'sector') {
-                      if (locked) {
-                        onLockedNotice(`${pin.title} — Coming Soon`);
-                      } else {
-                        setHoveredSectorId(null);
-                        onSelectScene(pin.id as SceneId);
-                      }
-                    } else if (selectedScene) {
-                      const st = selectedScene.stations.find((s) => s.id === pin.id);
-                      if (!st) return;
-                      if (locked) {
-                        onLockedNotice(`${st.name} — Coming Soon`);
-                      } else {
-                        onSelectStation(st);
-                      }
-                    }
+                    onTapSound();
+                    setPickedTaskId(t.id);
                   }}
                 >
-                  <span className="vp-pin-top">
-                    <span className="vp-pin-code">
-                      {locked ? <Lock size={10} /> : <Crosshair size={10} />}
-                      <span>{pin.code}</span>
-                    </span>
-                    <span className="vp-pin-metric">{pin.metric}</span>
-                  </span>
-                  <strong className="vp-pin-title">{pin.title}</strong>
+                  <span>TASK 0{idx + 1}</span>
+                  <b>${t.payout.toFixed(2)}</b>
                 </button>
+              ))}
+            </div>
+          )}
+
+          <div className="drawer-shot has-ticks">
+            <img src={currentTask.thumbnail} alt={currentTask.title} />
+            <span className="nd-cam-chip">{currentTask.duration}</span>
+          </div>
+
+          <div className="drawer-title-row">
+            <h3 className="drawer-task-title">{currentTask.title}</h3>
+            <b className="drawer-task-pay">${currentTask.payout.toFixed(2)}</b>
+          </div>
+
+          <div className="drawer-steps">
+            {currentTask.hudSteps.map((raw) => {
+              const { num, text } = splitHudStep(raw);
+              return (
+                <div key={raw} className="drawer-step-row">
+                  <span className="nd-idx is-accent">{num}</span>
+                  <span>{text}</span>
+                </div>
               );
             })}
           </div>
-        )}
 
-        <div className="vp-reticle-bl" aria-hidden="true">
-          109° GLASSES POV CALIBRATED · BLENDER CAD 1:1 METRIC
-        </div>
-      </div>
-    </div>
+          {isCurrentClaimed ? (
+            <button
+              type="button"
+              id={`scene-active-btn-${currentTask.id}`}
+              className="btn-outline-sharp full"
+              onClick={onGoToStatus}
+            >
+              <Check size={15} />
+              <span>ON GLASSES · UPLOAD CLIP</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              id={`scene-claim-btn-${currentTask.id}`}
+              className="btn-voltage full"
+              disabled={currentTask.slotsLeft === 0}
+              onClick={() => onDispatchTask(currentTask)}
+            >
+              <span>
+                {currentTask.slotsLeft === 0
+                  ? 'SOLD OUT'
+                  : isPreviewMode
+                    ? 'SIGN IN & SEND TO GLASSES'
+                    : 'SEND TO GLASSES'}
+              </span>
+              {currentTask.slotsLeft > 0 && <ArrowRight size={16} />}
+            </button>
+          )}
+        </aside>
+      )}
+    </section>
   );
 }
