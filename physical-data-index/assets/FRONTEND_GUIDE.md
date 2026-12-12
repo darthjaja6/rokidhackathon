@@ -55,6 +55,9 @@ No preprocessing service or backend is required. Load the three data files once 
 ### `thumbs/wake-*.jpg` (31 JPEG thumbnails, `640×360`)
 - Keyed directly by `thumbs/${episode_id}.jpg`.
 
+### `index.html` (Standalone working reference page)
+- Self-contained reference implementation of `01 GRID`, `02 DETAIL`, and `04 STATS` wired to local `thumbs/wake-*.jpg` and direct HuggingFace `.mp4` streams—open directly in a browser (or via any static server) to preview the exact target layout, colors, and interactive behavior.
+
 ---
 
 ## 2. Display Titles, Scene Domains & Curated `4×3` Grid
@@ -115,15 +118,21 @@ Matches `rokid-bounty-board.vercel.app/admin` (`user-web` Night Deck design syst
      - *Distilled (22) view*: active slice's `canonical_id`, merged `source_skill_ids` tags, `summary`, `invariants`, `physical_constraints`, `affordances_and_contacts`, `strategy_variants` (`name`: `when_used` → `mechanism`), and `verification_cues`, with clickable `demo_refs` chips that jump straight to the cited episode and slice `start_s`.
   3. **Scrollable 2-column skill grid**: All skills (22 distilled or 39 raw) sorted by demonstration count descending, showing `×count`, video count, proportional frequency bar, and live yellow/orange border highlight synced to playback. Clicking any skill card jumps to its first occurrence in the current episode (or switches episodes and seeks after `loadedmetadata`).
 
-### Tab `04 STATS` — Corpus Analytics
+### Tab `04 STATS` — Two-Panel Raw → Distilled Consolidation Flow
 - **Scope filter**: `ALL WAKE CORPUS (31)` (default) · `NEW EXPANSION ONLY (24)` · `4×3 FEATURED SLICE (12)`.
 - **4-card KPI strip**:
   1. `WAKE 10H CORPUS`: `31 Eps · 25.04m` (`1503s normalized @ 30fps · 100% SHA256`)
   2. `SAMPLED SLICES`: `435 (91.5% Reuse)` (`398 REUSE · 37 CREATE`)
   3. `PHYSICAL ASSERTIONS`: `863 (82.4% Obs)` (`711 observed · 152 inferred`)
-  4. `EMERGENT → DISTILLED SKILLS`: `39 Raw → 22 Canonical` (`2 seed → 39 streaming → 22 distilled`)
-- **2×2 Interactive Panels** (clicking any skill bar, episode timeline, domain chip, or `SAMPLE ↗` opens `02 DETAIL` at the corresponding episode and slice):
-  1. `01 · SKILL FREQUENCY`: Ranked horizontal bar list (toggleable between 22 Distilled and 39 Raw skills) with `×count` and reuse/episode count.
-  2. `02 · PER-VIDEO SKILL TIMELINE MAP`: Scrollable list of episodes in scope with title, `<N> SLICES · <S>S`, and full-width color-coded segment timeline bar.
-  3. `03 · SCENE DOMAINS`: Cards for each of the 6 domains showing dominant skill pill, total slices/clips, and clickable `<Episode Title> ↗` jump chips.
-  4. `04 · PHYSICAL ASSERTIONS`: Stacked dual-color bars (`OBSERVED` `#34d399` + `INFERRED` `#e879f9`) for `CONTACT` (`413: 413 obs · 0 inf`), `RELATION` (`304: 272 obs · 32 inf`), `AFFORDANCE` (`82: 11 obs · 71 inf`), and `CONSTRAINT` (`64: 15 obs · 49 inf`), each with a `SAMPLE ↗` button jumping to an example slice.
+  4. `CONSOLIDATION RATIO`: `39 Raw → 22 Distilled` (`26 raw merged into 9 skills (-44%)`)
+- **Vertical 2-Panel + Visual Bridge Layout** (clicking any raw skill chip, SVG ribbon/node, or distilled skill card synchronizes selection across all three layers; default selected canonical skill: `reorient`, the `6→1` merge):
+  1. **Top Panel (`TOP · STAGE 1 · RAW STREAMING SKILLS`)**:
+     - Filter strip: `ALL (39)` · `MERGED (26→9)` · `1:1 ATOMIC (13)`.
+     - Dense responsive grid of all 39 raw skill chips colored by their target canonical skill hue, showing raw `skill_id`, `×count`, `SEED` / `VLM` origin, `→ canonical_id` (or `＝ 1:1`), and mini frequency bar. Chips belonging to the selected canonical lineage glow bright while unrelated chips dim to `0.42`.
+  2. **Middle Visual Flow Bridge (`CONSOLIDATION & CROSS-DEMO DISTILLATION FLOW · 39 RAW → 22 CANONICAL`)**:
+     - Zero-crossing clustered **SVG Bezier Funnel diagram**: 9 merged multi-source funnels on the left (`relocate 3→1`, `insert_and_seat 2→1`, `reorient 6→1`, `detach 4→1`, `attach 2→1`, `screw_closed 3→1`, `unscrew 2→1`, `fold 2→1`, `spread_and_flatten 2→1`) separated by a vertical dashed divider from the 13 `1:1` atomic primitives on the right.
+     - Smooth cubic-bezier ribbons connect each top raw slot down into its bottom canonical bar, with waist merge badges (`6→1`, `4→1`, `3→1`, `2→1`) and animated dashed yellow flow lines pulsing downward along the active lineage.
+     - Directly beneath the SVG: an **Active Lineage Equation bar** (`[raw_1 ×N] + [raw_2 ×M] ══▶ [canonical_id]`) with demonstration/video counts.
+  3. **Bottom Panel (`BOTTOM · STAGE 2 · CROSS-DEMONSTRATION DISTILLED SKILLS (22)`)**:
+     - Header KPI chips: `74 INVARIANTS` · `80 CONSTRAINTS` · `78 AFFORDANCES` · `76 VARIANTS` · `71 VERIFY CUES`.
+     - 2-column master-detail layout: left scrollable 2-column grid of all 22 canonical skill cards (with `← N RAW` yellow merge badge or `1:1 ATOMIC` tag, merged `source_skill_ids` chips, and frequency bar); right live **Distilled Skill Inspector** displaying `description`, `summary`, `INVARIANTS`, `PHYSICAL CONSTRAINTS`, `AFFORDANCES & CONTACTS`, `STRATEGY VARIANTS` (`when_used` / `mechanism`), and `VERIFICATION CUES`, where every `demo_ref ↗` chip jumps straight into `02 DETAIL` at that exact episode and timestamp.
