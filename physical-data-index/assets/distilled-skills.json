@@ -1,0 +1,4340 @@
+{
+  "version": 1,
+  "reviewed": false,
+  "skills": [
+    {
+      "summary": "The pick skill consists of establishing a secure single-handed or bimanual grasp on a stationary object resting on or within a supporting structure and lifting it clear of that support so it remains suspended in mid-air.",
+      "invariants": [
+        {
+          "text": "Prior to execution, the target object rests stationary on a flat surface or seated within a shelf, recess, or rack slot.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w000-e1",
+            "wake-141/w002-e7",
+            "wake-154/w000-e1",
+            "wake-198/w000-e1",
+            "wake-142/w003-e1"
+          ]
+        },
+        {
+          "text": "One or both hands contact the object's graspable features and apply lifting motion to break contact with the supporting surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w000-e1",
+            "wake-155/w001-e3",
+            "wake-178/w001-e2",
+            "wake-199/w000-e1",
+            "wake-236/w005-ev3"
+          ]
+        },
+        {
+          "text": "Support against gravity transfers from the resting surface or fixture to the hand(s) maintaining the grasp.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-178/w001-e2",
+            "wake-199/w000-e3",
+            "wake-199/w000-e5",
+            "wake-236/w005-ev3"
+          ]
+        },
+        {
+          "text": "Upon completion, the object is completely separated from its initial support and held suspended in the air.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w000-e1",
+            "wake-177/w001-e3",
+            "wake-179/w001-e6",
+            "wake-236/w002-e5",
+            "wake-142/w001-e2"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Objects seated in recessed compartments, rack slots, or enclosed cabinet shelves require a clearance-preserving extraction path (such as upward out of a slot or outward and downward from a shelf) to avoid colliding with surrounding boundaries.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-141/w002-e7",
+            "wake-155/w001-e3",
+            "wake-154/w000-e6",
+            "wake-142/w003-e1"
+          ]
+        },
+        {
+          "text": "Objects positioned beneath overhanging structures or inside shelves require the hand to reach into the available clearance space before grasping and lifting.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-142/w002-e6",
+            "wake-155/w001-e3",
+            "wake-154/w000-e6"
+          ]
+        },
+        {
+          "text": "Wide, rectangular, or bulky containers require opposing bilateral contact on opposite sides to maintain balance and stability during lifting.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-140/w000-e1",
+            "wake-177/w000-e1",
+            "wake-178/w001-e2",
+            "wake-179/w001-e6"
+          ]
+        },
+        {
+          "text": "Sustained mid-air suspension requires continuous grip contact on a load-bearing feature such as a handle, rim, or side wall.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-178/w001-e2",
+            "wake-199/w000-e3",
+            "wake-199/w000-e5",
+            "wake-236/w005-ev3"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Loop handles on mugs and elongated handles on hand tools afford single-handed wrapping, pinching, or bimanual grasping.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-155/w001-e3",
+            "wake-199/w000-e1",
+            "wake-199/w001-e3",
+            "wake-142/w000-e1",
+            "wake-142/w003-e1"
+          ]
+        },
+        {
+          "text": "Outer rims and edges of lids, mirrors, and shallow or open containers afford pinching or edge-wrapping grasps.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w000-e1",
+            "wake-197/w000-e4",
+            "wake-140/w000-e2",
+            "wake-179/w000-e3",
+            "wake-154/w001-e3"
+          ]
+        },
+        {
+          "text": "Rigid vertical side walls and cylindrical bodies of containers, jars, and mugs afford palm-and-finger pressing or wrapping grasps.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-154/w000-e1",
+            "wake-177/w001-e3",
+            "wake-178/w001-e2",
+            "wake-198/w000-e1",
+            "wake-236/w005-ev3"
+          ]
+        },
+        {
+          "text": "Multi-part hand tools and tongs afford contact across hinged arms, handles, jaws, or shafts depending on tool geometry.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w000-e2",
+            "wake-142/w000-e4",
+            "wake-142/w000-e6",
+            "wake-142/w003-e8"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "bimanual_opposing_side_grasp",
+          "when_used": "Used for wide, rectangular, or heavier containers and jars where opposing lateral support stabilizes the object.",
+          "mechanism": "Both hands contact the left and right outer side walls or rims and lift synchronously upward off the surface.",
+          "demo_refs": [
+            "wake-140/w000-e1",
+            "wake-177/w000-e1",
+            "wake-178/w001-e2",
+            "wake-179/w001-e6",
+            "wake-236/w002-e5"
+          ]
+        },
+        {
+          "name": "single_hand_handle_or_rim_grasp",
+          "when_used": "Used for mugs with accessible handles, flat lids, mirrors, or compact objects that can be lifted with one hand.",
+          "mechanism": "One hand pinches or wraps around the handle, outer rim, or edge and raises the object vertically clear of the support.",
+          "demo_refs": [
+            "wake-199/w000-e1",
+            "wake-199/w000-e3",
+            "wake-197/w000-e4",
+            "wake-140/w000-e2",
+            "wake-154/w001-e3",
+            "wake-179/w000-e3"
+          ]
+        },
+        {
+          "name": "single_hand_body_wrap",
+          "when_used": "Used for upright cylindrical jars or inverted mugs when a handle is absent or not utilized.",
+          "mechanism": "The fingers and thumb of one hand wrap around the cylindrical body or upper rim to lift the object upward.",
+          "demo_refs": [
+            "wake-154/w000-e1",
+            "wake-155/w001-e3",
+            "wake-236/w005-ev3"
+          ]
+        },
+        {
+          "name": "constrained_extraction_lift",
+          "when_used": "Used when the object rests inside a cabinet shelf, recessed compartment, or vertical rack slot.",
+          "mechanism": "One hand reaches into the constrained space, grasps the object, and moves along a clearance path such as straight upward out of a slot or outward and downward from a shelf.",
+          "demo_refs": [
+            "wake-141/w002-e7",
+            "wake-155/w001-e3",
+            "wake-154/w000-e6",
+            "wake-142/w003-e1",
+            "wake-142/w002-e6"
+          ]
+        },
+        {
+          "name": "single_lift_to_bimanual_hold",
+          "when_used": "Used for elongated tools such as pliers or screwdrivers lying flat on a bench when transitioning to a two-handed mid-air hold.",
+          "mechanism": "One hand reaches down to grasp the tool handle and lift it off the bench, and the second hand joins to hold the handle, shaft, or jaws in the air.",
+          "demo_refs": [
+            "wake-142/w001-e2",
+            "wake-142/w002-e6",
+            "wake-142/w003-e8",
+            "wake-142/w004-e2"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "A visible vertical gap separates the bottom of the held object from the supporting surface below it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w002-e5",
+            "wake-177/w001-e3",
+            "wake-178/w001-e2"
+          ]
+        },
+        {
+          "text": "A displaced shadow is cast onto the supporting surface beneath the suspended object.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-198/w000-e1",
+            "wake-177/w001-e3",
+            "wake-177/w004-e1"
+          ]
+        },
+        {
+          "text": "Previously occluded surface area or items underneath the object become visible after lifting.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w004-e1"
+          ]
+        },
+        {
+          "text": "The object is visibly absent from its prior resting spot on a shelf, mat, or rack slot while held in the hand.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-155/w001-e3",
+            "wake-154/w000-e6",
+            "wake-154/w001-e3",
+            "wake-142/w003-e1"
+          ]
+        },
+        {
+          "text": "The object remains stably suspended in mid-air within the hand(s) without resting on any external fixture.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w000-e1",
+            "wake-199/w001-e3",
+            "wake-236/w005-ev3"
+          ]
+        }
+      ],
+      "canonical_id": "pick",
+      "source_skill_ids": [
+        "pick"
+      ],
+      "description": "Lift an object clear of its supporting surface while maintaining a grasp on it.",
+      "demonstration_count": 34,
+      "sampled_demonstration_count": 30,
+      "episode_count": 12,
+      "episode_ids": [
+        "wake-140",
+        "wake-141",
+        "wake-142",
+        "wake-154",
+        "wake-155",
+        "wake-177",
+        "wake-178",
+        "wake-179",
+        "wake-197",
+        "wake-198",
+        "wake-199",
+        "wake-236"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "The place skill lowers a held object along a downward or inward trajectory onto a supporting surface or into a recessed destination, establishes stable physical contact with the target, and releases the grasp or tool once the object is supported.",
+      "invariants": [
+        {
+          "text": "Initially, the target object is held and supported in the air or above an opening by one hand, both hands, or a handheld tool.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-140/w001-e5",
+            "wake-148/w001-e1",
+            "wake-179/w001-e1"
+          ]
+        },
+        {
+          "text": "The manipulator translates the object downward, and laterally when needed, until its base, flat underside, legs, or rim contacts the destination surface or interior compartment.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-142/w005-e3",
+            "wake-154/w000-e3",
+            "wake-198/w001-e02",
+            "wake-236/w004-e3"
+          ]
+        },
+        {
+          "text": "At completion, the object rests stably on or inside the destination without hand or tool support, and the manipulator releases and withdraws (unless both hands immediately maintain contact on a newly mated assembly).",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w000-e3",
+            "wake-142/w005-e3",
+            "wake-155/w000-e2_place_red_mug",
+            "wake-177/w001-e4",
+            "wake-179/w001-e1"
+          ]
+        },
+        {
+          "text": "The destination must provide continuous upward support to the object before the manipulator disengages its grasp.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-140/w001-e5",
+            "wake-198/w000-e3",
+            "wake-236/w004-e3"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Destination surfaces such as tables, counters, mats, and drawer bottoms must be rigid and horizontal enough to support the object's base or rim without tipping.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-140/w001-e5",
+            "wake-177/w003-e2",
+            "wake-198/w000-e3",
+            "wake-236/w004-e3"
+          ]
+        },
+        {
+          "text": "Objects with functional upright or flat resting postures must be kept level or rotated during lowering so their supporting base, underside, or rim seats flush against the target.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-148/w001-e1",
+            "wake-177/w000-e3",
+            "wake-177/w003-e2",
+            "wake-197/w000-e3"
+          ]
+        },
+        {
+          "text": "Recessed destinations such as drawers, cabinet shelves, dish racks, and molded organizer slots constrain the object's footprint and approach trajectory to clear surrounding walls and boundaries.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-141/w002-e1",
+            "wake-153/w000-e2",
+            "wake-154/w000-e3",
+            "wake-154/w001-e2"
+          ]
+        },
+        {
+          "text": "Placing a lid onto a container requires matching the lid's rim geometry to the container's top opening.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-140/w000-e3"
+          ]
+        },
+        {
+          "text": "When placing onto a partially occupied surface or mat, the object must be directed to an unobstructed region beside adjacent items.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w000-e4",
+            "wake-178/w000-e2",
+            "wake-197/w000-e3",
+            "wake-236/w002-e3"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Flat horizontal surfaces (tables, countertops, woven mats, cabinet shelves) afford stable resting support for flat bases, legs, undersides, and circular rims.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-142/w005-e3",
+            "wake-148/w001-e1",
+            "wake-177/w003-e2",
+            "wake-198/w000-e3",
+            "wake-236/w004-e3"
+          ]
+        },
+        {
+          "text": "Recessed cavities and compartments (open drawers, dish racks, glass containers, molded tool slots) afford containment and lateral alignment for objects placed inside them.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-141/w002-e1",
+            "wake-153/w000-e2",
+            "wake-154/w001-e2",
+            "wake-179/w001-e1"
+          ]
+        },
+        {
+          "text": "Hands commonly grip the outer left and right sides or edges of containers, racks, folded garments, notebooks, and lids, leaving the bottom face unobstructed for placement.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-140/w002-e1",
+            "wake-142/w005-e3",
+            "wake-153/w000-e2",
+            "wake-177/w000-e4",
+            "wake-198/w001-e02"
+          ]
+        },
+        {
+          "text": "Curved mug handles afford single-handed side grasping that keeps the mug upright and its base clear while inserting it into shelves or dish racks.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-154/w000-e3",
+            "wake-154/w001-e2",
+            "wake-155/w000-e2_place_red_mug"
+          ]
+        },
+        {
+          "text": "Upper-rim finger contacts and metal tongs allow lowering delicate or liquid-filled items onto a destination without hand interference at the bottom contact face.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-148/w001-e1",
+            "wake-179/w001-e1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "single_hand_surface_place",
+          "when_used": "Used when placing compact, lightweight objects such as jar lids, stemmed glasses, containers, or tongs onto an open horizontal surface.",
+          "mechanism": "One hand holds the object by its rim, edge, or side, lowers it downward onto an unobstructed area of the surface, and releases grip once supported.",
+          "demo_refs": [
+            "wake-148/w001-e1",
+            "wake-177/w000-e4",
+            "wake-178/w000-e2",
+            "wake-179/w001-e2",
+            "wake-197/w000-e3",
+            "wake-236/w004-e3"
+          ]
+        },
+        {
+          "name": "bimanual_symmetric_lowering",
+          "when_used": "Used for wider, heavier, or flexible objects such as tool racks, large food containers, folded garments, or mugs held by their outer walls.",
+          "mechanism": "Both hands grip opposite lateral edges or sides of the object, carry and lower it levelly onto the target surface or into a drawer, and release simultaneously.",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-140/w001-e5",
+            "wake-140/w002-e1",
+            "wake-142/w005-e3",
+            "wake-177/w001-e4",
+            "wake-198/w000-e3",
+            "wake-198/w001-e02"
+          ]
+        },
+        {
+          "name": "recessed_compartment_insertion",
+          "when_used": "Used when placing objects into bounded cavities, drawers, cabinet shelves, dish racks, or molded organizer slots.",
+          "mechanism": "The hand guides the object over or into the opening, aligns it with internal compartment walls or slot boundaries (pressing gently if seating into a molded recess), and withdraws after seating.",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-141/w002-e1",
+            "wake-141/w002-e8",
+            "wake-153/w000-e2",
+            "wake-154/w000-e3",
+            "wake-154/w001-e2",
+            "wake-155/w000-e2_place_red_mug"
+          ]
+        },
+        {
+          "name": "bimanual_held_target_placement",
+          "when_used": "Used when placing a lid onto a container held in the other hand, or setting a lid down on a desk while the other hand continues holding the open jar.",
+          "mechanism": "One hand holds or stabilizes the container in midair while the other hand lowers and aligns the lid onto the container rim or sets the lid onto a nearby flat surface.",
+          "demo_refs": [
+            "wake-140/w000-e3",
+            "wake-236/w002-e7"
+          ]
+        },
+        {
+          "name": "tool_mediated_release",
+          "when_used": "Used when transferring delicate or food items such as a piece of cake into a container without direct hand contact.",
+          "mechanism": "A hand positions gripping tongs above the container interior, lowers the item, and opens the tongs to release it onto the container bottom.",
+          "demo_refs": [
+            "wake-179/w001-e1"
+          ]
+        },
+        {
+          "name": "orientation_correcting_place",
+          "when_used": "Used when an object is initially held tilted or vertically and must rest upright or flat on the destination.",
+          "mechanism": "The hand rotates the object toward a level or upright orientation during the downward approach so its flat base or underside contacts the surface flush.",
+          "demo_refs": [
+            "wake-177/w000-e3",
+            "wake-177/w003-e2"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The object's base, legs, underside, or rim sits flush against the supporting surface or fully seated inside its molded slot.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-141/w002-e1",
+            "wake-142/w005-e3",
+            "wake-148/w001-e1",
+            "wake-177/w003-e2",
+            "wake-198/w000-e3"
+          ]
+        },
+        {
+          "text": "The object remains stationary and balanced in its target posture after the hands or tongs release and withdraw.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w002-e1",
+            "wake-155/w000-e2_place_red_mug",
+            "wake-177/w001-e4",
+            "wake-179/w001-e1",
+            "wake-236/w003-e6"
+          ]
+        },
+        {
+          "text": "The object occupies its intended region inside a drawer, shelf, rack compartment, or clear space beside neighboring items.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-122/w001-e1",
+            "wake-153/w000-e2",
+            "wake-154/w001-e2",
+            "wake-177/w000-e4",
+            "wake-236/w002-e3"
+          ]
+        },
+        {
+          "text": "Premature release prior to surface contact, tilted landing, or incomplete slot seating would indicate failed placement and risk tipping or misalignment.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-141/w002-e1",
+            "wake-148/w001-e1",
+            "wake-198/w000-e3"
+          ]
+        }
+      ],
+      "canonical_id": "place",
+      "source_skill_ids": [
+        "place"
+      ],
+      "description": "Lower and release a held object onto or into a target destination.",
+      "demonstration_count": 31,
+      "sampled_demonstration_count": 30,
+      "episode_count": 14,
+      "episode_ids": [
+        "wake-122",
+        "wake-140",
+        "wake-141",
+        "wake-142",
+        "wake-148",
+        "wake-153",
+        "wake-154",
+        "wake-155",
+        "wake-177",
+        "wake-178",
+        "wake-179",
+        "wake-197",
+        "wake-198",
+        "wake-236"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Release one supporting grip on a multi-supported object while the remaining support maintains stable load-bearing contact so the object stays held.",
+      "invariants": [
+        {
+          "text": "Initially, the object is held and supported simultaneously by multiple instruments above a surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        },
+        {
+          "text": "One instrument releases its contact and moves away while the remaining instrument continuously maintains support.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        },
+        {
+          "text": "Upon completion, the object is supported solely by the remaining instrument with the released instrument no longer touching it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The object must be balanced on the remaining hand's palm and fingers to stay supported without the released hand.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        },
+        {
+          "text": "The remaining support must remain positioned underneath the object to bear its load before and during release.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        },
+        {
+          "text": "The releasing hand must retract cleanly from the object's side without destabilizing the remaining support.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "The underside of the container affords load-bearing support via the left hand's palm and fingers.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        },
+        {
+          "text": "The right side and bottom-right edge of the container afford a stabilizing finger grip prior to release.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "underside_palm_support_with_lateral_release",
+          "when_used": "When a container is held above a surface with one hand supporting underneath and the other hand gripping a lateral side.",
+          "mechanism": "The underneath hand maintains continuous palm-and-finger contact beneath the object while the lateral hand releases its fingers from the side and bottom edge and moves away.",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The released hand is no longer in contact with the object.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        },
+        {
+          "text": "The object rests on and remains supported solely by the remaining hand.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w002-e1"
+          ]
+        }
+      ],
+      "canonical_id": "release_partial_support",
+      "source_skill_ids": [
+        "release_partial_support"
+      ],
+      "description": "Release one supporting grip on a multi-supported object so it remains held by the remaining support.",
+      "demonstration_count": 1,
+      "sampled_demonstration_count": 1,
+      "episode_count": 1,
+      "episode_ids": [
+        "wake-179"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Relocating an object involves grasping or clamping it from an initial support surface or container, lifting it along a collision-free path over any intervening rims, dividers, or edges, and placing it onto a target support surface or inside a target container until it rests stably.",
+      "invariants": [
+        {
+          "text": "Before execution, the object is supported by a source surface or rests inside an accessible source container, and the destination surface or container opening is unobstructed.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-119/w000-e1",
+            "wake-121/w001-e1",
+            "wake-147/w000-e1",
+            "wake-151/w000-e2",
+            "wake-177/w000-e5",
+            "wake-236/w004-e4"
+          ]
+        },
+        {
+          "text": "During execution, a hand or tool establishes a secure grasp or clamp on the object, lifts it to disengage from the source support, transports it to the destination, and lowers it into place.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-119/w000-e1",
+            "wake-147/w000-e1",
+            "wake-152/w000-e3",
+            "wake-179/w000-e4",
+            "wake-206/w000-e1"
+          ]
+        },
+        {
+          "text": "Upon completion, the object is supported by the destination surface or contained within the destination cavity, and the hand or tool releases it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-122/w000-e2",
+            "wake-147/w000-e1",
+            "wake-151/w002-e1",
+            "wake-179/w000-e5",
+            "wake-206/w000-e1",
+            "wake-207/w000-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "When extracting from or placing into containers, drawers, or compartmentalized trays, the object must be lifted high enough to clear container rims, drawer edges, or compartment dividers.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-119/w000-e1",
+            "wake-121/w001-e1",
+            "wake-152/w000-e4",
+            "wake-177/w000-e5",
+            "wake-206/w000-e2"
+          ]
+        },
+        {
+          "text": "For container or compartment destinations, the object's footprint and orientation must fit within the interior opening and lateral boundaries of the destination.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-119/w000-e3",
+            "wake-120/w000-e1",
+            "wake-151/w000-e2",
+            "wake-206/w000-e1"
+          ]
+        },
+        {
+          "text": "Open vessels containing liquids or loose items must remain upright throughout lifting, transport, and placement to avoid spilling or dislodging their contents.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-148/w000-e1",
+            "wake-147/w000-e2"
+          ]
+        },
+        {
+          "text": "The destination surface or container interior must provide sufficient flat or bounding support to hold the object stably without tipping or sliding after release.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-147/w000-e1",
+            "wake-177/w000-e5",
+            "wake-206/w000-e2"
+          ]
+        },
+        {
+          "text": "Placing objects into partially recessed spaces, such as open drawers beneath an overhanging desk edge, requires tucking or sliding the object laterally into the recessed cavity.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-152/w000-e4"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Pots, dishes, and lids afford grasping at side handles, outer rims, or edges for stable single-handed or bimanual lifting.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-119/w000-e1",
+            "wake-120/w000-e4",
+            "wake-147/w000-e2",
+            "wake-236/w004-e8"
+          ]
+        },
+        {
+          "text": "Cups, mugs, and round fruits afford wrap-around finger-and-thumb grasps along their upper outer walls or curved sides.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-147/w000-e1",
+            "wake-148/w000-e1",
+            "wake-148/w000-e2",
+            "wake-177/w000-e5",
+            "wake-177/w001-e1"
+          ]
+        },
+        {
+          "text": "Cutlery, folders, and notebooks afford pinch or edge grasps along handles, shafts, or borders, and flat elongated utensils can be grasped together in a single hand.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w000-e2",
+            "wake-152/w000-e3",
+            "wake-153/w000-e5",
+            "wake-206/w000-e1",
+            "wake-206/w000-e2",
+            "wake-207/w000-e2"
+          ]
+        },
+        {
+          "text": "Folded garments and flexible pouches afford bilateral edge grasping to preserve fold shape or top-section pinching for suspended transfer.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w001-e1",
+            "wake-122/w000-e2",
+            "wake-122/w001-e2",
+            "wake-178/w000-e3",
+            "wake-178/w003-e2"
+          ]
+        },
+        {
+          "text": "Soft or delicate food items afford clamping on opposing sides using kitchen tongs rather than direct hand contact.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w000-e4",
+            "wake-179/w000-e5"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "single_hand_direct_transfer",
+          "when_used": "Used for compact, lightweight, or rigid objects such as cups, utensils, notebooks, lids, fruits, or pouches that can be grasped and balanced with one hand.",
+          "mechanism": "One hand grasps the object by its handle, rim, edge, or body, lifts it clear of the source, transports it to the destination, and releases it after placement.",
+          "demo_refs": [
+            "wake-147/w000-e1",
+            "wake-151/w000-e2",
+            "wake-152/w000-e3",
+            "wake-153/w000-e5",
+            "wake-177/w000-e5",
+            "wake-178/w000-e3"
+          ]
+        },
+        {
+          "name": "bimanual_symmetric_transfer",
+          "when_used": "Used for wide, heavy, or deformable objects such as cooking pots with two side handles or folded garments that require two-point support to maintain balance or fold integrity.",
+          "mechanism": "Both hands grip opposite sides or handles of the object, lift it together over any intervening edges, lower it onto or into the destination, and optionally smooth it flat.",
+          "demo_refs": [
+            "wake-119/w000-e1",
+            "wake-120/w000-e1",
+            "wake-121/w001-e1",
+            "wake-122/w000-e2",
+            "wake-122/w001-e2"
+          ]
+        },
+        {
+          "name": "bimanual_stabilized_transfer",
+          "when_used": "Used when the destination object, such as a serving tray or open jar, is movable or needs stabilization while the relocated object is placed onto or into it.",
+          "mechanism": "One hand holds and stabilizes the destination container or tray while the other hand grasps, transports, and seats the object onto or into it.",
+          "demo_refs": [
+            "wake-148/w000-e1",
+            "wake-236/w004-e4",
+            "wake-236/w004-e8"
+          ]
+        },
+        {
+          "name": "instrument_mediated_transfer",
+          "when_used": "Used for delicate or food items such as cake pieces where direct hand contact is avoided.",
+          "mechanism": "One hand operates kitchen tongs to clamp opposite sides of the object, lift it from the source plate, lower it into the target container, and release the clamp.",
+          "demo_refs": [
+            "wake-179/w000-e4",
+            "wake-179/w000-e5"
+          ]
+        },
+        {
+          "name": "multi_item_batch_transfer",
+          "when_used": "Used when multiple small elongated objects such as pairs of spoons or butter knives are co-located and share the same destination compartment.",
+          "mechanism": "A single hand pinches multiple objects together, lifts them as a group over tray dividers, and lowers them sequentially or together into the target compartment.",
+          "demo_refs": [
+            "wake-206/w000-e1",
+            "wake-206/w000-e2",
+            "wake-207/w000-e2"
+          ]
+        },
+        {
+          "name": "tuck_and_push_placement",
+          "when_used": "Used when placing an object into a partially recessed destination, such as the rear of a drawer beneath a desk overhang, where direct vertical lowering is blocked.",
+          "mechanism": "The hand lowers the object into the accessible front opening of the drawer and pushes against its front face to slide it beneath the overhang.",
+          "demo_refs": [
+            "wake-152/w000-e4"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The object is visibly absent from its original source surface or container.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-207/w000-e1",
+            "wake-207/w000-e2",
+            "wake-178/w003-e2"
+          ]
+        },
+        {
+          "text": "The object rests flat, upright, or nested on the target surface or inside the target container walls without tipping or spilling its contents.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-120/w000-e4",
+            "wake-147/w000-e1",
+            "wake-147/w000-e2",
+            "wake-148/w000-e1",
+            "wake-177/w000-e5"
+          ]
+        },
+        {
+          "text": "Both hands or the manipulating tool have released contact and withdrawn, confirming the object is self-supported at the destination.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-122/w000-e2",
+            "wake-151/w002-e1",
+            "wake-179/w000-e4",
+            "wake-206/w000-e1"
+          ]
+        }
+      ],
+      "canonical_id": "relocate",
+      "source_skill_ids": [
+        "relocate",
+        "relocate_into_container",
+        "relocate_from_container"
+      ],
+      "description": "Pick an object from a source support or container, transport it, and place it onto or into a destination.",
+      "demonstration_count": 125,
+      "sampled_demonstration_count": 30,
+      "episode_count": 15,
+      "episode_ids": [
+        "wake-119",
+        "wake-120",
+        "wake-121",
+        "wake-122",
+        "wake-147",
+        "wake-148",
+        "wake-151",
+        "wake-152",
+        "wake-153",
+        "wake-177",
+        "wake-178",
+        "wake-179",
+        "wake-206",
+        "wake-207",
+        "wake-236"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Repositioning an object on a support surface translates and optionally rotates the object from an initial resting location to a new target location on the same continuous support via sliding or brief lifting.",
+      "invariants": [
+        {
+          "text": "The object begins resting stably on a flat or continuous support surface prior to manipulation.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e1",
+            "wake-119/w000-e2",
+            "wake-197/w000-e1",
+            "wake-236/w000-e1"
+          ]
+        },
+        {
+          "text": "One or both hands contact the object and translate it laterally or longitudinally across the same support surface without transferring it to a separate support.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-120/w000-e3",
+            "wake-178/w003-e3",
+            "wake-197/w000-e1",
+            "wake-208/w002-e4"
+          ]
+        },
+        {
+          "text": "The object finishes at a new position on the same support surface, typically aligned or positioned relative to nearby objects or surface boundaries while remaining supported.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e7",
+            "wake-152/w003-e4",
+            "wake-177/w004-e5",
+            "wake-120/w004-e7"
+          ]
+        },
+        {
+          "text": "Object orientation is either preserved (such as remaining upright) or adjusted in-plane to achieve the target alignment.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w000-e1",
+            "wake-208/w000-e1",
+            "wake-120/w004-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Source and destination share a single continuous support surface, requiring the object's base or underside to stay on or return stably to that surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-120/w000-e3",
+            "wake-178/w004-e1",
+            "wake-236/w000-e1"
+          ]
+        },
+        {
+          "text": "When intermediate objects obstruct a direct slide path on the surface, the object must be lifted above them to reach the destination without collision.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w002-e4"
+          ]
+        },
+        {
+          "text": "Sliding near a surface boundary may allow slight edge overhang only as long as enough of the object remains supported on the surface to stay stable.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-121/w000-e7"
+          ]
+        },
+        {
+          "text": "Tall or cylindrical containers must be translated smoothly without tipping so the base remains flat against the support surface.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-092/w000-e1",
+            "wake-236/w000-e1"
+          ]
+        },
+        {
+          "text": "Precise placement relative to adjacent objects or surface geometry requires coordinated in-plane rotation alongside translation.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w000-e1",
+            "wake-120/w004-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Side loop handles and vertical handles afford secure unimanual or bimanual grasping on pots and pitchers.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e1",
+            "wake-119/w001-e2",
+            "wake-120/w004-e1"
+          ]
+        },
+        {
+          "text": "Upper rims, lids, and opposing vertical sides afford grasping on containers and blocks lacking side handles.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e1",
+            "wake-199/w002-e1",
+            "wake-208/w002-e4",
+            "wake-236/w000-e1"
+          ]
+        },
+        {
+          "text": "Flat top surfaces on low-profile or folded objects afford downward palm and finger contact for friction-based sliding.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e7",
+            "wake-178/w004-e1"
+          ]
+        },
+        {
+          "text": "Thin or sheet-like objects afford edge contact or reaching underneath an edge to slide them across a surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-152/w003-e4",
+            "wake-178/w003-e3"
+          ]
+        },
+        {
+          "text": "Small rounded objects afford cupping across the top and sides with the fingers.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w004-e5"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "unimanual_surface_slide",
+          "when_used": "Used for lightweight, compact, or low-profile objects when the path across the support surface is unobstructed.",
+          "mechanism": "One hand contacts the object's top, edge, side, or handle and slides it across the support surface while maintaining continuous base contact.",
+          "demo_refs": [
+            "wake-121/w000-e7",
+            "wake-152/w003-e4",
+            "wake-178/w003-e3",
+            "wake-178/w004-e1",
+            "wake-236/w000-e1"
+          ]
+        },
+        {
+          "name": "bimanual_handle_or_rim_shift",
+          "when_used": "Used for large, wide, or heavy vessels such as cooking pots or nested pots that require balanced two-handed control.",
+          "mechanism": "Both hands grasp opposing side handles, rims, or sides and slide or slightly lift and shift the object together to the target area.",
+          "demo_refs": [
+            "wake-119/w000-e2",
+            "wake-119/w001-e2",
+            "wake-119/w003-e01",
+            "wake-119/w003-e03",
+            "wake-120/w000-e3",
+            "wake-120/w004-e1"
+          ]
+        },
+        {
+          "name": "lift_and_carry_over_obstacles",
+          "when_used": "Used when other objects lie between the starting and target locations on the support surface, or when relocating graspable items directly.",
+          "mechanism": "One or both hands grip the object, lift it clear of the surface and intervening obstacles, translate it over to the target spot, and set it back down on the same surface.",
+          "demo_refs": [
+            "wake-197/w000-e1",
+            "wake-208/w002-e4",
+            "wake-119/w003-e01"
+          ]
+        },
+        {
+          "name": "slide_with_in_plane_alignment",
+          "when_used": "Used when the goal requires squaring an object's orientation or centering it relative to neighboring objects or surface edges.",
+          "mechanism": "Hand(s) apply combined lateral translation and in-plane rotation during the slide until the object reaches the desired alignment.",
+          "demo_refs": [
+            "wake-208/w000-e1",
+            "wake-120/w004-e1",
+            "wake-120/w002-e6"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The object rests stably at the new target location on the same support surface, positioned or aligned relative to reference objects or edges.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-120/w004-e7",
+            "wake-177/w004-e5",
+            "wake-208/w000-e1"
+          ]
+        },
+        {
+          "text": "Hands release contact after placement, leaving the object self-supported at its destination.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-120/w000-e3",
+            "wake-119/w003-e01",
+            "wake-208/w002-e4"
+          ]
+        },
+        {
+          "text": "Items previously covered or occluded by the object become visible after the object is shifted aside.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-152/w003-e4"
+          ]
+        },
+        {
+          "text": "The object remains upright and flat against the support surface without tipping or tilting.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w000-e1",
+            "wake-178/w004-e1"
+          ]
+        },
+        {
+          "text": "Excessive overhang past a surface edge, collision with obstacles during sliding, or tipping from unstable contact indicates a failed or incomplete repositioning.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-121/w000-e7",
+            "wake-208/w002-e4",
+            "wake-236/w000-e1"
+          ]
+        }
+      ],
+      "canonical_id": "reposition_on_support",
+      "source_skill_ids": [
+        "reposition_on_support"
+      ],
+      "description": "Shift an object resting on a support surface to a new position on that same support.",
+      "demonstration_count": 38,
+      "sampled_demonstration_count": 30,
+      "episode_count": 11,
+      "episode_ids": [
+        "wake-092",
+        "wake-119",
+        "wake-120",
+        "wake-121",
+        "wake-152",
+        "wake-177",
+        "wake-178",
+        "wake-197",
+        "wake-199",
+        "wake-208",
+        "wake-236"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Reorienting changes an object's rotational pose—by tilting, turning, or flipping it—either in midair or while supported on a flat surface, optionally preceded by lifting from a support and/or followed by placing onto a surface or mating receptacle.",
+      "invariants": [
+        {
+          "text": "The target object begins in an initial orientation either held in midair or resting on a support surface with accessible grasp points on its body, edges, rim, or handle.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-198/w000-e2",
+            "wake-199/w001-e2",
+            "wake-198/w001-e01",
+            "wake-179/w001-e4"
+          ]
+        },
+        {
+          "text": "One or both hands apply rotational or tilting motion around one or more axes—in midair or across a supporting surface—to transition the object to a target orientation.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w004-e2",
+            "wake-140/w001-e1",
+            "wake-199/w001-e2",
+            "wake-209/w002-e4"
+          ]
+        },
+        {
+          "text": "Upon completion, the object achieves the target orientation (such as upright, inverted, side-facing, or aligned with a handle direction or mating opening) and is either held steady or rests stably on a support.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-198/w000-e2",
+            "wake-199/w000-e2",
+            "wake-092/w000-e2",
+            "wake-197/w001-e2"
+          ]
+        },
+        {
+          "text": "Closed or lidded containers maintain lid attachment throughout the rotation so the object moves as a unified body without spilling.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-140/w001-e1",
+            "wake-178/w002-e02"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "In-air rotations require maintaining vertical clearance above tables and nearby objects to prevent collisions during tilting or flipping.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-198/w000-e2",
+            "wake-140/w001-e4",
+            "wake-198/w001-e01",
+            "wake-092/w004-e1"
+          ]
+        },
+        {
+          "text": "On-support rotations keep the object's base in contact with the flat table or mat, guiding and confining the rotation primarily to the horizontal plane.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-199/w001-e2",
+            "wake-209/w002-e4",
+            "wake-177/w002-e2"
+          ]
+        },
+        {
+          "text": "Placing a reoriented object back onto a surface requires orienting its flat base or bottom edge downward onto a horizontal support before releasing grip so it stands stably against gravity.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-199/w001-e1",
+            "wake-092/w001-e01",
+            "wake-092/w004-e1",
+            "wake-178/w004-e3"
+          ]
+        },
+        {
+          "text": "Reorient-and-place actions must respect surrounding scene clearance, avoiding adjacent objects on the surface or aligning mating features such as a lid rim to a container opening or a spout to a bottle mouth.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w004-e4",
+            "wake-092/w000-e2",
+            "wake-179/w001-e4",
+            "wake-197/w001-e2"
+          ]
+        },
+        {
+          "text": "For liquid-bearing vessels with a spout, tilting back upright and separating from the receiving vessel stops liquid flow.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-092/w001-e02",
+            "wake-092/w004-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Rigid containers, mugs, and folded soft garments afford opposing bimanual grasps on their outer side walls, corners, or rims for controlled multi-axis rotation.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-198/w000-e2",
+            "wake-177/w004-e2",
+            "wake-140/w001-e4",
+            "wake-121/w000-e2",
+            "wake-178/w004-e2"
+          ]
+        },
+        {
+          "text": "Mugs and pitchers afford single-handed manipulation via a side handle—by hooking fingers through, wrapping around, or pinching and pushing—for both in-air and on-table reorientation.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w001-e02",
+            "wake-199/w001-e2",
+            "wake-199/w000-e2",
+            "wake-199/w001-e1",
+            "wake-092/w004-e1"
+          ]
+        },
+        {
+          "text": "Bottles, blocks, pouches, and lids afford single-handed grasps around the cylindrical body, top/sides, or outer edge to lift, tilt, or flip.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e2",
+            "wake-209/w002-e4",
+            "wake-178/w004-e3",
+            "wake-197/w001-e2"
+          ]
+        },
+        {
+          "text": "Asymmetric or larger objects afford differentiated bimanual roles (one hand supporting the base while the other guides the lid side) and sequential release-and-regrasp adjustments.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w001-e3",
+            "wake-177/w002-e4",
+            "wake-178/w002-e02"
+          ]
+        },
+        {
+          "text": "Flat tables, mats, and counters afford continuous sliding support during planar rotation and stable resting support after placement.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-199/w001-e2",
+            "wake-199/w001-e1",
+            "wake-092/w001-e01",
+            "wake-177/w004-e4"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "in_air_bimanual_rotation",
+          "when_used": "Used when reorienting bulky, wide, or multi-sided objects (such as rectangular containers, mugs gripped by the body, or folded fabric) through large out-of-plane tilts or inversions.",
+          "mechanism": "Both hands grasp opposite outer sides, corners, or rims, hold the object elevated above the surface for clearance, and coordinate to tilt or flip it to the target orientation.",
+          "demo_refs": [
+            "wake-198/w000-e2",
+            "wake-177/w004-e2",
+            "wake-177/w004-e3",
+            "wake-140/w001-e1",
+            "wake-140/w001-e3",
+            "wake-198/w001-e01",
+            "wake-121/w000-e2"
+          ]
+        },
+        {
+          "name": "on_support_planar_rotation",
+          "when_used": "Used when only a planar heading change is needed on a flat table or mat and lifting the object is unnecessary.",
+          "mechanism": "One or both hands contact the object's handle, edges, corners, or top and turn it directly across the support surface, optionally releasing and re-grasping to achieve larger angles while base contact guides the motion.",
+          "demo_refs": [
+            "wake-199/w001-e2",
+            "wake-177/w002-e1",
+            "wake-177/w002-e2",
+            "wake-177/w002-e3",
+            "wake-177/w002-e4",
+            "wake-178/w002-e02",
+            "wake-209/w002-e4"
+          ]
+        },
+        {
+          "name": "unimanual_handle_or_body_tilt",
+          "when_used": "Used when reorienting single-hand-sized objects with a handle or graspable body (such as mugs, pitchers, bottles, or pouches) in midair or during pick-and-place.",
+          "mechanism": "A single hand grasps the handle or middle body, lifts or holds the object clear of surfaces, rotates or tilts it to the target angle, and optionally lowers its base onto a flat support before releasing.",
+          "demo_refs": [
+            "wake-092/w001-e02",
+            "wake-092/w000-e2",
+            "wake-199/w000-e2",
+            "wake-199/w000-e4",
+            "wake-199/w001-e1",
+            "wake-092/w001-e01",
+            "wake-092/w004-e1",
+            "wake-178/w004-e3"
+          ]
+        },
+        {
+          "name": "flip_and_mate_placement",
+          "when_used": "Used when reorienting a detached lid from a resting surface onto a matching container or jar opening.",
+          "mechanism": "One hand lifts the lid by its outer edge, flips it to the right-side-up orientation, and aligns and seats its underside rim onto the top opening of the target container (with optional second-hand alignment).",
+          "demo_refs": [
+            "wake-179/w001-e4",
+            "wake-197/w001-e2"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "Visual alignment of a defining feature—such as a mug handle pointing left or right, a lid or recessed bottom facing upward or toward the camera, a label exposed, or a shirt collar facing the back—confirms the target orientation.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-198/w000-e2",
+            "wake-177/w004-e2",
+            "wake-199/w001-e2",
+            "wake-178/w002-e01",
+            "wake-121/w000-e2"
+          ]
+        },
+        {
+          "text": "After placement and hand release, the object's flat base or bottom edge rests flush on the support surface without tipping or requiring hand support.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-199/w000-e2",
+            "wake-199/w001-e1",
+            "wake-092/w001-e01",
+            "wake-092/w004-e1",
+            "wake-178/w004-e3"
+          ]
+        },
+        {
+          "text": "Functional spatial cues confirm completion: a bottle mouth aligns with a pitcher spout, a spout is upright and separated from a bottle, a lid covers a jar opening, or a placed container clears adjacent items.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e2",
+            "wake-092/w001-e02",
+            "wake-177/w004-e4",
+            "wake-179/w001-e4",
+            "wake-197/w001-e2"
+          ]
+        },
+        {
+          "text": "The container lid remains attached throughout tilting and rotation, indicating intact containment.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-140/w001-e1",
+            "wake-178/w002-e02"
+          ]
+        }
+      ],
+      "canonical_id": "reorient",
+      "source_skill_ids": [
+        "reorient",
+        "reorient_on_support",
+        "pick_and_reorient",
+        "reorient_and_place",
+        "pick_reorient_and_place",
+        "lift_tilt_and_place"
+      ],
+      "description": "Rotate or tilt an object to achieve a target orientation, whether held or resting on a support, optionally preceded by picking or followed by placing.",
+      "demonstration_count": 30,
+      "sampled_demonstration_count": 30,
+      "episode_count": 10,
+      "episode_ids": [
+        "wake-092",
+        "wake-121",
+        "wake-140",
+        "wake-177",
+        "wake-178",
+        "wake-179",
+        "wake-197",
+        "wake-198",
+        "wake-199",
+        "wake-209"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "The insert_and_seat skill aligns an object—either already held or picked from a support surface—with an empty fitted recess, molded slot, or rack hole, and lowers or presses it along the matching orientation until it is flush, mechanically supported, and self-sustaining upon release.",
+      "invariants": [
+        {
+          "text": "The destination slot, hole, or molded recess is empty prior to insertion.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-141/w000-e1",
+            "wake-142/w000-e3",
+            "wake-142/w004-e1",
+            "wake-142/w005-e2"
+          ]
+        },
+        {
+          "text": "The manipulated object starts either held in the hand(s) above the destination or resting on a nearby support surface before transport to the slot.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e1",
+            "wake-142/w003-e2",
+            "wake-143/w000-e1",
+            "wake-141/w001-e1",
+            "wake-142/w001-e5"
+          ]
+        },
+        {
+          "text": "The object is positioned over the opening and lowered or pressed into the fitted recess or slot.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-141/w000-e2",
+            "wake-142/w001-e3",
+            "wake-143/w000-e1",
+            "wake-142/w003-e2"
+          ]
+        },
+        {
+          "text": "After the hands release and withdraw, the object remains seated and supported by the container slot or rack without external hand support.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-141/w001-e4",
+            "wake-142/w001-e1",
+            "wake-142/w003-e2",
+            "wake-143/w000-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Asymmetric or contoured objects must be rotated and oriented to match the geometry and direction of the molded recess before seating.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-142/w000-e7",
+            "wake-142/w001-e3",
+            "wake-143/w000-e1"
+          ]
+        },
+        {
+          "text": "Elongated shafted tools and cylindrical bits require a downward axial insertion path aligned with the vertical rack hole or slot.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w003-e2",
+            "wake-142/w003-e3",
+            "wake-142/w001-e5",
+            "wake-141/w000-e1"
+          ]
+        },
+        {
+          "text": "Molded recesses, circular holes, and compartment walls restrict lateral movement and hold seated objects upright or nested.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-142/w001-e1",
+            "wake-142/w003-e3",
+            "wake-142/w004-e7",
+            "wake-141/w000-e2"
+          ]
+        },
+        {
+          "text": "Objects placed in lidded tool cases must seat flush below the tray rim so the case lid can close without interference.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-142/w001-e3",
+            "wake-142/w001-e1"
+          ]
+        },
+        {
+          "text": "Unanchored cases or racks may shift during insertion unless stabilized by the non-inserting hand.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-141/w000-e1",
+            "wake-142/w001-e5",
+            "wake-142/w001-e6"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Molded cutouts and contoured trays conform to specific tool shapes to nest and support pliers and power tools.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w000-e3",
+            "wake-142/w000-e5",
+            "wake-142/w000-e7",
+            "wake-143/w000-e1"
+          ]
+        },
+        {
+          "text": "Rack holes allow thin tool shafts to pass downward while supporting the wider handle against the top rim.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w003-e2",
+            "wake-142/w001-e5"
+          ]
+        },
+        {
+          "text": "Small cylindrical bits are grasped with a fingertip or thumb-and-index pinch on the body or upper shaft.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-141/w001-e1",
+            "wake-141/w001-e2",
+            "wake-141/w001-e6",
+            "wake-141/w001-e8"
+          ]
+        },
+        {
+          "text": "Larger tools with grip handles are lifted by the handle and then pressed flat on the upper housing to seat into tight recesses.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-143/w000-e1"
+          ]
+        },
+        {
+          "text": "Long-handled screwdrivers are grasped near the upper end of the handle so the lower shaft remains clear for hole entry.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w003-e3"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "single_hand_pinch_and_press",
+          "when_used": "Used for small, lightweight cylindrical objects such as metal socket bits inserted into individual slots.",
+          "mechanism": "The fingers and thumb pinch the cylindrical body or upper shaft, carry it over the empty slot, and press it downward until seated.",
+          "demo_refs": [
+            "wake-141/w001-e1",
+            "wake-141/w001-e2",
+            "wake-141/w001-e4",
+            "wake-141/w001-e6"
+          ]
+        },
+        {
+          "name": "bimanual_stabilize_and_insert",
+          "when_used": "Used when picking and inserting into a case or rack that could shift or when adjacent seated items need steadying.",
+          "mechanism": "One hand picks up and inserts the object into the slot while the other hand steadies the container, rack, or neighboring seated items.",
+          "demo_refs": [
+            "wake-141/w000-e1",
+            "wake-141/w000-e3",
+            "wake-142/w001-e5",
+            "wake-142/w001-e6"
+          ]
+        },
+        {
+          "name": "bimanual_orient_and_seat",
+          "when_used": "Used for elongated, articulated, or flat-profile objects such as pliers or bit holder strips entering fitted cutouts or compartments.",
+          "mechanism": "Both hands hold, rotate or orient, lower, and press the object simultaneously into the matching molded recess until flush.",
+          "demo_refs": [
+            "wake-142/w000-e3",
+            "wake-142/w000-e7",
+            "wake-142/w001-e1",
+            "wake-142/w001-e3",
+            "wake-142/w004-e7"
+          ]
+        },
+        {
+          "name": "grasp_transfer_then_top_press",
+          "when_used": "Used for bulky contoured power tools such as a cordless drill being placed into a tight molded case recess.",
+          "mechanism": "One hand wraps around the grip handle to lift and position the tool into the recess, then presses flat against the upper housing to seat it.",
+          "demo_refs": [
+            "wake-143/w000-e1"
+          ]
+        },
+        {
+          "name": "handoff_for_axial_alignment",
+          "when_used": "Used when a shafted tool is initially held by the opposite hand before vertical rack insertion.",
+          "mechanism": "The inserting hand takes the tool from the other hand by the upper handle and lowers the shaft straight down into the rack slot.",
+          "demo_refs": [
+            "wake-142/w003-e3"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The object remains upright or nested inside the slot or recess after all hands withdraw.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-141/w000-e1",
+            "wake-142/w003-e2",
+            "wake-142/w004-e1",
+            "wake-143/w000-e1"
+          ]
+        },
+        {
+          "text": "The object body, jaws, and handles sit flush within the molded recess rather than protruding above the tray.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e1",
+            "wake-142/w001-e3"
+          ]
+        },
+        {
+          "text": "The tool shaft passes cleanly through the rack hole with the handle resting against the top edge of the rack.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w003-e2",
+            "wake-142/w001-e5"
+          ]
+        },
+        {
+          "text": "The seated item aligns side-by-side with adjacent objects in the same row or rack.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-141/w000-e2",
+            "wake-142/w004-e3",
+            "wake-142/w001-e6"
+          ]
+        }
+      ],
+      "canonical_id": "insert_and_seat",
+      "source_skill_ids": [
+        "insert_and_seat",
+        "relocate_and_seat"
+      ],
+      "description": "Align and press an object into a fitted recess or slot until it is seated and supported.",
+      "demonstration_count": 42,
+      "sampled_demonstration_count": 30,
+      "episode_count": 3,
+      "episode_ids": [
+        "wake-141",
+        "wake-142",
+        "wake-143"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "The attach skill transports a free object or detachable lid from a resting surface, aligns its mating interface with a target feature on a destination object, and presses downward until the parts interlock or seat flush and remain self-supporting.",
+      "invariants": [
+        {
+          "text": "Before execution, the object to be attached and the destination object rest separately on a supporting surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w000-e3",
+            "wake-209/w000-e1",
+            "wake-210/w000-e1",
+            "wake-177/w001-e2",
+            "wake-178/w001-e1"
+          ]
+        },
+        {
+          "text": "The actor lifts the object over the destination, aligns it with the mating feature (top studs or container rim), and presses downward to engage the connection.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w000-e3",
+            "wake-209/w001-e1",
+            "wake-210/w001-e1",
+            "wake-177/w001-e2",
+            "wake-178/w001-e1"
+          ]
+        },
+        {
+          "text": "After attachment, the object rests flush on the destination and remains supported by interlocking or friction fit without continued hand contact.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-208/w001-e001",
+            "wake-209/w000-e1",
+            "wake-210/w001-e1",
+            "wake-177/w001-e2",
+            "wake-178/w001-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The mating geometry of the attached object (such as stud-cavity layout or rectangular lid profile) must match the destination's studs or opening rim to seat properly.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-208/w000-e3",
+            "wake-209/w000-e2",
+            "wake-210/w001-e1",
+            "wake-177/w003-e5"
+          ]
+        },
+        {
+          "text": "The object must be oriented appropriately in-plane or leveled horizontally to align with the target studs or rim prior to pressing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-209/w001-e1",
+            "wake-210/w000-e1",
+            "wake-177/w001-e2"
+          ]
+        },
+        {
+          "text": "When attaching onto a partially occupied base, the object must be placed within unoccupied mating features with clearance from adjacent parts.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w000-e4",
+            "wake-208/w000-e7",
+            "wake-210/w000-e3",
+            "wake-210/w001-e1"
+          ]
+        },
+        {
+          "text": "Pressing downward onto an unanchored base or tall stack requires stabilizing the destination or applying balanced pressure to prevent shifting or tipping.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-208/w000-e3",
+            "wake-208/w001-e001",
+            "wake-210/w000-e1",
+            "wake-210/w001-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Building blocks afford top-and-side finger grasps for lifting and downward pressing, with bottom cavities that interlock onto destination studs.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w001-e001",
+            "wake-210/w000-e1",
+            "wake-210/w000-e3",
+            "wake-210/w001-e1"
+          ]
+        },
+        {
+          "text": "Container lids afford two-handed outer-edge gripping during alignment, followed by distributed downward pressing along the top surface, perimeter, and corners.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w001-e2",
+            "wake-177/w003-e5",
+            "wake-178/w001-e1"
+          ]
+        },
+        {
+          "text": "Mating contact is established between the underside or edges of the attached object and the top studs or upper rim of the destination.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w000-e3",
+            "wake-209/w000-e1",
+            "wake-177/w003-e5",
+            "wake-178/w001-e1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "one_hand_press_with_bimanual_stabilization",
+          "when_used": "When attaching a small or light block onto a base or stack that could shift or tip under downward pressing force.",
+          "mechanism": "One hand grasps, lifts, and presses the block onto the target studs while the other hand holds and steadies the destination assembly.",
+          "demo_refs": [
+            "wake-208/w000-e3",
+            "wake-208/w000-e6",
+            "wake-208/w000-e7",
+            "wake-208/w001-e001",
+            "wake-210/w000-e1",
+            "wake-210/w000-e2",
+            "wake-210/w001-e1"
+          ]
+        },
+        {
+          "name": "single_hand_pick_and_press",
+          "when_used": "When attaching a block onto a stable base without requiring active second-hand stabilization.",
+          "mechanism": "A single hand grasps the block from the surface, positions and rotates it if needed over the target studs, and presses it down into place.",
+          "demo_refs": [
+            "wake-208/w000-e4",
+            "wake-209/w001-e1",
+            "wake-210/w000-e3"
+          ]
+        },
+        {
+          "name": "bimanual_handoff_attach",
+          "when_used": "When the object is picked up on one side of the workspace and is more easily aligned or pressed by the opposite hand.",
+          "mechanism": "One hand picks up the object and transfers it to the other hand, which positions and presses it onto the destination.",
+          "demo_refs": [
+            "wake-210/w000-e4"
+          ]
+        },
+        {
+          "name": "bimanual_align_and_press",
+          "when_used": "When attaching larger blocks onto a stack or sealing a wide lid onto a container rim where even alignment and distributed downward pressure are needed.",
+          "mechanism": "One or both hands lift the object over the destination, and both hands jointly align it and press down across the top or around the perimeter, optionally rotating the container slightly to seal all edges.",
+          "demo_refs": [
+            "wake-209/w000-e1",
+            "wake-209/w000-e2",
+            "wake-209/w000-e3",
+            "wake-209/w000-e4",
+            "wake-177/w001-e2",
+            "wake-177/w003-e5",
+            "wake-178/w001-e1"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The attached object or lid sits flush against the destination's top surface or rim.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-209/w001-e1",
+            "wake-177/w001-e2",
+            "wake-178/w001-e1"
+          ]
+        },
+        {
+          "text": "The attached object remains upright, stable, and supported on the destination after both hands release contact.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w001-e001",
+            "wake-209/w000-e3",
+            "wake-210/w001-e1"
+          ]
+        },
+        {
+          "text": "Adjacent blocks attached to a shared base sit flush or parallel next to neighboring blocks.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w000-e4",
+            "wake-208/w000-e7",
+            "wake-210/w001-e1"
+          ]
+        },
+        {
+          "text": "A closed lid completely covers the container's top opening and encloses its contents.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w001-e2",
+            "wake-177/w003-e5",
+            "wake-178/w001-e1"
+          ]
+        }
+      ],
+      "canonical_id": "attach",
+      "source_skill_ids": [
+        "relocate_and_attach",
+        "relocate_and_close"
+      ],
+      "description": "Align and press an object or detachable cover onto a mating feature until interlocked or closed.",
+      "demonstration_count": 18,
+      "sampled_demonstration_count": 18,
+      "episode_count": 5,
+      "episode_ids": [
+        "wake-177",
+        "wake-178",
+        "wake-208",
+        "wake-209",
+        "wake-210"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "The detach skill separates an interlocked, fitted, latched, or friction-held object from a source object by grasping, pinching, or prying it free—often while stabilizing the source—and either holding it in hand or placing it onto a support surface.",
+      "invariants": [
+        {
+          "text": "The target object starts fitted, latched, interlocked, or friction-held onto or within a source object.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-179/w000-e1",
+            "wake-208/w001-e002",
+            "wake-142/w000-e2",
+            "wake-177/w000-e2"
+          ]
+        },
+        {
+          "text": "A hand grasps, pinches, or pries the target object and pulls or lifts it to separate it from the source.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-178/w000-e1",
+            "wake-179/w000-e1",
+            "wake-208/w002-e1",
+            "wake-142/w000-e2",
+            "wake-177/w000-e2"
+          ]
+        },
+        {
+          "text": "After execution, the target object is completely separated from the source, either held in hand or resting independently on a support surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-178/w003-e1",
+            "wake-208/w001-e002",
+            "wake-209/w001-e2",
+            "wake-142/w000-e2"
+          ]
+        },
+        {
+          "text": "When the source object is mobile or suspended, the non-detaching hand braces or holds it steady against the detachment pull.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-208/w001-e002",
+            "wake-208/w002-e2",
+            "wake-210/w001-e2",
+            "wake-177/w000-e2"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The applied pull or pry must overcome rim friction, stud interlocking, or mechanical latches before the object can move free.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-179/w000-e1",
+            "wake-209/w001-e2",
+            "wake-142/w000-e2",
+            "wake-177/w000-e2"
+          ]
+        },
+        {
+          "text": "The detachment trajectory must follow an upward or outward direction that clears rims, studs, or jaws without re-engaging the source.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-208/w002-e1",
+            "wake-209/w001-e2",
+            "wake-142/w000-e2"
+          ]
+        },
+        {
+          "text": "The source object must remain braced or stationary so pulling detaches the target rather than dragging the whole assembly.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-208/w001-e002",
+            "wake-208/w002-e2",
+            "wake-210/w001-e2",
+            "wake-177/w000-e2"
+          ]
+        },
+        {
+          "text": "When relocating the detached object, a clear flat support surface beside or away from the source is required for placement.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-178/w003-e1",
+            "wake-179/w000-e1",
+            "wake-208/w001-e002",
+            "wake-210/w001-e3"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Fitted container and jar lids afford prying or lifting at a corner, outer edge, or flexible rim while the container body is held or steadied.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-178/w000-e1",
+            "wake-236/w002-e6",
+            "wake-177/w000-e2"
+          ]
+        },
+        {
+          "text": "Latched lids provide protruding outer side tabs that afford bilateral finger contact for unlatching prior to lifting.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w000-e1"
+          ]
+        },
+        {
+          "text": "Interlocking building blocks afford opposition pinch or top-and-side grasps across their vertical faces and top studs.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-208/w001-e002",
+            "wake-208/w002-e1",
+            "wake-208/w002-e3",
+            "wake-209/w002-e1",
+            "wake-210/w001-e4"
+          ]
+        },
+        {
+          "text": "Small pieces lodged inside tool jaws afford a fingertip pinch on the exposed portion to pull them free.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w000-e2"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "edge_pry_and_lift",
+          "when_used": "Used for tight-fitting or sealed container and jar lids held by rim friction.",
+          "mechanism": "One hand braces the container body while the other hand pries up a corner or edge of the lid rim and lifts it clear of the opening, optionally placing it onto a nearby surface.",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-178/w000-e1",
+            "wake-236/w002-e6",
+            "wake-178/w003-e1",
+            "wake-177/w000-e2"
+          ]
+        },
+        {
+          "name": "bimanual_unlatch_and_lift",
+          "when_used": "Used when a container lid is secured by mechanical side latches rather than rim friction alone.",
+          "mechanism": "Both hands contact and release the opposing outer latching tabs before one hand lifts the lid off the container and sets it aside.",
+          "demo_refs": [
+            "wake-179/w000-e1"
+          ]
+        },
+        {
+          "name": "stabilized_stud_pull_and_place",
+          "when_used": "Used for interlocking building blocks when the base assembly needs counter-support against the detachment force.",
+          "mechanism": "One hand holds or presses the base assembly steady while the other hand pinches the target block's sides or studs, pulls it free, and places it onto an adjacent flat surface.",
+          "demo_refs": [
+            "wake-208/w001-e002",
+            "wake-208/w002-e2",
+            "wake-208/w002-e3",
+            "wake-209/w002-e1",
+            "wake-210/w001-e2",
+            "wake-210/w001-e3"
+          ]
+        },
+        {
+          "name": "single_hand_pull_and_place",
+          "when_used": "Used for interlocking building blocks when a single hand can pull the block free and relocate it without explicit second-hand bracing.",
+          "mechanism": "One hand grasps the target block across its sides or top studs, pulls it upward or outward off the source block, and sets it down on the nearby table or countertop.",
+          "demo_refs": [
+            "wake-208/w002-e1",
+            "wake-209/w001-e2",
+            "wake-209/w001-e3",
+            "wake-209/w002-e2",
+            "wake-209/w002-e3",
+            "wake-210/w001-e4",
+            "wake-210/w001-e5"
+          ]
+        },
+        {
+          "name": "pinch_extract_from_jaws",
+          "when_used": "Used when a small object is wedged by friction inside tool jaws.",
+          "mechanism": "Fingers pinch the exposed portion of the lodged piece and pull it outward until it clears the jaws and remains held in hand.",
+          "demo_refs": [
+            "wake-142/w000-e2"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The target object is visibly separated from the source, leaving an open container, exposed block studs, or empty tool jaws.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-179/w000-e1",
+            "wake-208/w002-e3",
+            "wake-142/w000-e2"
+          ]
+        },
+        {
+          "text": "The detached object is either securely held in the hand or rests flat and upright on the destination surface after release.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-178/w000-e1",
+            "wake-178/w003-e1",
+            "wake-208/w001-e002",
+            "wake-209/w001-e2"
+          ]
+        },
+        {
+          "text": "Removing a lid exposes the open container interior or contents while the source object remains intact.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-177/w003-e1",
+            "wake-178/w003-e1",
+            "wake-208/w002-e2"
+          ]
+        }
+      ],
+      "canonical_id": "detach",
+      "source_skill_ids": [
+        "detach_and_lift",
+        "detach_and_place",
+        "detach_and_relocate",
+        "extract"
+      ],
+      "description": "Pull or separate an interlocked, fitted, or friction-held object free from a source object, optionally placing it on a support.",
+      "demonstration_count": 20,
+      "sampled_demonstration_count": 20,
+      "episode_count": 8,
+      "episode_ids": [
+        "wake-142",
+        "wake-177",
+        "wake-178",
+        "wake-179",
+        "wake-208",
+        "wake-209",
+        "wake-210",
+        "wake-236"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Opening transitions a closed drawer or hinged door from a flush, closed state to an open position by gripping a handle, knob, or panel edge and pulling outward along the closure's constrained linear or rotational path to expose the interior.",
+      "invariants": [
+        {
+          "text": "The closure starts in a closed position, flush against or inside its supporting cabinet or desk frame.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w000-e1",
+            "wake-152/w002-e1",
+            "wake-153/w000-e1",
+            "wake-155/w000-e1_open_cabinet_door"
+          ]
+        },
+        {
+          "text": "One or both hands establish contact on a handle, knob, or panel edge and pull the closure outward away from the enclosing frame.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w000-e1",
+            "wake-152/w000-e2",
+            "wake-153/w000-e1",
+            "wake-154/w000-e2",
+            "wake-155/w000-e1_open_cabinet_door"
+          ]
+        },
+        {
+          "text": "The closure reaches an open, extended or swung-out position that uncovers the interior compartments, shelves, or stored items.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w001-e2",
+            "wake-152/w002-e1",
+            "wake-153/w001-e1",
+            "wake-154/w000-e5",
+            "wake-155/w001-e2"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Sliding drawers are constrained to move linearly outward along internal rails or horizontal tracks beneath the desk or cabinet.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-151/w000-e1",
+            "wake-151/w001-e2",
+            "wake-152/w002-e1",
+            "wake-153/w000-e1",
+            "wake-153/w001-e1"
+          ]
+        },
+        {
+          "text": "Hinged cabinet doors pivot outward along an arc toward the side opposite their hinges.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-154/w000-e2",
+            "wake-154/w000-e5",
+            "wake-155/w000-e1_open_cabinet_door",
+            "wake-155/w001-e2"
+          ]
+        },
+        {
+          "text": "Unobstructed space is required in front of the cabinet or desk so the drawer or door can extend or swing open.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-151/w001-e2",
+            "wake-152/w000-e2",
+            "wake-154/w000-e2",
+            "wake-155/w001-e2"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Horizontal bar handles, vertical metallic handles, and knobs afford grasping or hooking from the front or underside to pull closures open.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w000-e1",
+            "wake-151/w001-e2",
+            "wake-152/w000-e2",
+            "wake-154/w000-e2",
+            "wake-155/w000-e1_open_cabinet_door",
+            "wake-155/w001-e2"
+          ]
+        },
+        {
+          "text": "Upper and side edges of a drawer front panel afford finger gripping when pulling a drawer without a protruding handle.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w000-e1",
+            "wake-153/w000-e4",
+            "wake-153/w001-e1",
+            "wake-153/w001-e4"
+          ]
+        },
+        {
+          "text": "Handles mounted on the lower or non-hinged side edge of a cabinet door afford leverage to swing the door open around its hinges.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-154/w000-e2",
+            "wake-155/w000-e1_open_cabinet_door",
+            "wake-155/w001-e2"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "bimanual_handle_pull",
+          "when_used": "When opening a wide drawer equipped with a horizontal bar handle.",
+          "mechanism": "Both hands grip opposite sides or the underside and front edge of the handle and pull symmetrically outward along the drawer track.",
+          "demo_refs": [
+            "wake-151/w000-e1",
+            "wake-151/w001-e2"
+          ]
+        },
+        {
+          "name": "single_hand_handle_pull",
+          "when_used": "When opening a desk drawer with a front knob or handle, or a hinged cabinet door with a side or bottom handle.",
+          "mechanism": "One hand hooks or grasps the handle or knob and pulls outward linearly for a drawer or in a lateral arc for a hinged door.",
+          "demo_refs": [
+            "wake-152/w000-e2",
+            "wake-152/w002-e1",
+            "wake-154/w000-e2",
+            "wake-154/w000-e5",
+            "wake-155/w000-e1_open_cabinet_door",
+            "wake-155/w001-e2"
+          ]
+        },
+        {
+          "name": "panel_edge_pull",
+          "when_used": "When opening a flush drawer by its front panel edge rather than a protruding handle.",
+          "mechanism": "The fingers of one hand grip the upper or side edge of the drawer front and pull outward toward the person.",
+          "demo_refs": [
+            "wake-153/w000-e1",
+            "wake-153/w000-e4",
+            "wake-153/w001-e1",
+            "wake-153/w001-e4"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "Interior compartments, organizer trays, shelves, or stored items such as papers, notebooks, or mugs become visually exposed.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w000-e1",
+            "wake-153/w000-e1",
+            "wake-153/w000-e4",
+            "wake-154/w000-e5",
+            "wake-155/w000-e1_open_cabinet_door"
+          ]
+        },
+        {
+          "text": "The drawer or door is visibly displaced outward from its flush resting position against the cabinet or desk frame.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w001-e2",
+            "wake-152/w000-e2",
+            "wake-153/w001-e1",
+            "wake-155/w001-e2"
+          ]
+        },
+        {
+          "text": "After reaching the open position, the hand can release and move away from the handle while the closure remains open.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-152/w000-e2"
+          ]
+        }
+      ],
+      "canonical_id": "open",
+      "source_skill_ids": [
+        "open"
+      ],
+      "description": "Move a hinged or general closure from a closed position to an open position.",
+      "demonstration_count": 12,
+      "sampled_demonstration_count": 12,
+      "episode_count": 5,
+      "episode_ids": [
+        "wake-151",
+        "wake-152",
+        "wake-153",
+        "wake-154",
+        "wake-155"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Closing moves a hinged door, hinged lid, or railed drawer from an open or extended state to a closed, flush position against a stationary frame or base, enclosing the interior.",
+      "invariants": [
+        {
+          "text": "The closure begins in an open or extended position that exposes the interior shelves, cabinet space, or container base.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-151/w001-e1",
+            "wake-154/w000-e4",
+            "wake-154/w000-e7",
+            "wake-154/w001-e1",
+            "wake-155/w000-e3_close_cabinet_door",
+            "wake-155/w001-e1",
+            "wake-155/w001-e4"
+          ]
+        },
+        {
+          "text": "One or both hands apply directional pushing or pulling force to move the closure inward or downward toward the frame or base.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-151/w001-e1",
+            "wake-154/w000-e7",
+            "wake-154/w001-e1",
+            "wake-155/w000-e3_close_cabinet_door",
+            "wake-155/w001-e1",
+            "wake-155/w001-e4"
+          ]
+        },
+        {
+          "text": "Execution completes when the closure sits flat or flush against the frame, base, or adjacent door, enclosing the interior.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-151/w001-e1",
+            "wake-154/w000-e4",
+            "wake-154/w001-e1",
+            "wake-155/w000-e3_close_cabinet_door",
+            "wake-155/w001-e1",
+            "wake-155/w001-e4"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Motion is kinematically constrained to an arc around hinges for doors and lids or a linear path along internal rails for drawers.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-151/w001-e1",
+            "wake-154/w001-e1",
+            "wake-155/w001-e1"
+          ]
+        },
+        {
+          "text": "The stationary cabinet frame or container rim acts as a physical stop that halts inward or downward travel at the closed position.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-154/w000-e4",
+            "wake-155/w000-e3_close_cabinet_door"
+          ]
+        },
+        {
+          "text": "Contents inside the container or cabinet must remain within the interior bounds so they do not obstruct full closure.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-151/w001-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Fingers or hands grasp or press against dedicated handles located on the front or bottom edge of doors and drawers.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w001-e1",
+            "wake-154/w000-e7",
+            "wake-154/w001-e1"
+          ]
+        },
+        {
+          "text": "When handles are not used, hands contact the front panel surface, outer edge, or perimeter edges to swing or press the closure shut.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-155/w000-e3_close_cabinet_door",
+            "wake-155/w001-e1",
+            "wake-155/w001-e4"
+          ]
+        },
+        {
+          "text": "Hinged doors and lids afford pivoting into a frame or onto a base, while drawers afford inward linear sliding on rails.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-151/w001-e1",
+            "wake-154/w001-e1",
+            "wake-155/w001-e1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "single_hand_hinged_push_or_pull",
+          "when_used": "Used for hinged cabinet doors that swing laterally into a stationary frame.",
+          "mechanism": "A single hand contacts the handle, lower edge, or front panel surface and pushes or swings the door inward along its hinge arc until it meets the cabinet frame.",
+          "demo_refs": [
+            "wake-154/w000-e4",
+            "wake-154/w000-e7",
+            "wake-154/w001-e1",
+            "wake-155/w000-e3_close_cabinet_door",
+            "wake-155/w001-e1",
+            "wake-155/w001-e4"
+          ]
+        },
+        {
+          "name": "two_hand_lid_pull_and_press",
+          "when_used": "Used for hinged container lids that start upright and must seat along a perimeter rim.",
+          "mechanism": "One hand pulls the lid downward onto the base, and both hands press along the edges to seat the lid flat and closed.",
+          "demo_refs": [
+            "wake-142/w001-e4"
+          ]
+        },
+        {
+          "name": "two_hand_linear_drawer_push",
+          "when_used": "Used for railed drawers extended outward from a cabinet.",
+          "mechanism": "Both hands contact the front edge and handle symmetrically and push the drawer linearly inward along its internal rails until flush with the cabinet.",
+          "demo_refs": [
+            "wake-151/w001-e1"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The door, drawer front, or lid is flush and aligned with the cabinet frame, base, or adjacent door.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-151/w001-e1",
+            "wake-154/w000-e4",
+            "wake-154/w001-e1",
+            "wake-155/w001-e1",
+            "wake-155/w001-e4"
+          ]
+        },
+        {
+          "text": "Interior shelves or contained tools are enclosed and concealed from view.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-155/w000-e3_close_cabinet_door",
+            "wake-155/w001-e1",
+            "wake-155/w001-e4"
+          ]
+        },
+        {
+          "text": "The perimeter of the lid or edge of the door makes contact with the base rim or cabinet frame.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-142/w001-e4",
+            "wake-154/w000-e4",
+            "wake-155/w000-e3_close_cabinet_door"
+          ]
+        }
+      ],
+      "canonical_id": "close",
+      "source_skill_ids": [
+        "close"
+      ],
+      "description": "Move a hinged or general closure from an open position to a closed position.",
+      "demonstration_count": 8,
+      "sampled_demonstration_count": 8,
+      "episode_count": 4,
+      "episode_ids": [
+        "wake-142",
+        "wake-151",
+        "wake-154",
+        "wake-155"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Slide_open consists of grasping an accessible front feature of a closed, track-mounted component (such as a desk or dresser drawer) and pulling it linearly outward from its housing until its recessed interior is exposed.",
+      "invariants": [
+        {
+          "text": "Before execution, the movable component starts in a closed state seated flush with the front face of its housing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w002-e2",
+            "wake-153/w002-e5",
+            "wake-153/w003-e3",
+            "wake-153/w004-e1",
+            "wake-153/w004-e4",
+            "wake-153/w005-e3",
+            "wake-121/w000-e6",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "text": "A single hand establishes contact on a front-facing grip point of the component and pulls it outward away from the housing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w002-e2",
+            "wake-153/w002-e5",
+            "wake-153/w003-e3",
+            "wake-153/w004-e1",
+            "wake-153/w004-e4",
+            "wake-153/w005-e3",
+            "wake-121/w000-e6",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "text": "Upon completion, the component is extended outward from the housing in an open position that exposes its interior compartment.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w002-e2",
+            "wake-153/w002-e5",
+            "wake-153/w003-e3",
+            "wake-153/w004-e1",
+            "wake-153/w004-e4",
+            "wake-153/w005-e3",
+            "wake-121/w000-e6",
+            "wake-122/w000-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Motion is kinematically constrained to a linear outward path along horizontal tracks inside the housing frame.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-153/w004-e1",
+            "wake-121/w000-e6",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "text": "Unobstructed clearance is required in front of the housing so the component can translate outward toward the actor.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-153/w004-e1",
+            "wake-153/w004-e4",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "text": "The applied pulling direction must stay aligned with the track axis so the component slides smoothly without binding against the housing.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-153/w004-e1",
+            "wake-121/w000-e6",
+            "wake-122/w000-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "On handleless drawer fronts, fingers and thumb grip the top edge, side edge, or corner of the front panel to apply outward traction.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w002-e2",
+            "wake-153/w002-e5",
+            "wake-153/w003-e3",
+            "wake-153/w004-e1",
+            "wake-153/w004-e4",
+            "wake-153/w005-e3",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "text": "When a protruding handle is present, fingers wrap around the handle to form a secure pulling contact.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e6"
+          ]
+        },
+        {
+          "text": "Sliding the component open affords top-down visual and manual access to a recessed storage compartment.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w003-e3",
+            "wake-153/w005-e3",
+            "wake-122/w000-e1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "panel_edge_or_corner_pull",
+          "when_used": "Used when the movable component has no protruding handle or when the front panel perimeter is directly accessible.",
+          "mechanism": "Fingers (and optionally the thumb) pinch or hook onto the upper front edge, side edge, or corner of the front panel and pull straight outward along the track.",
+          "demo_refs": [
+            "wake-153/w002-e2",
+            "wake-153/w002-e5",
+            "wake-153/w003-e3",
+            "wake-153/w004-e1",
+            "wake-153/w004-e4",
+            "wake-153/w005-e3",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "name": "handle_wrap_pull",
+          "when_used": "Used when the movable component features a dedicated protruding handle on its front face.",
+          "mechanism": "The hand wraps its fingers around the handle and pulls outward along the horizontal track until the interior is exposed.",
+          "demo_refs": [
+            "wake-121/w000-e6"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The front panel is visibly displaced outward and is no longer flush with the housing frame.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w002-e2",
+            "wake-153/w003-e3",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "text": "The recessed interior of the component is exposed, revealing stored items or an empty compartment.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w002-e5",
+            "wake-153/w004-e1",
+            "wake-153/w004-e4",
+            "wake-153/w005-e3",
+            "wake-121/w000-e6",
+            "wake-122/w000-e1"
+          ]
+        },
+        {
+          "text": "If the component remains flush with the housing and its interior stays concealed, the opening pull has failed to overcome closed seating or track resistance.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-153/w002-e2",
+            "wake-122/w000-e1"
+          ]
+        }
+      ],
+      "canonical_id": "slide_open",
+      "source_skill_ids": [
+        "slide_open"
+      ],
+      "description": "Pull or slide a movable component outward along a track from its housing until open.",
+      "demonstration_count": 8,
+      "sampled_demonstration_count": 8,
+      "episode_count": 3,
+      "episode_ids": [
+        "wake-121",
+        "wake-122",
+        "wake-153"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Slide_close involves pushing an open, track-mounted component such as a desk, dresser, or kitchen drawer linearly inward into its housing until the front panel aligns flush with the surrounding frame.",
+      "invariants": [
+        {
+          "text": "The movable component begins in an open position extended outward from its housing, exposing its interior or contents.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-152/w000-e1",
+            "wake-153/w000-e3",
+            "wake-121/w001-e3",
+            "wake-122/w002-e1"
+          ]
+        },
+        {
+          "text": "One or both hands contact the front face, top rim, or handle area and apply an inward pushing force toward the housing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-152/w003-e5",
+            "wake-153/w002-e1",
+            "wake-121/w001-e3",
+            "wake-122/w002-e1"
+          ]
+        },
+        {
+          "text": "The component translates linearly inward along internal tracks into the housing cavity.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-152/w000-e1",
+            "wake-153/w002-e1",
+            "wake-153/w005-e2",
+            "wake-121/w001-e3"
+          ]
+        },
+        {
+          "text": "Completion is reached when the component is fully seated inside the housing with its front panel flush against the frame and the hand(s) withdraw.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-152/w003-e5",
+            "wake-153/w003-e5",
+            "wake-121/w001-e3",
+            "wake-122/w002-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Motion is kinematically constrained to a horizontal linear path defined by the tracks inside the cabinet, desk, or dresser housing.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-152/w000-e1",
+            "wake-152/w003-e5",
+            "wake-153/w003-e2",
+            "wake-122/w002-e1"
+          ]
+        },
+        {
+          "text": "Contents resting inside the drawer must sit below the upper lip of the housing opening so they do not block complete inward closure.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-153/w000-e3",
+            "wake-153/w001-e3",
+            "wake-153/w004-e3"
+          ]
+        },
+        {
+          "text": "Inward travel is bounded by the housing frame, stopping motion when the front panel aligns with the frame edge.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-153/w003-e5",
+            "wake-153/w004-e3",
+            "wake-122/w002-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Track-mounted drawers afford smooth linear inward sliding into their cavity when pushed from the front.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-152/w000-e1",
+            "wake-152/w001-e7",
+            "wake-121/w001-e3",
+            "wake-122/w002-e1"
+          ]
+        },
+        {
+          "text": "Fingers and thumbs press against the flat front panel, side face, or top rim of the drawer to transmit inward force.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-153/w000-e3",
+            "wake-153/w003-e2",
+            "wake-153/w005-e2",
+            "wake-122/w002-e1"
+          ]
+        },
+        {
+          "text": "Front handles or knobs afford localized contact points for pushing the drawer inward.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-152/w000-e1",
+            "wake-152/w001-e7",
+            "wake-152/w003-e5",
+            "wake-121/w001-e3"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "single_hand_front_push",
+          "when_used": "Used on narrower or lighter desk drawers where one hand provides sufficient force and stability along the track.",
+          "mechanism": "A single hand presses its fingers and thumb against the center, side, or edge of the front panel and pushes linearly inward until seated.",
+          "demo_refs": [
+            "wake-152/w000-e1",
+            "wake-152/w001-e7",
+            "wake-153/w000-e3",
+            "wake-153/w001-e3",
+            "wake-153/w002-e1",
+            "wake-153/w004-e3",
+            "wake-153/w005-e2"
+          ]
+        },
+        {
+          "name": "bimanual_symmetric_edge_push",
+          "when_used": "Used on wider or heavier kitchen cabinet and dresser drawers to distribute pushing force evenly.",
+          "mechanism": "Both hands contact or grip the top front edge and/or handle symmetrically and push inward together until the drawer aligns with the housing.",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-121/w001-e3",
+            "wake-122/w002-e1"
+          ]
+        },
+        {
+          "name": "handle_or_knob_push",
+          "when_used": "Used when the drawer has a dedicated front handle or knob.",
+          "mechanism": "The hand contacts or holds the front knob or handle area and pushes inward along the drawer track.",
+          "demo_refs": [
+            "wake-152/w000-e1",
+            "wake-152/w001-e7",
+            "wake-152/w003-e5",
+            "wake-121/w001-e3"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The front panel of the drawer is aligned flush with the housing frame, desk edge, or adjacent drawers.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-151/w002-e2",
+            "wake-152/w000-e1",
+            "wake-153/w003-e5",
+            "wake-153/w004-e3",
+            "wake-122/w002-e1"
+          ]
+        },
+        {
+          "text": "The interior compartments and any stored items inside the drawer are completely concealed within the housing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-153/w000-e3",
+            "wake-153/w001-e3"
+          ]
+        },
+        {
+          "text": "The drawer remains seated in the closed position after the hand or hands withdraw from contact.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-152/w003-e5",
+            "wake-121/w001-e3"
+          ]
+        }
+      ],
+      "canonical_id": "slide_close",
+      "source_skill_ids": [
+        "slide_close"
+      ],
+      "description": "Push or slide a movable component inward along a track into its housing until closed.",
+      "demonstration_count": 15,
+      "sampled_demonstration_count": 15,
+      "episode_count": 5,
+      "episode_ids": [
+        "wake-121",
+        "wake-122",
+        "wake-151",
+        "wake-152",
+        "wake-153"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "A bimanual manipulation skill in which one hand stabilizes a container while the other hand positions (if not already seated) and rotates a threaded lid onto the container's circular opening until fastened and self-supporting.",
+      "invariants": [
+        {
+          "text": "One hand holds the container steady while the other hand twists the lid onto the container's top opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-236/w004-e1",
+            "wake-236/w004-e5",
+            "wake-236/w005-ev5",
+            "wake-197/w000-e5",
+            "wake-236/w002-e1",
+            "wake-236/w003-e1",
+            "wake-236/w000-e2",
+            "wake-236/w001-e2",
+            "wake-236/w002-e4",
+            "wake-236/w003-e4"
+          ]
+        },
+        {
+          "text": "The lid is seated onto the circular rim of the container and rotated to engage the mating threads.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-236/w004-e1",
+            "wake-236/w004-e5",
+            "wake-197/w000-e5",
+            "wake-236/w002-e1",
+            "wake-236/w003-e1",
+            "wake-236/w000-e2"
+          ]
+        },
+        {
+          "text": "After fastening, the active hand releases the lid and the lid remains secured on top of the container without external hand support.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-236/w004-e1",
+            "wake-236/w004-e5",
+            "wake-236/w005-ev5",
+            "wake-197/w000-e5",
+            "wake-236/w002-e1",
+            "wake-236/w003-e1",
+            "wake-236/w000-e2",
+            "wake-236/w001-e2",
+            "wake-236/w003-e4"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The underside rim of the lid must be aligned with the container's circular opening before threading can proceed.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-197/w000-e5",
+            "wake-236/w002-e1",
+            "wake-236/w003-e1",
+            "wake-236/w000-e2"
+          ]
+        },
+        {
+          "text": "Stabilizing the container with the non-turning hand prevents the container from rotating along with the lid during tightening.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-236/w001-e2",
+            "wake-197/w001-e3",
+            "wake-236/w004-e5",
+            "wake-236/w005-ev5"
+          ]
+        },
+        {
+          "text": "The container must be stably supported throughout rotation, either resting upright on a flat surface or held aloft by the stabilizing hand.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w002-e1",
+            "wake-236/w000-e2",
+            "wake-236/w003-e1",
+            "wake-236/w003-e4"
+          ]
+        },
+        {
+          "text": "The lid and container neck must share compatible circular sizing and mating threads to fasten via rotation.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-236/w004-e5",
+            "wake-236/w000-e2"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Fingers grip or pinch the lid's outer rim, side ridges, or top and sides to lift, position, and rotate it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-236/w004-e1",
+            "wake-236/w005-ev5",
+            "wake-236/w001-e2"
+          ]
+        },
+        {
+          "text": "The stabilizing hand wraps around the upper or lower cylindrical body of the container to hold it steady.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-236/w004-e5",
+            "wake-236/w003-e1",
+            "wake-236/w003-e4"
+          ]
+        },
+        {
+          "text": "The underside rim of the lid establishes circular contact around the container's top opening and sits flush when closed.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w002-e1",
+            "wake-236/w003-e1",
+            "wake-236/w000-e2",
+            "wake-236/w001-e2",
+            "wake-236/w003-e4"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "twist_preseated_lid",
+          "when_used": "When the lid is already resting on top of the container opening prior to manipulation.",
+          "mechanism": "One hand stabilizes the container while the other hand directly grasps the seated lid and rotates it to fasten the threads.",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-236/w004-e1",
+            "wake-236/w004-e5",
+            "wake-236/w005-ev5"
+          ]
+        },
+        {
+          "name": "place_from_air_and_screw",
+          "when_used": "When the lid is already held in the air above the open container.",
+          "mechanism": "The active hand lowers the lid onto the container rim to align it with the opening and then twists it closed while the other hand steadies the container.",
+          "demo_refs": [
+            "wake-197/w000-e5",
+            "wake-236/w002-e1",
+            "wake-236/w003-e1"
+          ]
+        },
+        {
+          "name": "relocate_from_surface_and_screw",
+          "when_used": "When the lid initially rests separately on a tabletop or desk away from the open container.",
+          "mechanism": "The active hand pinches the lid's outer edge to lift it from the surface, places it onto the container rim, and twists it closed while the other hand holds the container.",
+          "demo_refs": [
+            "wake-236/w000-e2",
+            "wake-236/w001-e2",
+            "wake-236/w002-e4",
+            "wake-236/w003-e4"
+          ]
+        },
+        {
+          "name": "regrasping_multi_turn",
+          "when_used": "When a single wrist rotation is insufficient to fully tighten the lid.",
+          "mechanism": "The active hand repeatedly grasps, twists, and repositions its fingers on the lid rim while the stabilizing hand maintains container hold.",
+          "demo_refs": [
+            "wake-236/w005-ev5",
+            "wake-236/w000-e2"
+          ]
+        },
+        {
+          "name": "in_air_container_stabilization",
+          "when_used": "When the container is held aloft rather than resting on a counter or desk.",
+          "mechanism": "The stabilizing hand supports the container's weight in the air and resists rotational torque while the other hand places and twists the lid.",
+          "demo_refs": [
+            "wake-236/w003-e1",
+            "wake-236/w003-e4"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The lid stays fixed onto the container opening and is supported solely by the container after the turning hand releases it, indicating threaded engagement.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-236/w004-e1",
+            "wake-236/w005-ev5",
+            "wake-236/w003-e1"
+          ]
+        },
+        {
+          "text": "The lid sits flush on top of the container mouth, completely covering and enclosing the opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e5",
+            "wake-236/w000-e2",
+            "wake-236/w001-e2",
+            "wake-236/w002-e4"
+          ]
+        },
+        {
+          "text": "Both hands withdraw or rest on the surface while the closed container remains upright and stable.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w001-e3",
+            "wake-197/w000-e5",
+            "wake-236/w002-e1",
+            "wake-236/w001-e2"
+          ]
+        }
+      ],
+      "canonical_id": "screw_closed",
+      "source_skill_ids": [
+        "screw_closed",
+        "place_and_screw",
+        "relocate_and_screw"
+      ],
+      "description": "Align a threaded closure onto a container opening and twist it until fastened closed.",
+      "demonstration_count": 11,
+      "sampled_demonstration_count": 11,
+      "episode_count": 2,
+      "episode_ids": [
+        "wake-197",
+        "wake-236"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Unscrewing detaches a threaded closure from a container by grasping the closure's top or outer rim and rotating it to disengage the threads, then lifting it clear of the container opening and optionally placing it onto a nearby support surface.",
+      "invariants": [
+        {
+          "text": "Precondition: The closure is initially seated and secured on top of the container opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w002-e2",
+            "wake-236/w003-e2",
+            "wake-236/w003-e5",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3",
+            "wake-236/w005-ev1"
+          ]
+        },
+        {
+          "text": "Core mechanic: A hand grasps the closure's outer rim or top edge and twists it around the container rim to loosen and disengage it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w002-e2",
+            "wake-236/w003-e2",
+            "wake-236/w003-e5",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3"
+          ]
+        },
+        {
+          "text": "Core mechanic: After disengagement, the closure is lifted upward to separate it completely from the container opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w002-e2",
+            "wake-236/w003-e2",
+            "wake-236/w003-e5",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6",
+            "wake-236/w005-ev1"
+          ]
+        },
+        {
+          "text": "Post-state: The closure is fully detached from the container, leaving the container mouth open.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w002-e2",
+            "wake-236/w003-e2",
+            "wake-236/w003-e5",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3",
+            "wake-236/w005-ev1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Counter-torque stabilization: When the container is not sufficiently anchored by surface friction or weight, the non-twisting hand must hold or cup the container body to prevent it from spinning or tipping during rotation.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w002-e2",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3"
+          ]
+        },
+        {
+          "text": "Thread disengagement alignment: Twisting must follow the unthreading direction (observed counterclockwise) around the container neck axis to separate the threaded rims.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-236/w001-e1"
+          ]
+        },
+        {
+          "text": "Vertical clearance: The closure must be lifted upward clear of the container rim before translating laterally so it does not catch on the container mouth.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-236/w002-e2",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6",
+            "wake-236/w005-ev1"
+          ]
+        },
+        {
+          "text": "Placement stability: When setting the detached closure down, it must be moved to an unobstructed flat support surface and oriented so its underside rests flat.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w001-e1",
+            "wake-236/w001-e3",
+            "wake-236/w005-ev1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Threaded mating interface: The container opening and closure rim form a threaded interface that disengages via rotation and upward separation.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-236/w001-e1",
+            "wake-236/w005-ev1"
+          ]
+        },
+        {
+          "text": "Closure grasp region: The manipulating hand's fingers and palm grip the outer rim, perimeter, or top edge of the closure to apply rotational torque and lift it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w003-e2",
+            "wake-236/w003-e5",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3",
+            "wake-236/w005-ev1"
+          ]
+        },
+        {
+          "text": "Container stabilization contact: The stabilizing hand cups or grips the side or middle body of the container to hold it steady on a surface or suspended in the air.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3",
+            "wake-236/w005-ev1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "bimanual_surface_stabilized_unscrew",
+          "when_used": "When the container rests on a support surface and requires counter-torque stabilization to prevent it from rotating or shifting.",
+          "mechanism": "One hand cups or grips the side body of the container to steady it while the other hand twists the closure off and lifts it clear.",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w002-e2",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3"
+          ]
+        },
+        {
+          "name": "single_hand_unscrew_and_hold",
+          "when_used": "When the container remains stable enough on the surface or the closure is loose enough to turn with one hand, and the closure is retained in hand.",
+          "mechanism": "A single hand grasps the outer rim or top edge of the closure, rotates it to disengage the threads, and lifts it clear above or beside the open container.",
+          "demo_refs": [
+            "wake-236/w003-e2",
+            "wake-236/w003-e5",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6"
+          ]
+        },
+        {
+          "name": "bimanual_aerial_unscrew_and_place",
+          "when_used": "When the container is held suspended in the air rather than resting on a surface and the detached closure is placed onto a nearby support.",
+          "mechanism": "One hand supports the container in the air while the other hand grips the closure's outer rim, lifts it off the top, and translates it downward and laterally onto a desk surface.",
+          "demo_refs": [
+            "wake-236/w005-ev1"
+          ]
+        },
+        {
+          "name": "unscrew_and_place_on_support",
+          "when_used": "When the task requires setting the removed closure aside on a support surface beside the container.",
+          "mechanism": "After twisting and lifting the closure clear of the container rim, the manipulating hand carries it laterally away from the container and rests its underside flat onto the adjacent surface.",
+          "demo_refs": [
+            "wake-236/w001-e1",
+            "wake-236/w001-e3",
+            "wake-236/w005-ev1"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The closure is no longer touching the top rim of the container, with visible vertical or lateral separation between them.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w002-e2",
+            "wake-236/w003-e2",
+            "wake-236/w004-e2",
+            "wake-236/w004-e6"
+          ]
+        },
+        {
+          "text": "The container's top opening is visibly open and unobstructed.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-197/w000-e6",
+            "wake-236/w002-e2",
+            "wake-236/w004-e2",
+            "wake-236/w001-e1",
+            "wake-236/w001-e3"
+          ]
+        },
+        {
+          "text": "When placed down, the underside of the closure rests flat and stably in direct contact with the support surface beside the container.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-236/w001-e1",
+            "wake-236/w001-e3",
+            "wake-236/w005-ev1"
+          ]
+        },
+        {
+          "text": "When retained in hand, the closure is held suspended in the air clear of the container opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-197/w000-e2",
+            "wake-236/w002-e2",
+            "wake-236/w003-e2",
+            "wake-236/w003-e5",
+            "wake-236/w004-e6"
+          ]
+        }
+      ],
+      "canonical_id": "unscrew",
+      "source_skill_ids": [
+        "unscrew_and_remove",
+        "unscrew_and_place"
+      ],
+      "description": "Twist a threaded closure to unfasten and separate it from a container, optionally placing it on a support.",
+      "demonstration_count": 10,
+      "sampled_demonstration_count": 10,
+      "episode_count": 2,
+      "episode_ids": [
+        "wake-197",
+        "wake-236"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Fasten a cover onto a container by folding and pressing its protruding latch tabs downward until they lie flush against the container walls.",
+      "invariants": [
+        {
+          "text": "The cover is positioned on top of the container with one or more latches extending or protruding outward prior to fastening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e5",
+            "wake-179/w001-e7"
+          ]
+        },
+        {
+          "text": "Hands press the protruding latches downward and against the outer sides of the container.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e5",
+            "wake-179/w001-e7"
+          ]
+        },
+        {
+          "text": "Fastened latches are folded down flush against the walls of the container to secure the cover.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e5",
+            "wake-179/w001-e7"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Latches must wrap around the upper side edges and lie flush against the container walls to prevent the cover from sliding off.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-179/w001-e5",
+            "wake-179/w001-e7"
+          ]
+        },
+        {
+          "text": "All latches of the cover must be engaged to fully secure and seal the cover onto the container.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-179/w001-e7"
+          ]
+        },
+        {
+          "text": "When fastening a held container, the container must be rotated so that remaining unfastened latches are accessible for pressing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e7"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Protruding latch tabs on the cover provide pressable surfaces that fold down to wrap around the upper side edges of the container.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e5",
+            "wake-179/w001-e7"
+          ]
+        },
+        {
+          "text": "Opposing side latches afford simultaneous bimanual downward pressing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e5"
+          ]
+        },
+        {
+          "text": "The container body can be held in the air and rotated by the hands to bring unfastened latches into position for pressing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e7"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "simultaneous_bilateral_press",
+          "when_used": "When opposing left and right latches extend outward and are accessible from both sides.",
+          "mechanism": "Both hands press downward simultaneously on the left and right latches to fold them down against the sides of the container.",
+          "demo_refs": [
+            "wake-179/w001-e5"
+          ]
+        },
+        {
+          "name": "in_hand_rotate_and_press",
+          "when_used": "When the container is held in the air with remaining latches on other sides still protruding outward.",
+          "mechanism": "Hands rotate the held container to access the unfastened sides and press the remaining latches flush against the container walls.",
+          "demo_refs": [
+            "wake-179/w001-e7"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "Target latches are folded downward and lie flush against the container walls rather than extending or protruding outward.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e5",
+            "wake-179/w001-e7"
+          ]
+        },
+        {
+          "text": "All visible sides of the cover are latched against the container when fully fastened.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-179/w001-e7"
+          ]
+        }
+      ],
+      "canonical_id": "fasten_closure",
+      "source_skill_ids": [
+        "fasten_closure"
+      ],
+      "description": "Fold and press latches of a cover against a container to secure it in a fastened state.",
+      "demonstration_count": 2,
+      "sampled_demonstration_count": 2,
+      "episode_count": 1,
+      "episode_ids": [
+        "wake-179"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Pressing a control button involves positioning a fingertip over a target button on an appliance control panel and applying a linear press to trigger a discrete or incremental state transition on the device display.",
+      "invariants": [
+        {
+          "text": "Before actuation, the fingertip approaches or is positioned near the target button on the control panel while the device is in an initial state (off, idle at 0, paused, or counting down).",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w001-e1",
+            "wake-174/w002-e1"
+          ]
+        },
+        {
+          "text": "The tip of a single finger (the right index finger) makes direct contact with and presses against a specific button on the control panel.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w000-e2",
+            "wake-174/w001-e1",
+            "wake-174/w001-e2",
+            "wake-174/w002-e1"
+          ]
+        },
+        {
+          "text": "Pressing the control button produces an immediate, observable state transition on the device digital display, such as illumination, timer increment, countdown pause, or reset to zero.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w000-e2",
+            "wake-174/w000-e3",
+            "wake-174/w001-e4",
+            "wake-174/w002-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The fingertip must be aligned within the specific rectangular button region corresponding to the intended function (e.g., lower-left versus lower-right button) to avoid triggering an unintended control.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-174/w000-e2",
+            "wake-174/w000-e4",
+            "wake-174/w001-e1",
+            "wake-174/w001-e2"
+          ]
+        },
+        {
+          "text": "Linear pressing force must be directed against a stably supported appliance panel (such as a countertop-resting microwave) so the button actuates rather than shifting the device.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w001-e1",
+            "wake-174/w002-e1"
+          ]
+        },
+        {
+          "text": "Repeatedly actuating the same button to increment or clear a state requires distinct press cycles rather than a single continuous hold.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-174/w000-e3",
+            "wake-174/w000-e5",
+            "wake-174/w001-e4",
+            "wake-174/w001-e7"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Contact is made with the tip of the right index finger against the flat face of the target rectangular button on the control panel.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w000-e6",
+            "wake-174/w001-e1",
+            "wake-174/w002-e1"
+          ]
+        },
+        {
+          "text": "The lower-right control button affords starting the timer at 30 seconds from an off or zero state and adding 30-second increments when pressed while running.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w000-e4",
+            "wake-174/w000-e5",
+            "wake-174/w001-e2",
+            "wake-174/w001-e3"
+          ]
+        },
+        {
+          "text": "The lower-left control button affords pausing an active countdown on a first press and clearing a paused timer to zero on a subsequent press.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-174/w000-e2",
+            "wake-174/w000-e3",
+            "wake-174/w001-e6",
+            "wake-174/w001-e7",
+            "wake-174/w002-e1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "lateral_shift_and_press",
+          "when_used": "When transitioning from one control button to an adjacent button on the same panel.",
+          "mechanism": "The fingertip translates laterally left or right across the control panel surface to align with the new target button before pressing.",
+          "demo_refs": [
+            "wake-174/w000-e2",
+            "wake-174/w000-e4",
+            "wake-174/w001-e2",
+            "wake-174/w001-e6",
+            "wake-174/w001-e8"
+          ]
+        },
+        {
+          "name": "repeated_in_place_press",
+          "when_used": "When the fingertip is already aligned over the target button and consecutive state transitions are needed (such as adding time or pausing then clearing).",
+          "mechanism": "The fingertip remains at or in contact with the same button region and executes repeated presses without lateral repositioning.",
+          "demo_refs": [
+            "wake-174/w000-e3",
+            "wake-174/w000-e5",
+            "wake-174/w001-e4",
+            "wake-174/w001-e5",
+            "wake-174/w001-e7"
+          ]
+        },
+        {
+          "name": "approach_press_and_retract",
+          "when_used": "When initiating or concluding an interaction sequence with the control panel.",
+          "mechanism": "The hand approaches from a resting or distant position, presses the target button once, and retracts after the display state updates.",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w001-e1",
+            "wake-174/w002-e1"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The digital display illuminates from blank or updates its numeric readout immediately after a start or increment button press.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w000-e5",
+            "wake-174/w001-e4",
+            "wake-174/w001-e5"
+          ]
+        },
+        {
+          "text": "Active countdown is verified by the displayed time decrementing, whereas a successful pause is verified by the displayed number remaining steady.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-174/w000-e1",
+            "wake-174/w000-e2",
+            "wake-174/w000-e6",
+            "wake-174/w001-e6",
+            "wake-174/w001-e8"
+          ]
+        },
+        {
+          "text": "Resetting the timer is verified by the digital display changing from a non-zero value to 0.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-174/w000-e3",
+            "wake-174/w001-e1",
+            "wake-174/w001-e7",
+            "wake-174/w002-e1"
+          ]
+        }
+      ],
+      "canonical_id": "press_control",
+      "source_skill_ids": [
+        "press_control"
+      ],
+      "description": "Press a button or touch control on a device to transition its state.",
+      "demonstration_count": 15,
+      "sampled_demonstration_count": 15,
+      "episode_count": 1,
+      "episode_ids": [
+        "wake-174"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Turning a mounted control knob or dial involves grasping its outer surface with the fingers and thumb of one hand and rotating it about its fixed central axis until the device reaches the desired setting or operational state.",
+      "invariants": [
+        {
+          "text": "The control knob or dial is mounted on an appliance panel and starts in an initial state distinct from the target state.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2",
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "text": "One hand grasps the control knob or dial and rotates it around its central axis in the direction required to reach the target setting.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2",
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "text": "After rotation, the control remains at its new angular position and the device transitions to the target state as the hand releases.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2",
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The knob or dial is mounted to a control panel, constraining its motion to planar rotation around a fixed central axis while remaining flush against the panel face.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "text": "Reaching a specific target state requires rotating the control in a particular direction (clockwise or counterclockwise) to align with panel markings or actuate internal valves.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2",
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "text": "Rotating a cylindrical dial requires opposing contact from the thumb and fingertips on opposite sides of the outer rim to transmit rotary motion.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "The thumb and fingers grasp the outer cylindrical rim or front-facing body of the knob or dial to apply torque.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2",
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "text": "The non-actuating hand may rest on or hold a nearby appliance surface, such as a stove corner or door rim, for support before, during, or after the turn.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "text": "Circular dials afford rotation around their central axis while staying mounted to the control panel.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w002-e01"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "clockwise_activation_turn",
+          "when_used": "When transitioning a dial from an off or upright position (12 o'clock) to an active right-side setting (around 3 o'clock).",
+          "mechanism": "The hand grasps the outer rim of the dial and rotates it clockwise past upper-right markings until the indicator line aligns with the target right-side position, then releases.",
+          "demo_refs": [
+            "wake-222/w000-e1",
+            "wake-222/w001-e2"
+          ]
+        },
+        {
+          "name": "counterclockwise_reset_turn",
+          "when_used": "When returning a dial from an active right-side setting (3 to 4 o'clock) back to the top off position (12 o'clock).",
+          "mechanism": "The hand grasps the outer rim with thumb and fingers and rotates it counterclockwise until the indicator line aligns vertically with the top off mark, then releases back to rest.",
+          "demo_refs": [
+            "wake-222/w001-e1",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "name": "stabilized_valve_actuation_turn",
+          "when_used": "When operating a front-mounted gas stove burner knob to ignite or extinguish a burner flame.",
+          "mechanism": "The left hand rests on or holds the front-left corner of the stove for support while the right hand grasps and turns the front-facing control knob to open or shut off the gas valve.",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "On marked dials, completion is indicated by the dial's indicator line aligning directly with the target panel mark (such as the 12 o'clock off mark or 3 o'clock setting) and remaining stationary after release.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-222/w000-e1",
+            "wake-222/w001-e1",
+            "wake-222/w001-e2",
+            "wake-222/w002-e01"
+          ]
+        },
+        {
+          "text": "On burner controls, completion is indicated by the observable state transition of the burner itself, such as a blue and orange flame igniting or an existing flame being extinguished.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-221/w000-e1",
+            "wake-221/w000-e2"
+          ]
+        }
+      ],
+      "canonical_id": "turn_control",
+      "source_skill_ids": [
+        "turn_control"
+      ],
+      "description": "Rotate a mounted control knob or dial to set a device to a target state.",
+      "demonstration_count": 6,
+      "sampled_demonstration_count": 6,
+      "episode_count": 2,
+      "episode_ids": [
+        "wake-221",
+        "wake-222"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "The fold skill bends a flexible object onto itself and optionally compresses it into a compact, flat, or container-fitting configuration using bimanual stabilization, edge grasping, and top-down pressing.",
+      "invariants": [
+        {
+          "text": "Before folding, the flexible object has an extended, protruding, or loosely gathered portion that occupies more area or height than the target state.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e4",
+            "wake-121/w000-e5",
+            "wake-178/w000-e4"
+          ]
+        },
+        {
+          "text": "One or both hands grasp or contact a free edge, corner, or upper section of the flexible object and bend it over onto the main body.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e4",
+            "wake-121/w000-e5",
+            "wake-178/w000-e4"
+          ]
+        },
+        {
+          "text": "After execution, the object rests in a more compact, layered configuration supported by the underlying surface or container.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e4",
+            "wake-121/w000-e5",
+            "wake-178/w000-e4"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The flexible object remains supported by a flat surface or container interior throughout folding.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e5",
+            "wake-178/w000-e4"
+          ]
+        },
+        {
+          "text": "When folding a single side or protruding section, the stationary body of the object must be stabilized by the other hand to prevent shifting or unfolding.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e5"
+          ]
+        },
+        {
+          "text": "When folding inside a container, the object must be compressed below the container rim to fit within the interior and allow a lid to close over it.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-178/w000-e4"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Fingers and thumbs pinch or grasp free edges and corners of flexible sheet-like objects to lift and direct the fold.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e4"
+          ]
+        },
+        {
+          "text": "One hand presses or holds the center or body of the object to anchor it while the opposite hand folds a section inward or across.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e5"
+          ]
+        },
+        {
+          "text": "Both palms or hands press downward on top of the folded layers to flatten a bundle or compress it into a container.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e5",
+            "wake-178/w000-e4"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "asymmetric_stabilized_fold",
+          "when_used": "Used when folding a single lateral half or protruding side of a flat flexible object across or inward onto its body.",
+          "mechanism": "One hand presses or holds the center or body of the object against the support surface while the other hand grasps the free edge or protruding section and folds it over.",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e5"
+          ]
+        },
+        {
+          "name": "bimanual_symmetric_edge_fold",
+          "when_used": "Used when folding a wide edge, such as the upper edge of a garment, evenly forward and downward over the body.",
+          "mechanism": "Both hands simultaneously pinch the opposing corners of the edge and carry it forward and downward onto the main body.",
+          "demo_refs": [
+            "wake-121/w000-e4"
+          ]
+        },
+        {
+          "name": "confined_fold_and_compress",
+          "when_used": "Used when a flexible object sits loosely inside a container and protrudes near or above the opening.",
+          "mechanism": "Both hands fold the protruding material inward and press downward on the top folds inside the container opening until the object sits compactly at the bottom.",
+          "demo_refs": [
+            "wake-178/w000-e4"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "On an open flat surface, the folded object forms a smoothed, flat, compact bundle without protruding sections.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e5"
+          ]
+        },
+        {
+          "text": "The folded edge or half lies aligned over the body of the object.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e1",
+            "wake-121/w000-e4"
+          ]
+        },
+        {
+          "text": "Inside a container, the folded object rests compactly at the bottom entirely below the container rim.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-178/w000-e4"
+          ]
+        }
+      ],
+      "canonical_id": "fold",
+      "source_skill_ids": [
+        "fold",
+        "fold_and_compress"
+      ],
+      "description": "Fold a flexible object onto itself or compress it by folding so it fits compactly.",
+      "demonstration_count": 4,
+      "sampled_demonstration_count": 4,
+      "episode_count": 2,
+      "episode_ids": [
+        "wake-121",
+        "wake-178"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "The spread_and_flatten skill transforms a bunched, loosely arranged, or misaligned flexible object on a planar support surface into an extended, aligned, and flattened state by grasping or pinching edges, repositioning or rotating the object, and pressing it downward against the support.",
+      "invariants": [
+        {
+          "text": "The flexible object initially rests on a horizontal support surface in a bunched, loosely gathered, or misaligned configuration.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        },
+        {
+          "text": "Execution includes applying downward pressure onto the object against the underlying support surface to flatten it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        },
+        {
+          "text": "Upon completion, the object rests flat and extended or aligned on the support surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "A rigid underlying support surface must bear the object from below to react against downward pressing and rotational manipulation.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        },
+        {
+          "text": "When flattening inside a confined container such as a drawer, surrounding walls bound the placement and edge alignment of the object.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-121/w001-e2"
+          ]
+        },
+        {
+          "text": "Spreading a bunched section of a larger flexible garment requires stabilizing a central region against the support while pulling or lifting the edge so the garment extends rather than slides.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-121/w000-e3"
+          ]
+        },
+        {
+          "text": "Repositioning or rotating an object on a cluttered surface is constrained by adjacent objects on the same support.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-178/w003-e4"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "Edges of flexible garments afford bimanual pinching or grasping to lift, spread, fold, and align the fabric.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2"
+          ]
+        },
+        {
+          "text": "Top surfaces of flexible objects afford downward pressing with open palms or a single hand to flatten them against the support surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        },
+        {
+          "text": "The center of a flexible garment affords pressing contact by one hand to stabilize it while an edge is extended.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3"
+          ]
+        },
+        {
+          "text": "The flat underside of a flexible packet or folded garment maintains planar contact with the support surface during rotation and pressing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "bimanual_edge_spread_and_stabilize",
+          "when_used": "When straightening a locally bunched section of a large flexible garment on an open surface.",
+          "mechanism": "Both hands pinch and lift the bunched upper edge to extend it outward while one hand stabilizes the center of the garment by pressing it against the support.",
+          "demo_refs": [
+            "wake-121/w000-e3"
+          ]
+        },
+        {
+          "name": "bimanual_reposition_fold_and_palm_press",
+          "when_used": "When consolidating, aligning, and flattening a loosely bunched garment inside a bounded container such as a drawer.",
+          "mechanism": "Both hands push the garment into a target corner, grasp opposite edges to fold and align them with the container walls, and press flat with open palms.",
+          "demo_refs": [
+            "wake-121/w001-e2"
+          ]
+        },
+        {
+          "name": "unimanual_rotate_and_press",
+          "when_used": "When orienting and flattening a compact flexible object such as a packet on an open tabletop.",
+          "mechanism": "A single hand turns the object on the support surface to the target orientation and presses downward on it against the table.",
+          "demo_refs": [
+            "wake-178/w003-e4"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The target section or entire object lies flat against the support surface without bunching.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        },
+        {
+          "text": "The object remains flat and in place after the hands withdraw.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        },
+        {
+          "text": "Key geometric features, such as the collar section, folded edges, or clipped end, are extended, aligned with boundaries, or pointing in the target direction.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-121/w000-e3",
+            "wake-121/w001-e2",
+            "wake-178/w003-e4"
+          ]
+        }
+      ],
+      "canonical_id": "spread_and_flatten",
+      "source_skill_ids": [
+        "spread",
+        "reposition_and_flatten"
+      ],
+      "description": "Straighten, spread, or flatten a bunched flexible object on a support surface.",
+      "demonstration_count": 3,
+      "sampled_demonstration_count": 3,
+      "episode_count": 2,
+      "episode_ids": [
+        "wake-121",
+        "wake-178"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Pouring involves tilting a spouted container holding a liquid toward a receiving container's opening so the spout aligns with the mouth and gravity drives the substance to flow into the destination.",
+      "invariants": [
+        {
+          "text": "Before tilting, the source container is upright with its pouring edge positioned next to the destination opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        },
+        {
+          "text": "The hand tilts the source container toward the destination so its spout lowers to meet the destination opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        },
+        {
+          "text": "In the post-state, the container is held tilted with its spout at the destination mouth as the substance begins flowing into the destination.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "Tilting the container past the spout level causes the contained liquid to flow downward into the destination opening under gravity.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        },
+        {
+          "text": "The spout tip must be aligned directly at the rim of the destination mouth to channel the liquid into a narrow opening without spilling.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "The tip of the container spout is positioned directly at the rim of the destination bottle mouth.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        },
+        {
+          "text": "A single hand grasps and tilts the container to control its pouring angle.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        },
+        {
+          "text": "The spout geometry provides a localized exit point that mates with the rim of a narrow-mouthed destination.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "spout_to_mouth_tilt",
+          "when_used": "When transferring liquid from a spouted container into an adjacent narrow-mouthed destination.",
+          "mechanism": "Tilt the container laterally toward the destination so the spout lowers directly onto the rim of the destination mouth and liquid flows downward under gravity.",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The container is held tilted toward the destination with its spout meeting the destination mouth.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        },
+        {
+          "text": "The substance is visibly flowing from the container spout into the destination opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w000-e3"
+          ]
+        }
+      ],
+      "canonical_id": "pour",
+      "source_skill_ids": [
+        "pour"
+      ],
+      "description": "Tilt a container holding a substance toward a destination so the substance flows out into it.",
+      "demonstration_count": 1,
+      "sampled_demonstration_count": 1,
+      "episode_count": 1,
+      "episode_ids": [
+        "wake-092"
+      ],
+      "reviewed": false
+    },
+    {
+      "summary": "Stop pouring by rotating a tilted pouring container back toward an upright orientation and slightly retracting it from the receiving container's opening until the substance stream ceases.",
+      "invariants": [
+        {
+          "text": "Precondition: the pouring container is tilted over the receiving container's opening with substance actively flowing into it.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        },
+        {
+          "text": "Core mechanic: the pouring container is tilted back toward an upright orientation while moving slightly away from the receiving opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        },
+        {
+          "text": "Post-state: the pouring container is upright and separated from the receiving opening with no substance flowing.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        }
+      ],
+      "physical_constraints": [
+        {
+          "text": "The receiving container rests upright on a stable tabletop surface and is steadied until pouring stops.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        },
+        {
+          "text": "Reverse-tilting must be coordinated with slight retraction from the narrow opening so the stream terminates cleanly without colliding with or spilling over the rim.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        }
+      ],
+      "affordances_and_contacts": [
+        {
+          "text": "The dominant hand grasps the pouring container's handle to control tilt reversal and retraction.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        },
+        {
+          "text": "The non-dominant hand contacts and steadies the receiving container during the transition and releases it once flow has stopped.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        },
+        {
+          "text": "A pitcher handle and spout afford controlled orientation reversal to cut off flow into narrow bottle openings.",
+          "epistemic": "inferred",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        }
+      ],
+      "strategy_variants": [
+        {
+          "name": "bimanual_stabilized_stop_pour",
+          "when_used": "When halting a pour into a narrow-necked or lightweight receiving container that requires stabilization on the support surface.",
+          "mechanism": "One hand grasps the pouring container's handle to tilt it back upright and slightly away from the opening while the other hand steadies the receiving container until the stream ceases, then releases it.",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        }
+      ],
+      "verification_cues": [
+        {
+          "text": "The substance stream has completely ceased.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        },
+        {
+          "text": "The pouring container is held upright and separated from the receiving container's opening.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        },
+        {
+          "text": "The stabilizing hand has released the receiving container, which remains upright on the support surface.",
+          "epistemic": "observed",
+          "demo_refs": [
+            "wake-092/w002-e1"
+          ]
+        }
+      ],
+      "canonical_id": "stop_pour",
+      "source_skill_ids": [
+        "stop_pour"
+      ],
+      "description": "Tilt a pouring container back toward an upright orientation to halt the flow of a substance.",
+      "demonstration_count": 1,
+      "sampled_demonstration_count": 1,
+      "episode_count": 1,
+      "episode_ids": [
+        "wake-092"
+      ],
+      "reviewed": false
+    }
+  ]
+}
