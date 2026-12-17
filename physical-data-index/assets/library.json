@@ -1,0 +1,1469 @@
+{
+  "schema_version": "1.0",
+  "version": 435,
+  "skills": [
+    {
+      "id": "pick",
+      "description": "Lift an object away from its support while holding it.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        },
+        {
+          "role": "substance",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests on or in a support.",
+      "effect": "Object is held clear of that support.",
+      "origin": "seed",
+      "supporting_events": [
+        "wake-141/w002/e7",
+        "wake-142/w000/e1",
+        "wake-142/w000/e4",
+        "wake-142/w000/e6",
+        "wake-142/w001/e2",
+        "wake-142/w002/e6",
+        "wake-142/w003/e1",
+        "wake-142/w003/e8",
+        "wake-142/w004/e2",
+        "wake-142/w004/e4",
+        "wake-142/w004/e6",
+        "wake-142/w005/e1",
+        "wake-142/w005/e4",
+        "wake-198/w000/e1",
+        "wake-199/w000/e1",
+        "wake-199/w000/e3",
+        "wake-199/w000/e5",
+        "wake-199/w001/e3",
+        "wake-154/w000/e1",
+        "wake-154/w000/e6",
+        "wake-154/w001/e3",
+        "wake-155/w001/e3",
+        "wake-177/w000/e1",
+        "wake-177/w001/e3",
+        "wake-177/w004/e1",
+        "wake-178/w001/e2",
+        "wake-179/w000/e2",
+        "wake-179/w000/e3",
+        "wake-179/w001/e6",
+        "wake-197/w000/e4",
+        "wake-236/w002/e5",
+        "wake-236/w005/ev3",
+        "wake-140/w000/e1",
+        "wake-140/w000/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "place",
+      "description": "Lower and release a held object onto or into a destination.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        },
+        {
+          "role": "substance",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object is held above a destination.",
+      "effect": "Object rests at the destination after release.",
+      "origin": "seed",
+      "supporting_events": [
+        "wake-141/w002/e1",
+        "wake-141/w002/e8",
+        "wake-142/w005/e3",
+        "wake-148/w001/e1",
+        "wake-198/w000/e3",
+        "wake-198/w001/e02",
+        "wake-153/w000/e2",
+        "wake-154/w000/e3",
+        "wake-154/w001/e2",
+        "wake-155/w000/e2_place_red_mug",
+        "wake-122/w001/e1",
+        "wake-177/w000/e3",
+        "wake-177/w000/e4",
+        "wake-177/w001/e4",
+        "wake-177/w003/e2",
+        "wake-178/w000/e2",
+        "wake-179/w001/e1",
+        "wake-179/w001/e2",
+        "wake-179/w001/e3",
+        "wake-197/w000/e3",
+        "wake-197/w001/e1",
+        "wake-236/w002/e3",
+        "wake-236/w002/e7",
+        "wake-236/w003/e3",
+        "wake-236/w003/e6",
+        "wake-236/w004/e3",
+        "wake-236/w004/e7",
+        "wake-236/w005/ev2",
+        "wake-140/w000/e3",
+        "wake-140/w001/e5",
+        "wake-140/w002/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "relocate_and_seat",
+      "description": "Pick an object from a source support and insert or press it into a fitted destination recess or slot until seated.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": true
+        }
+      ],
+      "precondition": "Object rests at a source support and a destination slot or recess is unoccupied.",
+      "effect": "Object is seated and supported within the destination slot or recess after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-141/w000/e1",
+        "wake-141/w000/e2",
+        "wake-141/w000/e3",
+        "wake-141/w000/e4",
+        "wake-141/w000/e5",
+        "wake-141/w001/e1",
+        "wake-141/w001/e2",
+        "wake-141/w001/e3",
+        "wake-141/w001/e4",
+        "wake-141/w001/e5",
+        "wake-141/w001/e6",
+        "wake-141/w001/e7",
+        "wake-141/w001/e8",
+        "wake-141/w002/e2",
+        "wake-141/w002/e3",
+        "wake-141/w002/e4",
+        "wake-141/w002/e5",
+        "wake-141/w002/e6",
+        "wake-142/w001/e5",
+        "wake-142/w001/e6",
+        "wake-142/w002/e1",
+        "wake-142/w002/e2",
+        "wake-142/w002/e3",
+        "wake-142/w002/e4",
+        "wake-142/w002/e5",
+        "wake-142/w003/e4",
+        "wake-142/w003/e5",
+        "wake-142/w003/e6",
+        "wake-142/w003/e7",
+        "wake-143/w000/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "extract",
+      "description": "Pull or detach an object that is lodged or held by friction within a source until it is separated and held free.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": true
+        }
+      ],
+      "precondition": "Object is lodged or held within a source.",
+      "effect": "Object is separated from the source and held free.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-142/w000/e2",
+        "wake-177/w000/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "insert_and_seat",
+      "description": "Position and press a held object into a fitted destination slot or recess until seated.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        }
+      ],
+      "precondition": "Object is held and a fitted destination slot or recess is unoccupied.",
+      "effect": "Object is seated and supported within the destination slot or recess.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-142/w000/e3",
+        "wake-142/w000/e5",
+        "wake-142/w000/e7",
+        "wake-142/w001/e1",
+        "wake-142/w001/e3",
+        "wake-142/w003/e2",
+        "wake-142/w003/e3",
+        "wake-142/w004/e1",
+        "wake-142/w004/e3",
+        "wake-142/w004/e5",
+        "wake-142/w004/e7",
+        "wake-142/w005/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "close",
+      "description": "Move a hinged or movable closure of an object from an open position to a closed position.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object is in an open state.",
+      "effect": "Object is in a closed state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-142/w001/e4",
+        "wake-151/w001/e1",
+        "wake-154/w000/e4",
+        "wake-154/w000/e7",
+        "wake-154/w001/e1",
+        "wake-155/w000/e3_close_cabinet_door",
+        "wake-155/w001/e1",
+        "wake-155/w001/e4"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "relocate",
+      "description": "Pick an object from a source support, move it, and place it onto a destination support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "instrument",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests on a source support and the destination support is clear.",
+      "effect": "Object rests stably on the destination support after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-147/w000/e1",
+        "wake-147/w000/e2",
+        "wake-147/w001/e1",
+        "wake-147/w001/e2",
+        "wake-147/w001/e3",
+        "wake-147/w001/e4",
+        "wake-147/w002/e1",
+        "wake-147/w002/e2",
+        "wake-147/w002/e3",
+        "wake-147/w002/e4",
+        "wake-147/w002/e5",
+        "wake-148/w000/e1",
+        "wake-148/w000/e2",
+        "wake-148/w000/e3",
+        "wake-148/w001/e2",
+        "wake-148/w001/e3",
+        "wake-151/w000/e2",
+        "wake-151/w002/e1",
+        "wake-152/w000/e3",
+        "wake-152/w000/e4",
+        "wake-152/w000/e5",
+        "wake-152/w001/e1",
+        "wake-152/w001/e2",
+        "wake-152/w001/e3",
+        "wake-152/w001/e4",
+        "wake-152/w001/e5",
+        "wake-152/w001/e6",
+        "wake-152/w002/e2",
+        "wake-152/w002/e3",
+        "wake-152/w002/e4",
+        "wake-152/w002/e5",
+        "wake-152/w002/e6",
+        "wake-152/w003/e1",
+        "wake-152/w003/e2",
+        "wake-152/w003/e3",
+        "wake-153/w000/e5",
+        "wake-153/w001/e2",
+        "wake-153/w001/e5",
+        "wake-153/w002/e3",
+        "wake-153/w003/e1",
+        "wake-153/w003/e4",
+        "wake-153/w004/e2",
+        "wake-153/w004/e5",
+        "wake-153/w005/e1",
+        "wake-153/w005/e4",
+        "wake-121/w001/e1",
+        "wake-122/w000/e2",
+        "wake-122/w001/e2",
+        "wake-122/w001/e3",
+        "wake-122/w001/e4",
+        "wake-177/w000/e5",
+        "wake-177/w001/e1",
+        "wake-177/w003/e3",
+        "wake-177/w003/e4",
+        "wake-178/w000/e3",
+        "wake-178/w003/e2",
+        "wake-179/w000/e4",
+        "wake-179/w000/e5",
+        "wake-179/w000/e6",
+        "wake-236/w004/e4",
+        "wake-236/w004/e8",
+        "wake-236/w005/ev4",
+        "wake-206/w000/e1",
+        "wake-206/w000/e2",
+        "wake-206/w001/e1",
+        "wake-207/w000/e1",
+        "wake-207/w000/e2",
+        "wake-207/w000/e3",
+        "wake-207/w000/e4",
+        "wake-207/w000/e5",
+        "wake-207/w000/e6",
+        "wake-207/w001/e1",
+        "wake-207/w001/e2",
+        "wake-207/w001/e3",
+        "wake-207/w001/e4",
+        "wake-119/w000/e1",
+        "wake-119/w000/e3",
+        "wake-119/w000/e4",
+        "wake-119/w000/e6",
+        "wake-119/w001/e1",
+        "wake-119/w001/e3",
+        "wake-119/w001/e4",
+        "wake-119/w001/e6",
+        "wake-119/w002/e1",
+        "wake-119/w002/e3",
+        "wake-119/w002/e4",
+        "wake-119/w002/e6",
+        "wake-119/w002/e7",
+        "wake-119/w003/e02",
+        "wake-119/w003/e04",
+        "wake-119/w003/e06",
+        "wake-119/w003/e08"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "reorient",
+      "description": "Rotate a held object to change its orientation to a target state.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object is held in an initial orientation.",
+      "effect": "Object is held in the target orientation.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-198/w000/e2",
+        "wake-177/w004/e2",
+        "wake-177/w004/e3",
+        "wake-140/w001/e1",
+        "wake-140/w001/e2",
+        "wake-140/w001/e3",
+        "wake-140/w001/e4",
+        "wake-092/w001/e02"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "pick_and_reorient",
+      "description": "Lift an object away from a support and rotate it to a target orientation while holding it.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests on a support in an initial orientation.",
+      "effect": "Object is held clear of the support in the target orientation.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-198/w001/e01",
+        "wake-092/w000/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "reorient_and_place",
+      "description": "Rotate a held object to a target orientation and lower and release it onto a destination.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object is held above a destination.",
+      "effect": "Object rests at the destination in the target orientation after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-199/w000/e2",
+        "wake-199/w000/e4",
+        "wake-199/w001/e1",
+        "wake-199/w001/e4",
+        "wake-177/w004/e4",
+        "wake-092/w001/e01",
+        "wake-092/w004/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "reorient_on_support",
+      "description": "Rotate an object resting on a support surface from an initial orientation to a target orientation without lifting it clear of the support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests on a support surface in an initial orientation.",
+      "effect": "Object rests on the support surface in a target orientation after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-199/w001/e2",
+        "wake-177/w002/e1",
+        "wake-177/w002/e2",
+        "wake-177/w002/e3",
+        "wake-177/w002/e4",
+        "wake-178/w002/e01",
+        "wake-178/w002/e02",
+        "wake-209/w002/e4"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "reposition_on_support",
+      "description": "Shift an object resting on a support surface to a new position on that same support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests on a support surface at an initial position.",
+      "effect": "Object rests on the support surface at a shifted position.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-199/w002/e1",
+        "wake-152/w003/e4",
+        "wake-121/w000/e7",
+        "wake-177/w004/e5",
+        "wake-178/w003/e3",
+        "wake-178/w004/e1",
+        "wake-197/w000/e1",
+        "wake-236/w000/e1",
+        "wake-208/w000/e1",
+        "wake-208/w000/e2",
+        "wake-208/w002/e4",
+        "wake-119/w000/e2",
+        "wake-119/w000/e5",
+        "wake-119/w001/e2",
+        "wake-119/w001/e5",
+        "wake-119/w002/e2",
+        "wake-119/w002/e5",
+        "wake-119/w003/e01",
+        "wake-119/w003/e03",
+        "wake-119/w003/e05",
+        "wake-119/w003/e07",
+        "wake-119/w004/e1",
+        "wake-119/w004/e4",
+        "wake-119/w004/e7",
+        "wake-119/w005/e2",
+        "wake-119/w005/e4",
+        "wake-119/w005/e6",
+        "wake-120/w000/e3",
+        "wake-120/w000/e6",
+        "wake-120/w001/e3",
+        "wake-120/w001/e6",
+        "wake-120/w002/e3",
+        "wake-120/w002/e6",
+        "wake-120/w004/e1",
+        "wake-120/w004/e4",
+        "wake-120/w004/e7",
+        "wake-120/w005/e3",
+        "wake-092/w000/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "open",
+      "description": "Move a hinged or sliding closure of an object from a closed position to an open position.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Object is in a closed state.",
+      "effect": "Object is in an open state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-151/w000/e1",
+        "wake-151/w001/e2",
+        "wake-152/w000/e2",
+        "wake-152/w002/e1",
+        "wake-153/w000/e1",
+        "wake-153/w000/e4",
+        "wake-153/w001/e1",
+        "wake-153/w001/e4",
+        "wake-154/w000/e2",
+        "wake-154/w000/e5",
+        "wake-155/w000/e1_open_cabinet_door",
+        "wake-155/w001/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "slide_close",
+      "description": "Push or slide an open movable component along its track into a housing destination until closed.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object is in an open state and aligned with its destination housing.",
+      "effect": "Object is translated into the destination housing in a closed state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-151/w002/e2",
+        "wake-152/w000/e1",
+        "wake-152/w001/e7",
+        "wake-152/w003/e5",
+        "wake-153/w000/e3",
+        "wake-153/w000/e6",
+        "wake-153/w001/e3",
+        "wake-153/w002/e1",
+        "wake-153/w002/e4",
+        "wake-153/w003/e2",
+        "wake-153/w003/e5",
+        "wake-153/w004/e3",
+        "wake-153/w005/e2",
+        "wake-121/w001/e3",
+        "wake-122/w002/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "slide_open",
+      "description": "Pull or slide a closed movable component along its track outward from a housing source until open.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object is in a closed state within its source housing.",
+      "effect": "Object is translated outward from the source housing into an open state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-153/w002/e2",
+        "wake-153/w002/e5",
+        "wake-153/w003/e3",
+        "wake-153/w004/e1",
+        "wake-153/w004/e4",
+        "wake-153/w005/e3",
+        "wake-121/w000/e6",
+        "wake-122/w000/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "fold",
+      "description": "Fold a section of a flexible object over another section of itself on a support surface.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Flexible object rests on a support surface with an unfolded section.",
+      "effect": "The section of the object is folded over onto itself on the support surface.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-121/w000/e1",
+        "wake-121/w000/e4",
+        "wake-121/w000/e5"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "pick_reorient_and_place",
+      "description": "Lift an object from a source support, rotate it to a target orientation, and place it back onto a destination support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests on a source support in an initial orientation.",
+      "effect": "Object rests on a destination support in a rotated orientation after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-121/w000/e2",
+        "wake-178/w004/e3",
+        "wake-179/w001/e4",
+        "wake-197/w001/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "spread",
+      "description": "Lift and spread or straighten a bunched section of a flexible object on a support surface.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Flexible object rests on a support surface with a bunched or crumpled section.",
+      "effect": "The section of the object is straightened and extended on the support surface.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-121/w000/e3"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "reposition_and_flatten",
+      "description": "Reposition a flexible object on a support surface and fold or press it into a flat, aligned state.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Flexible object rests loosely or bunched on a support surface.",
+      "effect": "Object rests shifted, aligned, and flattened on the support surface in the target state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-121/w001/e2",
+        "wake-178/w003/e4"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "turn_control",
+      "description": "Rotate a mounted control knob or dial to set a connected component or device to a target state.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Control is mounted on a device in an initial state.",
+      "effect": "Control is rotated and the target component is in the target state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-221/w000/e1",
+        "wake-221/w000/e2",
+        "wake-222/w000/e1",
+        "wake-222/w001/e1",
+        "wake-222/w001/e2",
+        "wake-222/w002/e01"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "press_control",
+      "description": "Press a button or touch control on a device to transition it to a target state.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Device is in an initial state with an accessible control button.",
+      "effect": "Control button is pressed and the device transitions to the target state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-174/w000/e1",
+        "wake-174/w000/e2",
+        "wake-174/w000/e3",
+        "wake-174/w000/e4",
+        "wake-174/w000/e5",
+        "wake-174/w000/e6",
+        "wake-174/w001/e1",
+        "wake-174/w001/e2",
+        "wake-174/w001/e3",
+        "wake-174/w001/e4",
+        "wake-174/w001/e5",
+        "wake-174/w001/e6",
+        "wake-174/w001/e7",
+        "wake-174/w001/e8",
+        "wake-174/w002/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "relocate_and_close",
+      "description": "Pick a detachable cover or lid from a source support, align it onto a destination container, and press it into a closed state.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Cover rests on a source support and the destination container is open.",
+      "effect": "Cover is seated on the destination container in the target closed state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-177/w001/e2",
+        "wake-177/w003/e5",
+        "wake-178/w001/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "detach_and_lift",
+      "description": "Detach a fitted cover or closure from a source object and lift it free while holding it.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": true
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Object is seated on or attached to a source, keeping it closed.",
+      "effect": "Object is separated from the source and held free, leaving the source open.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-177/w003/e1",
+        "wake-178/w000/e1",
+        "wake-236/w002/e6"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "fold_and_compress",
+      "description": "Fold and press a flexible object downward so it fits compactly within a destination container.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Flexible object sits loosely or protrudes inside a destination container.",
+      "effect": "Object is folded and compressed compactly inside the destination container in the target state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-178/w000/e4"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "detach_and_place",
+      "description": "Detach a fitted cover or closure from a source object and place it onto a destination support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        }
+      ],
+      "precondition": "Object is fitted onto or closes a source object and the destination support is clear.",
+      "effect": "Object rests on the destination support after release, leaving the source object open.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-178/w003/e1",
+        "wake-179/w000/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "lift_tilt_and_place",
+      "description": "Lift an object from a source support, tilt it, and place it back upright onto a destination support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests upright on a source support and the destination support is clear.",
+      "effect": "Object rests upright on the destination support after being lifted and tilted.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-178/w004/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "fasten_closure",
+      "description": "Fold and press one or more latches of a cover against a destination container to secure it in a fastened state.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Cover rests on the destination container with at least one latch unfastened.",
+      "effect": "Latches of the cover are folded and fastened against the destination container in the target state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-179/w001/e5",
+        "wake-179/w001/e7"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "release_partial_support",
+      "description": "Release one supporting grip on a jointly held object so it remains supported by the remaining instrument.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Object is held and supported by multiple instruments.",
+      "effect": "One instrument releases its grip and the object remains supported by the remaining instrument in the target state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-179/w002/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "unscrew_and_remove",
+      "description": "Twist and unscrew a threaded closure from a source container and lift it free while holding it.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Threaded closure is secured on a source container, keeping it closed.",
+      "effect": "Closure is unscrewed and separated from the source container and held free in the target state, leaving the container open.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-197/w000/e2",
+        "wake-197/w000/e6",
+        "wake-236/w002/e2",
+        "wake-236/w003/e2",
+        "wake-236/w003/e5",
+        "wake-236/w004/e2",
+        "wake-236/w004/e6"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "place_and_screw",
+      "description": "Align a held threaded closure onto a destination container and twist it until screwed closed.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Threaded closure is held and the destination container opening is open and accessible.",
+      "effect": "Closure is aligned and screwed onto the destination container in the target closed state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-197/w000/e5",
+        "wake-236/w002/e1",
+        "wake-236/w003/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "screw_closed",
+      "description": "Twist a threaded closure resting on a destination container until it is fastened in a closed state.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "instrument",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Threaded closure rests aligned on top of an open destination container.",
+      "effect": "Closure is twisted onto the destination container threads and fastened in the target closed state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-197/w001/e3",
+        "wake-236/w004/e1",
+        "wake-236/w004/e5",
+        "wake-236/w005/ev5"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "relocate_and_screw",
+      "description": "Pick a threaded closure from a source support, place it onto a destination container opening, and twist it until fastened closed.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Threaded closure rests on a source support and the destination container opening is open and accessible.",
+      "effect": "Closure is seated and twisted onto the destination container in the target fastened state.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-236/w000/e2",
+        "wake-236/w001/e2",
+        "wake-236/w002/e4",
+        "wake-236/w003/e4"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "unscrew_and_place",
+      "description": "Twist and unscrew a threaded closure from a source container and place it onto a destination support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Threaded closure is secured on a source container and the destination support is clear.",
+      "effect": "Closure is unscrewed from the source container and rests on the destination support in the target state, leaving the container open.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-236/w001/e1",
+        "wake-236/w001/e3",
+        "wake-236/w005/ev1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "relocate_and_attach",
+      "description": "Pick an object from a source support, carry it to a destination object, and press it onto a mating feature until interlocked.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": true
+        }
+      ],
+      "precondition": "Object rests on a source support and the mating feature of the destination object is unobstructed.",
+      "effect": "Object is interlocked and attached onto the destination object after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-208/w000/e3",
+        "wake-208/w000/e4",
+        "wake-208/w000/e6",
+        "wake-208/w000/e7",
+        "wake-208/w001/e001",
+        "wake-209/w000/e1",
+        "wake-209/w000/e2",
+        "wake-209/w000/e3",
+        "wake-209/w000/e4",
+        "wake-209/w001/e1",
+        "wake-210/w000/e1",
+        "wake-210/w000/e2",
+        "wake-210/w000/e3",
+        "wake-210/w000/e4",
+        "wake-210/w001/e1"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "detach_and_relocate",
+      "description": "Detach an interlocked or attached object from a source object, carry it, and place it onto a destination support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "instrument",
+          "required": false
+        }
+      ],
+      "precondition": "Object is attached or interlocked onto a source object and the destination support is clear.",
+      "effect": "Object is separated from the source object and rests stably on the destination support after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-208/w001/e002",
+        "wake-208/w002/e1",
+        "wake-208/w002/e2",
+        "wake-208/w002/e3",
+        "wake-209/w001/e2",
+        "wake-209/w001/e3",
+        "wake-209/w002/e1",
+        "wake-209/w002/e2",
+        "wake-209/w002/e3",
+        "wake-210/w001/e2",
+        "wake-210/w001/e3",
+        "wake-210/w001/e4",
+        "wake-210/w001/e5"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "relocate_into_container",
+      "description": "Lift an object from a source support and place it inside a destination container.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests on a source support and the interior of the destination container is clear and large enough to hold the object.",
+      "effect": "Object rests contained within the destination container after release.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-119/w004/e2",
+        "wake-119/w004/e5",
+        "wake-119/w005/e1",
+        "wake-119/w005/e5",
+        "wake-120/w000/e1",
+        "wake-120/w000/e4",
+        "wake-120/w001/e1",
+        "wake-120/w001/e4",
+        "wake-120/w001/e7",
+        "wake-120/w002/e1",
+        "wake-120/w002/e4",
+        "wake-120/w002/e7",
+        "wake-120/w003/e2",
+        "wake-120/w003/e4",
+        "wake-120/w004/e2",
+        "wake-120/w004/e5",
+        "wake-120/w005/e1",
+        "wake-120/w005/e4"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "relocate_from_container",
+      "description": "Lift an object out of a source container and place it onto a destination support.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "source",
+          "required": true
+        },
+        {
+          "role": "destination",
+          "required": true
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Object rests inside a source container and the destination support is clear.",
+      "effect": "Object rests on the destination support after release, leaving the source container empty.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-119/w004/e3",
+        "wake-119/w004/e6",
+        "wake-119/w005/e3",
+        "wake-120/w000/e2",
+        "wake-120/w000/e5",
+        "wake-120/w001/e2",
+        "wake-120/w001/e5",
+        "wake-120/w002/e2",
+        "wake-120/w002/e5",
+        "wake-120/w003/e1",
+        "wake-120/w003/e3",
+        "wake-120/w003/e5",
+        "wake-120/w004/e3",
+        "wake-120/w004/e6",
+        "wake-120/w005/e2"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "pour",
+      "description": "Tilt a container holding a substance toward a destination to pour the substance into it.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "substance",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "direction",
+          "required": false
+        }
+      ],
+      "precondition": "Container holds a substance and is positioned near a destination opening.",
+      "effect": "Container is tilted toward the destination and the substance flows into the destination.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-092/w000/e3"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "stop_pour",
+      "description": "Tilt a pouring container back toward an upright orientation to stop a substance from flowing into a destination.",
+      "parameters": [
+        {
+          "role": "object",
+          "required": true
+        },
+        {
+          "role": "substance",
+          "required": false
+        },
+        {
+          "role": "destination",
+          "required": false
+        },
+        {
+          "role": "state",
+          "required": false
+        }
+      ],
+      "precondition": "Container holding a substance is tilted toward a destination with the substance pouring into it.",
+      "effect": "Container is tilted to the target upright state and the substance stops pouring into the destination.",
+      "origin": "vlm",
+      "supporting_events": [
+        "wake-092/w002/e1"
+      ],
+      "reviewed": false
+    }
+  ]
+}
