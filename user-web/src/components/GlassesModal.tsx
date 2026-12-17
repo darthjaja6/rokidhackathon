@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { ScanLine, Unplug, X } from 'lucide-react';
+import type { QrPairingPayload } from '../api/contract';
 import { readDesignTokens } from '../three/assetLibrary';
-import type { BountyTask, UserSession } from '../types';
+import type { BountyTask, SceneId, UserSession } from '../types';
 
 interface GlassesModalProps {
   user: UserSession;
+  currentSceneId: SceneId | null;
   pendingTask: BountyTask | null;
   onClose: () => void;
   onPair: () => void;
@@ -14,6 +16,7 @@ interface GlassesModalProps {
 
 export function GlassesModal({
   user,
+  currentSceneId,
   pendingTask,
   onClose,
   onPair,
@@ -22,11 +25,18 @@ export function GlassesModal({
   const [qrUrl, setQrUrl] = useState<string>('');
   const [qrError, setQrError] = useState<string | null>(null);
 
-  const payload = JSON.stringify({
-    protocol: 'rokid-embodied-bounty/v1',
-    email: user.email,
-    pairingToken: user.pairingToken,
-  });
+  const payload = useMemo(() => {
+    const qrData: QrPairingPayload = {
+      protocol: 'rokid-bounty/v1',
+      apiBase: window.location.origin,
+      sessionId: user.sessionId,
+      pairingToken: user.pairingToken,
+      contributorEmail: user.email,
+      activeSceneId: pendingTask?.sceneId ?? currentSceneId ?? user.activeSceneId,
+      activeTaskId: pendingTask?.id ?? user.activeTaskId,
+    };
+    return JSON.stringify(qrData);
+  }, [currentSceneId, pendingTask, user]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -41,7 +51,7 @@ export function GlassesModal({
     let active = true;
     const { groundCss, inkCss } = readDesignTokens();
     QRCode.toDataURL(payload, {
-      width: 200,
+      width: 204,
       margin: 1,
       color: { dark: groundCss, light: inkCss },
     })
@@ -61,6 +71,9 @@ export function GlassesModal({
     };
   }, [payload, user.glassesPaired]);
 
+  const linkModeLabel =
+    user.connectionMode === 'aiui_https' ? 'AIUI HTTPS · DIRECT CLOUD' : 'WI-FI APK · DIRECT CLOUD';
+
   return (
     <div className="nd-modal-backdrop" onClick={onClose}>
       <div
@@ -75,14 +88,14 @@ export function GlassesModal({
             <div className="eyebrow-row">
               <i className="mark-sq sm" />
               <span className="mono-label">
-                {user.glassesPaired ? 'HEADSET CONNECTED' : 'PAIR HEADSET'}
+                {user.glassesPaired ? 'HEADSET CONNECTED' : 'DIRECT CLOUD PAIRING'}
               </span>
             </div>
             <h2 id="glasses-modal-title" className="nd-modal-title">
               {user.glassesPaired
                 ? 'Rokid Glasses Linked'
                 : pendingTask
-                  ? 'Pair Glasses to Start Task'
+                  ? 'Scan QR on Rokid Glasses'
                   : 'Connect Rokid Glasses'}
             </h2>
           </div>
@@ -102,14 +115,15 @@ export function GlassesModal({
           <>
             <div className="nd-device-card">
               <div>
-                <span className="mono-label soft">ACTIVE DEVICE</span>
+                <span className="mono-label soft">{linkModeLabel}</span>
                 <strong className="nd-device-id">{user.glassesDevice}</strong>
               </div>
-              <span className="nd-status-badge is-ready">READY</span>
+              <span className="nd-status-badge is-ready">ONLINE</span>
             </div>
 
             <p className="nd-modal-note">
-              Tasks you claim are sent directly to your glasses display for hands-free recording.
+              Your headset uploads counter photos and segmented step clips directly to the cloud
+              server. No custom phone relay app is needed.
             </p>
 
             <button
@@ -126,8 +140,8 @@ export function GlassesModal({
           <>
             <p className="nd-modal-note">
               {pendingTask
-                ? `Scan with your Rokid Glasses camera to link your headset and send "${pendingTask.title}".`
-                : 'Scan this QR code with your Rokid Glasses camera to link your headset.'}
+                ? `Scan once with Rokid Glasses to link direct cloud upload and start "${pendingTask.title}".`
+                : 'Scan once with Rokid Glasses to link your headset directly to the cloud server.'}
             </p>
 
             <div className="nd-qr-wrap">
@@ -137,7 +151,7 @@ export function GlassesModal({
                     QR ERROR: {qrError}
                   </span>
                 ) : (
-                  qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />
+                  qrUrl && <img src={qrUrl} alt="Rokid Glasses direct-cloud pairing QR code" />
                 )}
               </div>
             </div>
@@ -149,7 +163,7 @@ export function GlassesModal({
               onClick={onPair}
             >
               <ScanLine size={16} />
-              <span>{pendingTask ? 'SIMULATE SCAN & SEND TASK' : 'SIMULATE QR SCAN'}</span>
+              <span>{pendingTask ? 'SIMULATE SCAN & START TASK' : 'SIMULATE GLASSES QR SCAN'}</span>
             </button>
           </>
         )}

@@ -1,47 +1,75 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, Check, FileVideo, RotateCcw, UploadCloud, X } from 'lucide-react';
-import { splitHudStep } from '../data/mockData';
+import {
+  computeFailedStepIndices,
+  formatStepRangeLabel,
+  splitHudStep,
+} from '../data/mockData';
 import type { BountyTask, TaskSubmission } from '../types';
+import { probeVideoFile, type ProbedVideoFile } from '../utils/probeVideoFile';
 import { useAnimatedNumber } from '../utils/useAnimatedNumber';
 
 export type VerificationStage = 'idle' | 'framing' | 'steps' | 'done_pass' | 'done_rework';
 
 interface StatusPanelProps {
   activeTask: BountyTask | null;
+  lockedTaskPayout: number | null;
+  targetStepIndices: number[];
   retryingSubmissionId: string | null;
   submissions: TaskSubmission[];
   verifyStage: VerificationStage;
   lastRewardBurst: number | null;
-  onUploadClip: (pass: boolean, customVideoUrl?: string) => void;
+  onUploadClip: (pass: boolean, customMedia?: ProbedVideoFile) => void;
+  onUploadError: (message: string) => void;
   onReworkTask: (submissionId: string, taskId: string) => void;
   onGoToBounties: () => void;
 }
 
 export function StatusPanel({
   activeTask,
+  lockedTaskPayout,
+  targetStepIndices,
   retryingSubmissionId,
   submissions,
   verifyStage,
   lastRewardBurst,
   onUploadClip,
+  onUploadError,
   onReworkTask,
   onGoToBounties,
 }: StatusPanelProps) {
   const videoInputRef = useRef<HTMLInputElement | null>(null);
+  const [probingUpload, setProbingUpload] = useState<boolean>(false);
 
   const readyItems = submissions.filter((s) => s.dataStatus === 'READY');
   const scoredReady = readyItems.filter((s) => s.score !== null);
   const totalEarned = readyItems.reduce((sum, item) => sum + item.payout, 0);
   const animatedEarned = useAnimatedNumber(totalEarned);
 
-  const avgScore =
+  const avgScoreLabel =
     scoredReady.length > 0
-      ? Math.round(
+      ? `${Math.round(
           scoredReady.reduce((acc, item) => acc + (item.score ?? 0), 0) / scoredReady.length
-        )
-      : 96;
+        )}/100`
+      : '—';
 
-  const isBusy = verifyStage === 'framing' || verifyStage === 'steps';
+  const isBusy = probingUpload || verifyStage === 'framing' || verifyStage === 'steps';
+  const isPartialRework = Boolean(retryingSubmissionId) && targetStepIndices.length < 3;
+  const activePayout = lockedTaskPayout ?? activeTask?.payout ?? 0;
+
+  async function handleFileChange(file: File | undefined) {
+    if (!file) return;
+    setProbingUpload(true);
+    try {
+      const probed = await probeVideoFile(file);
+      onUploadClip(true, probed);
+    } catch (err) {
+      onUploadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setProbingUpload(false);
+      if (videoInputRef.current) videoInputRef.current.value = '';
+    }
+  }
 
   return (
     <section className="app-panel-wrap" aria-label="My Status">
@@ -54,20 +82,32 @@ export function StatusPanel({
                   <i className="mark-sq" />
                   <span className="mono-label">
                     {retryingSubmissionId
-                      ? 'REWORK GUIDANCE ON ROKID GLASSES'
-                      : 'ACTIVE GUIDANCE ON ROKID GLASSES'}
+                      ? `PARTIAL REWORK ON ROKID GLASSES · ${formatStepRangeLabel(targetStepIndices)}`
+                      : 'ACTIVE GUIDANCE ON ROKID GLASSES · 3 SEGMENTED STEPS'}
                   </span>
                 </div>
                 <h1 className="nd-cockpit-title">
                   {activeTask.title}{' '}
-                  <span className="mono-pay-inline">${activeTask.payout.toFixed(2)}</span>
+                  <span className="mono-pay-inline">${activePayout.toFixed(2)}</span>
                 </h1>
                 <div className="nd-cockpit-steps">
-                  {activeTask.hudSteps.map((raw) => {
+                  {activeTask.hudSteps.map((raw, idx) => {
                     const { num, text } = splitHudStep(raw);
+                    const isTargeted = targetStepIndices.includes(idx);
                     return (
-                      <span key={raw} className="nd-cockpit-step">
-                        <b className="nd-idx is-accent">{num}</b> {text}
+                      <span
+                        key={raw}
+                        className={`nd-cockpit-step ${isTargeted ? 'is-target' : 'is-kept'}`}
+                      >
+                        {isTargeted ? (
+                          <b className="nd-idx is-accent">{num}</b>
+                        ) : (
+                          <span className="nd-step-kept-tag">
+                            <Check size={11} />
+                            <span>{num} KEPT</span>
+                          </span>
+                        )}
+                        <span>{text}</span>
                       </span>
                     );
                   })}
@@ -81,11 +121,7 @@ export function StatusPanel({
                   accept="video/*"
                   className="sr-only-input"
                   onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const blobUrl = URL.createObjectURL(file);
-                    e.target.value = '';
-                    onUploadClip(true, blobUrl);
+                    void handleFileChange(e.target.files?.[0]);
                   }}
                 />
 
@@ -97,7 +133,7 @@ export function StatusPanel({
                   onClick={() => onUploadClip(true)}
                 >
                   <UploadCloud size={16} />
-                  <span>DEMO UPLOAD (PASS)</span>
+                  <span>{isPartialRework ? 'SUBMIT REWORK (PASS)' : 'SIMULATE GLASSES UPLOAD (PASS)'}</span>
                 </button>
 
                 <button
@@ -107,7 +143,7 @@ export function StatusPanel({
                   disabled={isBusy}
                   onClick={() => onUploadClip(false)}
                 >
-                  <span>DEMO REWORK</span>
+                  <span>SIMULATE STEP REWORK</span>
                 </button>
 
                 <button
@@ -118,7 +154,7 @@ export function StatusPanel({
                   onClick={() => videoInputRef.current?.click()}
                 >
                   <FileVideo size={14} />
-                  <span>UPLOAD VIDEO</span>
+                  <span>UPLOAD MP4</span>
                 </button>
               </div>
             </div>
@@ -130,7 +166,7 @@ export function StatusPanel({
                 className={`nd-gate-step ${verifyStage === 'framing' ? 'is-active' : 'is-done'}`}
               >
                 {verifyStage === 'framing' && <i className="mark-sq sm" />}
-                <span>01 · HANDS &amp; SETUP FRAME</span>
+                <span>01 · IMU &amp; COUNTER FRAMING</span>
               </div>
               <div
                 className={`nd-gate-step ${
@@ -144,10 +180,10 @@ export function StatusPanel({
                 }`}
               >
                 {verifyStage === 'steps' && <i className="mark-sq sm" />}
-                <span>02 · TASK STEP EVALUATION</span>
+                <span>02 · VLM SEGMENTED STEP CHECK</span>
               </div>
               <div className={`nd-gate-step ${verifyStage === 'done_pass' ? 'is-done' : ''}`}>
-                <span>03 · SCORE &amp; SETTLEMENT</span>
+                <span>03 · PAYOUT SETTLEMENT</span>
               </div>
             </div>
           )}
@@ -166,13 +202,13 @@ export function StatusPanel({
         </div>
 
         <div className="nd-kpi-card">
-          <span className="mono-label soft">VERIFIED CLIPS</span>
+          <span className="mono-label soft">PAID CLIPS</span>
           <b className="nd-kpi-val">{readyItems.length}</b>
         </div>
 
         <div className="nd-kpi-card">
           <span className="mono-label soft">AVG QUALITY SCORE</span>
-          <b className="nd-kpi-val">{avgScore}/100</b>
+          <b className="nd-kpi-val">{avgScoreLabel}</b>
         </div>
       </div>
 
@@ -196,6 +232,8 @@ export function StatusPanel({
           const isChecking = sub.dataStatus === 'CHECKING';
           const isReady = sub.dataStatus === 'READY';
           const isRetryingThis = retryingSubmissionId === sub.id;
+          const failedIndices = computeFailedStepIndices(sub.stepChecks);
+          const reworkLabel = `REWORK ${formatStepRangeLabel(failedIndices)}`;
 
           return (
             <article key={sub.id} id={`data-row-${sub.id}`} className="nd-sub-row">
@@ -254,20 +292,23 @@ export function StatusPanel({
                 {isReady ? (
                   <b>+${sub.payout.toFixed(2)}</b>
                 ) : isChecking ? (
-                  <span className="mono-label soft">${sub.payout.toFixed(2)}</span>
+                  <span className="mono-label soft">${sub.lockedPayout.toFixed(2)}</span>
                 ) : isRetryingThis ? (
                   <span className="mono-label">ON GLASSES</span>
                 ) : (
-                  <button
-                    type="button"
-                    id={`rework-task-btn-${sub.id}`}
-                    className="btn-outline-sharp sm"
-                    disabled={isBusy}
-                    onClick={() => onReworkTask(sub.id, sub.taskId)}
-                  >
-                    <RotateCcw size={13} />
-                    <span>REWORK</span>
-                  </button>
+                  <div className="nd-rework-col">
+                    <span className="mono-label soft">${sub.lockedPayout.toFixed(2)} LOCKED</span>
+                    <button
+                      type="button"
+                      id={`rework-task-btn-${sub.id}`}
+                      className="btn-outline-sharp sm"
+                      disabled={isBusy}
+                      onClick={() => onReworkTask(sub.id, sub.taskId)}
+                    >
+                      <RotateCcw size={13} />
+                      <span>{reworkLabel}</span>
+                    </button>
+                  </div>
                 )}
               </div>
             </article>

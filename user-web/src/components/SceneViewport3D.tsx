@@ -21,7 +21,13 @@ import {
   setupStudioLighting,
 } from '../three/assetLibrary';
 import { isTaskMatchedByProps, splitHudStep } from '../data/mockData';
-import type { BountyTask, SceneId, SceneSector, SceneStation } from '../types';
+import type {
+  BountyTask,
+  CapturedSceneSetup,
+  SceneId,
+  SceneSector,
+  SceneStation,
+} from '../types';
 
 interface PinOverlay {
   id: string;
@@ -33,15 +39,15 @@ interface PinOverlay {
   kind: 'sector' | 'station';
 }
 
-interface CapturedSceneSetup {
-  presetId: string | null;
-  photoUrl: string;
-  props: string[];
-}
-
 interface SceneViewport3DProps {
   sectors: SceneSector[];
   bounties: BountyTask[];
+  sceneSetups: Partial<Record<SceneId, CapturedSceneSetup>>;
+  onUpdateSceneSetups: (
+    updater: (
+      prev: Partial<Record<SceneId, CapturedSceneSetup>>
+    ) => Partial<Record<SceneId, CapturedSceneSetup>>
+  ) => void;
   activeTaskId: string | null;
   isPreviewMode: boolean;
   isModalOpen: boolean;
@@ -95,6 +101,8 @@ function computeCameraPose(
 export function SceneViewport3D({
   sectors,
   bounties,
+  sceneSetups,
+  onUpdateSceneSetups,
   activeTaskId,
   isPreviewMode,
   isModalOpen,
@@ -115,7 +123,6 @@ export function SceneViewport3D({
   const drawerRef = useRef<HTMLElement | null>(null);
   const hudTlRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-  const createdBlobUrlsRef = useRef<string[]>([]);
   const pinElsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const buildSeqRef = useRef<number>(0);
   const selectedStationIdRef = useRef<string | null>(selectedStationId);
@@ -125,19 +132,11 @@ export function SceneViewport3D({
   >(new Map());
 
   const [hoveredSectorId, setHoveredSectorId] = useState<string | null>(null);
-  const [sceneSetups, setSceneSetups] = useState<Partial<Record<SceneId, CapturedSceneSetup>>>({});
 
   const [aspect, setAspect] = useState<number>(1.7);
   const [isLoadingModels, setIsLoadingModels] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState<number>(0);
-
-  useEffect(() => {
-    return () => {
-      createdBlobUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
-      createdBlobUrlsRef.current = [];
-    };
-  }, []);
 
   const activeSectors = useMemo(
     () => sectors.filter((s) => s.status === 'ACTIVE'),
@@ -744,7 +743,7 @@ export function SceneViewport3D({
     if (!preset) return;
     onTapSound();
     onSetDrawerOpen(true);
-    setSceneSetups((prev) => ({
+    onUpdateSceneSetups((prev) => ({
       ...prev,
       [scene.id]: {
         presetId: preset.id,
@@ -756,23 +755,43 @@ export function SceneViewport3D({
 
   function handleUploadedPhoto(scene: SceneSector, file: File) {
     onTapSound();
-    const url = URL.createObjectURL(file);
-    createdBlobUrlsRef.current.push(url);
     const defaultProps = scene.setupPresets?.[0]?.detectedProps ?? allSceneProps.slice(0, 4);
-    onSetDrawerOpen(true);
-    setSceneSetups((prev) => ({
-      ...prev,
-      [scene.id]: {
-        presetId: null,
-        photoUrl: url,
-        props: [...defaultProps],
-      },
-    }));
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1024;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      URL.revokeObjectURL(objectUrl);
+      if (!ctx) {
+        onLockedNotice('Could not process uploaded photo');
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compactJpeg = canvas.toDataURL('image/jpeg', 0.82);
+      onSetDrawerOpen(true);
+      onUpdateSceneSetups((prev) => ({
+        ...prev,
+        [scene.id]: {
+          presetId: null,
+          photoUrl: compactJpeg,
+          props: [...defaultProps],
+        },
+      }));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      onLockedNotice('Could not decode image — please choose a valid JPEG, PNG, or WebP photo');
+    };
+    img.src = objectUrl;
   }
 
   function toggleSetupProp(sceneId: SceneId, propName: string) {
     onTapSound();
-    setSceneSetups((prev) => {
+    onUpdateSceneSetups((prev) => {
       const cur = prev[sceneId];
       if (!cur) return prev;
       const exists = cur.props.includes(propName);
@@ -788,7 +807,7 @@ export function SceneViewport3D({
 
   function clearSceneSetup(sceneId: SceneId) {
     onTapSound();
-    setSceneSetups((prev) => {
+    onUpdateSceneSetups((prev) => {
       const next = { ...prev };
       delete next[sceneId];
       return next;

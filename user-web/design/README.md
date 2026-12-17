@@ -14,7 +14,8 @@ Rokid Bounty 是面向 Rokid 智能眼镜用户的众包具身智能数据平台
 | `design/assets/{A,B,C,D}/` | 四套候选方向评审用锁色实拍位图（共 24 张） | 已就绪 |
 | `design/tools/board.py` | 零外部依赖的 Python 生成器，输出洞察页、对比板与定稿变量文件 | 已就绪 |
 | `design/tools/contrast.py` | WCAG 2.x 色彩对比度自动校验脚本（正文对比度硬性要求 ≥ 4.5） | 已就绪 |
-| `design/spec/tokens.css` | 锁定 `Night Deck` 后的唯一样式变量源（由 `src/main.tsx` 直接引用） | 已锁定 |
+| `design/spec/tokens.css` | 锁定 `Night Deck` 后的唯一样式变量源（由 `src/index.css` 直接引用） | 已锁定 |
+| `design/STYLE-admin.md` | 内部后处理与技能索引台（`/admin`）多技能分类色板与低文字密度差异规范 | 已就绪 |
 | `design/spec/spec.html` | `Night Deck` 组件状态与视觉规范定稿页（同步发布至 `public/design/spec/spec.html`） | 已锁定 |
 | `public/design/boards/` | 四方向静态对比评审页归档 | 已生成 |
 
@@ -34,3 +35,9 @@ python3 design/tools/board.py boards   design/directions.json -o public/design/b
 # 3. 更新定稿规范页（tokens.css 已锁定为唯一变量源）
 python3 design/tools/board.py lock design/directions.json --key A -o design/spec
 ```
+
+## 轮次记录
+
+- **2026-12-06**：选定并锁定方向 A `Night Deck`，产出 `design/spec/tokens.css` 与 `design/spec/spec.html`（生成评审图 24 张）。
+- **2026-12-11**：按用户对 `/admin` 后处理台的评审意见，大幅压减页面文字密度，并在 `tokens.css` 与 `design/STYLE-admin.md` 中新增 12 色高对比分类技能色板与三阶段语义色，突出视频下方「视频切片 → 技能」可视化（新增生成图 0 张）。
+

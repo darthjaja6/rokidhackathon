@@ -1,4 +1,5 @@
 /* Night Deck Application Stylesheet — consumes color, typography, spacing, and line tokens from design/spec/tokens.css */
+@import '../design/spec/tokens.css';
 
 *,
 *::before,
@@ -27,6 +28,11 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
 img {
@@ -506,36 +512,6 @@ img {
 .nd-dev-pill:hover {
   border-color: var(--ink);
   color: var(--ink);
-}
-
-.nd-admin-btn {
-  height: 34px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--ground);
-  border: var(--hair) dashed var(--hairline);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: 0.1em;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.nd-admin-btn:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.nd-admin-btn.is-on {
-  background: var(--ground-alt);
-  border: var(--hair) dashed var(--accent);
-  color: var(--ink);
-  font-weight: 600;
 }
 
 .nd-exit-btn {
@@ -1569,8 +1545,29 @@ img {
 
 .nd-cockpit-step {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
+}
+
+.nd-cockpit-step.is-target {
+  color: var(--ink);
+}
+
+.nd-cockpit-step.is-kept {
+  opacity: 0.62;
+}
+
+.nd-step-kept-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
 }
 
 .nd-cockpit-btns {
@@ -1678,7 +1675,7 @@ img {
 
 .nd-sub-row {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto 120px;
+  grid-template-columns: 112px minmax(0, 1fr) auto auto;
   gap: var(--space-2);
   align-items: center;
   padding: 10px 16px;
@@ -1753,6 +1750,13 @@ img {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-md);
+}
+
+.nd-rework-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 
 /* ───────── Scene Leaderboard & Champion Video Showcase ───────── */
@@ -1882,46 +1886,9 @@ img {
   line-height: 1.1;
 }
 
-/* ───────── Internal Dataset Dimension-Gap Admin Wireframe ───────── */
+/* ───────── Internal Desktop Admin & Live Stage Console (/admin) ───────── */
 .wf-shell {
   gap: 18px;
-}
-
-.wf-banner {
-  padding: 18px 22px;
-  background: var(--ground-alt);
-  border: var(--hair) dashed var(--ink-soft);
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.wf-badge {
-  padding: 2px 8px;
-  border: var(--hair) dashed var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: 0.1em;
-  color: var(--ink);
-}
-
-.wf-title {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-display);
-  text-transform: var(--case-display);
-  line-height: var(--leading-tight);
-  margin-top: 6px;
-}
-
-.wf-sub {
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-  max-width: 48rem;
-  margin-top: 6px;
-  line-height: var(--leading-snug);
 }
 
 .wf-kpi-strip {
@@ -1932,8 +1899,8 @@ img {
 
 .wf-kpi-cell {
   padding: 14px 16px;
-  background: var(--ground);
-  border: var(--hair) dashed var(--hairline);
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1955,8 +1922,8 @@ img {
 
 .wf-panel {
   padding: 16px;
-  background: color-mix(in srgb, var(--ground-alt) 72%, var(--ground));
-  border: var(--hair) dashed var(--hairline);
+  background: color-mix(in srgb, var(--ground-alt) 78%, var(--ground));
+  border: var(--hair) solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1964,7 +1931,7 @@ img {
 
 .wf-panel-head {
   padding-bottom: 10px;
-  border-bottom: var(--hair) dashed var(--hairline);
+  border-bottom: var(--hair) solid var(--hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1983,7 +1950,7 @@ img {
   width: 100%;
   padding: 13px 15px;
   background: var(--ground);
-  border: var(--hair) dashed var(--hairline);
+  border: var(--hair) solid var(--hairline);
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -2059,20 +2026,11 @@ img {
   background: var(--accent);
 }
 
-.wf-placeholder-slot {
-  padding: 14px;
-  border: var(--hair) dashed var(--hairline);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  color: var(--ink-soft);
-  text-align: center;
-}
-
 .wf-bridge-note {
   padding: 12px 14px;
   background: var(--ground);
-  border: var(--hair) dashed var(--hairline);
+  border: var(--hair) solid var(--hairline);
+  border-left: var(--rule) solid var(--accent);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2087,7 +2045,7 @@ img {
 .wf-task-card {
   padding: 13px 15px;
   background: var(--ground);
-  border: var(--hair) dashed var(--hairline);
+  border: var(--hair) solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2114,10 +2072,15 @@ img {
 
 .wf-prop-chip {
   padding: 2px 8px;
-  border: var(--hair) dashed var(--hairline);
+  border: var(--hair) solid var(--hairline);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--ink-soft);
+}
+
+.wf-prop-chip.is-detected {
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .wf-task-actions {
@@ -2125,6 +2088,1258 @@ img {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 2px;
+}
+
+.admin-telemetry-block {
+  padding: 12px 14px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-setup-shot {
+  position: relative;
+  width: 100%;
+  height: 156px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  overflow: hidden;
+}
+
+.admin-setup-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-empty-box {
+  padding: 14px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: var(--leading-snug);
+}
+
+.admin-active-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drawer-step-row.is-kept-row {
+  opacity: 0.6;
+}
+
+.admin-api-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-api-row {
+  padding: 7px 10px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-api-route {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink);
+}
+
+.admin-pipeline-foot {
+  padding-top: 8px;
+  border-top: var(--hair) solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ───────── Post-Processing Intelligence Views (01 GRID · 02 DETAIL · 03 GROWTH · 04 STATS) ───────── */
+.pdi-view-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pdi-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-bottom: 12px;
+  border-bottom: var(--hair) solid var(--hairline);
+}
+
+.pdi-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pdi-section-title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-md);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-transform: var(--case-display);
+}
+
+.pdi-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.pdi-loading-panel {
+  padding: 24px 18px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdi-error-banner {
+  padding: 10px 14px;
+  background: var(--ground-alt);
+  border: var(--rule) solid var(--ink);
+  border-left-color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Shared Colored Skill Dots & Tags */
+.pdi-skill-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--skill-c, var(--ink));
+  flex: none;
+}
+
+.pdi-skill-dot.lg {
+  width: 9px;
+  height: 9px;
+}
+
+.pdi-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: color-mix(in srgb, var(--skill-c, var(--ink-soft)) 13%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c, var(--hairline)) 52%, var(--hairline));
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--skill-c, var(--ink));
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdi-skill-tag.is-more {
+  background: var(--ground);
+  border-color: var(--hairline);
+  color: var(--ink-soft);
+}
+
+/* 01 · Clean Visual Video Grid */
+.pdi-grid-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pdi-grid-toolbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pdi-video-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pdi-video-card {
+  width: 100%;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  border-radius: var(--radius);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pdi-video-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.pdi-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ground);
+  border-bottom: var(--hair) solid var(--hairline);
+  overflow: hidden;
+}
+
+.pdi-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pdi-card-badge-tl,
+.pdi-card-badge-br {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: color-mix(in srgb, var(--ground) 86%, transparent);
+  backdrop-filter: blur(6px);
+  border: var(--hair) solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.pdi-card-badge-tl {
+  top: 7px;
+  left: 7px;
+}
+
+.pdi-card-badge-br {
+  right: 7px;
+  bottom: 10px;
+}
+
+.pdi-card-mini-timeline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  z-index: 3;
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+}
+
+.pdi-card-mini-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  opacity: 0.92;
+}
+
+.pdi-card-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pdi-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdi-skill-pill-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* 02 · Video Detail — Prominent Multi-Color Below-Video Slice -> Skill Visualizer */
+.pdi-detail-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-detail-nav-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pdi-ep-select-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pdi-episode-select {
+  height: 32px;
+  max-width: min(420px, calc(100vw - 116px));
+  padding: 0 10px;
+  background: var(--ground-alt);
+  color: var(--ink);
+  border: var(--hair) solid var(--hairline);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+}
+
+.pdi-episode-select:focus {
+  outline: var(--hair) solid var(--accent);
+}
+
+.pdi-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.pdi-detail-left,
+.pdi-detail-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pdi-player-card {
+  gap: 10px;
+}
+
+.pdi-player-viewport {
+  position: relative;
+  width: 100%;
+}
+
+.pdi-player-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 410px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pdi-video-poster-underlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--ground);
+  z-index: 1;
+}
+
+.pdi-video-poster-underlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pdi-video-el {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+.pdi-hud-tl,
+.pdi-hud-tr {
+  position: absolute;
+  top: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  background: color-mix(in srgb, var(--ground) 86%, transparent);
+  backdrop-filter: blur(8px);
+  border: var(--hair) solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.pdi-hud-tl {
+  left: 10px;
+  border-color: color-mix(in srgb, var(--skill-c, var(--ink)) 65%, var(--hairline));
+}
+
+.pdi-hud-skill {
+  color: var(--skill-c, var(--ink));
+  font-weight: 700;
+}
+
+.pdi-hud-tr {
+  right: 10px;
+  color: var(--ink-soft);
+}
+
+.pdi-phase-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--ink-soft);
+}
+
+.pdi-hud-tr.is-pre {
+  border-color: var(--phase-pre);
+  color: var(--phase-pre);
+}
+
+.pdi-hud-tr.is-pre .pdi-phase-dot {
+  background: var(--phase-pre);
+}
+
+.pdi-hud-tr.is-act {
+  border-color: var(--phase-act);
+  color: var(--phase-act);
+}
+
+.pdi-hud-tr.is-act .pdi-phase-dot {
+  background: var(--phase-act);
+}
+
+.pdi-hud-tr.is-post {
+  border-color: var(--phase-post);
+  color: var(--phase-post);
+}
+
+.pdi-hud-tr.is-post .pdi-phase-dot {
+  background: var(--phase-post);
+}
+
+.pdi-hud-caption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border: var(--hair) solid var(--hairline);
+  border-left: var(--rule) solid var(--skill-c, var(--accent));
+  pointer-events: none;
+}
+
+.pdi-hud-caption p {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdi-choice-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border: var(--hair) solid var(--hairline);
+  background: var(--ground);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.pdi-choice-tag.is-create {
+  border-color: var(--choice-create);
+  color: var(--choice-create);
+}
+
+.pdi-transport-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-transport-btns,
+.pdi-transport-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdi-speed-pills {
+  display: inline-flex;
+  border: var(--hair) solid var(--hairline);
+  background: var(--ground);
+}
+
+.pdi-speed-btn {
+  height: 30px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-soft);
+}
+
+.pdi-speed-btn.is-on {
+  background: var(--ground-alt);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pdi-clock-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  color: var(--ink);
+  padding-left: 4px;
+}
+
+/* ─── HERO BELOW-VIDEO SLICE -> SKILL VISUALIZER ─── */
+.pdi-below-video-stage {
+  padding: 12px 13px;
+  background: var(--ground);
+  border: var(--hair) solid var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pdi-ep-skill-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-ep-skill-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdi-ep-skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: color-mix(in srgb, var(--skill-c) 12%, var(--ground-alt));
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c) 45%, var(--hairline));
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--skill-c);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.pdi-ep-skill-chip:hover,
+.pdi-ep-skill-chip.is-current {
+  background: color-mix(in srgb, var(--skill-c) 26%, var(--ground-alt));
+  border-color: var(--skill-c);
+}
+
+.pdi-ep-skill-chip code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.pdi-chip-count {
+  color: var(--ink-soft);
+}
+
+.pdi-ruler-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  padding: 0 2px;
+}
+
+.pdi-timeline-track {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.pdi-timeline-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: var(--hairline);
+  pointer-events: none;
+}
+
+.pdi-timeline-seg {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  background: color-mix(in srgb, var(--skill-c) 38%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c) 88%, var(--hairline));
+  border-top: 3px solid var(--skill-c);
+  overflow: hidden;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.pdi-timeline-seg.is-create::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  background: var(--choice-create);
+  pointer-events: none;
+}
+
+.pdi-timeline-seg.is-dimmed {
+  opacity: 0.2;
+}
+
+.pdi-timeline-seg.is-active {
+  background: color-mix(in srgb, var(--skill-c) 54%, var(--ground));
+  border-color: var(--ink);
+  border-top: 3px solid var(--ink);
+  box-shadow:
+    0 0 0 1px var(--skill-c),
+    0 0 14px color-mix(in srgb, var(--skill-c) 52%, transparent);
+  z-index: 3;
+}
+
+.pdi-seg-label {
+  display: block;
+  padding: 3px 6px 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.pdi-seg-phase {
+  position: absolute;
+  bottom: 0;
+  height: 6px;
+  pointer-events: none;
+}
+
+.pdi-seg-phase.is-pre {
+  background: var(--phase-pre);
+}
+
+.pdi-seg-phase.is-act {
+  background: var(--phase-act);
+}
+
+.pdi-seg-phase.is-post {
+  background: var(--phase-post);
+}
+
+.pdi-playhead {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 8px var(--ink);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.pdi-playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+}
+
+.pdi-scrubber-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-phase-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-soft);
+}
+
+.pdi-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pdi-key-item i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+}
+
+.pdi-key-item.is-pre i {
+  background: var(--phase-pre);
+}
+
+.pdi-key-item.is-act i {
+  background: var(--phase-act);
+}
+
+.pdi-key-item.is-post i {
+  background: var(--phase-post);
+}
+
+.pdi-key-item.is-create i {
+  background: var(--choice-create);
+}
+
+/* Horizontal Auto-Scrolling Slice -> Skill Feed Strip */
+.pdi-feed-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 1px 4px;
+  border-top: var(--hair) solid var(--hairline);
+  scroll-behavior: smooth;
+}
+
+.pdi-feed-pill {
+  flex: 0 0 auto;
+  min-width: 224px;
+  max-width: 268px;
+  padding: 8px 10px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  border-left: 3px solid var(--skill-c, var(--ink-soft));
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.pdi-feed-pill:hover {
+  border-color: var(--skill-c, var(--ink));
+}
+
+.pdi-feed-pill.is-past {
+  opacity: 0.6;
+}
+
+.pdi-feed-pill.is-dimmed {
+  opacity: 0.25;
+}
+
+.pdi-feed-pill.is-active {
+  opacity: 1;
+  background: color-mix(in srgb, var(--skill-c) 18%, var(--ground-alt));
+  border-color: var(--skill-c);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--skill-c) 26%, transparent);
+}
+
+.pdi-feed-pill-top,
+.pdi-feed-pill-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pdi-feed-idx {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.pdi-feed-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--skill-c);
+}
+
+.pdi-feed-skill code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdi-feed-pill-target {
+  font-size: var(--text-2xs);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdi-feed-pill.is-active .pdi-feed-pill-target {
+  color: var(--ink);
+}
+
+.pdi-gain-chip,
+.pdi-delta-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  background: var(--ground);
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c, var(--accent)) 55%, var(--hairline));
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--skill-c, var(--accent));
+  font-weight: 700;
+  flex: none;
+}
+
+/* Right Column: Unified Visual Skill Grounding & Live 3-Phase Inspector */
+.pdi-exp-panel {
+  gap: 12px;
+}
+
+.pdi-exp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: var(--hair) solid var(--hairline);
+}
+
+.pdi-exp-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pdi-exp-transfer {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+  color: var(--ink);
+}
+
+.pdi-skill-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  background: color-mix(in srgb, var(--skill-c) 16%, var(--ground));
+  border: var(--hair) solid var(--skill-c);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--skill-c);
+}
+
+.pdi-skill-hero-badge.is-create {
+  border-color: var(--choice-create);
+}
+
+.pdi-hero-choice {
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--ink) 12%, var(--ground));
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.pdi-skill-hero-badge.is-create .pdi-hero-choice {
+  background: color-mix(in srgb, var(--choice-create) 25%, var(--ground));
+  color: var(--choice-create);
+}
+
+/* Visual Skill Readiness Lift Meter */
+.pdi-lift-meter {
+  padding: 10px 12px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  border-left: 3px solid var(--skill-c);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pdi-lift-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-readiness-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pdi-dual-bar-track {
+  width: 100%;
+  height: 8px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  overflow: hidden;
+}
+
+.pdi-dual-bar-prior {
+  height: 100%;
+  background: color-mix(in srgb, var(--skill-c, var(--ink-soft)) 36%, var(--ground-alt));
+}
+
+.pdi-dual-bar-delta {
+  height: 100%;
+  background: var(--skill-c, var(--accent));
+}
+
+.pdi-lift-gain-line {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--ink-soft);
+}
+
+/* Animated 3-Phase Pre -> Action -> Post Cards */
+.pdi-phase-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pdi-phase-card {
+  width: 100%;
+  padding: 9px 11px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.54;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pdi-phase-card:hover {
+  opacity: 0.88;
+  border-color: var(--ink-soft);
+}
+
+.pdi-phase-card.is-done {
+  opacity: 0.82;
+}
+
+.pdi-phase-card.is-lit {
+  opacity: 1;
+  transform: translateX(2px);
+  background: color-mix(in srgb, var(--ground-alt) 85%, var(--ground));
+}
+
+.pdi-phase-card.is-lit.is-pre {
+  border-color: var(--phase-pre);
+  border-left: 3px solid var(--phase-pre);
+}
+
+.pdi-phase-card.is-lit.is-act {
+  border-color: var(--phase-act);
+  border-left: 3px solid var(--phase-act);
+}
+
+.pdi-phase-card.is-lit.is-post {
+  border-color: var(--phase-post);
+  border-left: 3px solid var(--phase-post);
+}
+
+.pdi-phase-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pdi-phase-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.pdi-phase-title.is-pre {
+  color: var(--phase-pre);
+}
+
+.pdi-phase-title.is-act {
+  color: var(--phase-act);
+}
+
+.pdi-phase-title.is-post {
+  color: var(--phase-post);
+}
+
+.pdi-phase-card p {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--ink);
+}
+
+/* Compact Role Chips & Color-Coded Physical Badges */
+.pdi-grounding-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: var(--hair) solid var(--hairline);
+}
+
+.pdi-role-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdi-role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  font-size: var(--text-xs);
+  color: var(--ink);
+}
+
+.pdi-role-chip b {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--skill-c, var(--phase-pre));
+  text-transform: uppercase;
+}
+
+.pdi-prop-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pdi-prop-compact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 9px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.pdi-prop-badge,
+.pdi-epistemic-badge {
+  flex: none;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pdi-prop-badge.is-contact_region {
+  background: color-mix(in srgb, var(--prop-contact) 16%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--prop-contact) 45%, var(--hairline));
+  color: var(--prop-contact);
+}
+
+.pdi-prop-badge.is-relation {
+  background: color-mix(in srgb, var(--prop-relation) 16%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--prop-relation) 45%, var(--hairline));
+  color: var(--prop-relation);
+}
+
+.pdi-prop-badge.is-affordance {
+  background: color-mix(in srgb, var(--prop-affordance) 16%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--prop-affordance) 45%, var(--hairline));
+  color: var(--prop-affordance);
+}
+
+.pdi-prop-badge.is-constraint {
+  background: color-mix(in srgb, var(--prop-constraint) 16%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--prop-constraint) 45%, var(--hairline));
+  color: var(--prop-constraint);
+}
+
+.pdi-epistemic-badge.is-observed {
+  background: color-mix(in srgb, var(--epistemic-obs) 15%, var(--ground));
+  color: var(--epistemic-obs);
+}
+
+.pdi-epistemic-badge.is-inferred {
+  background: color-mix(in srgb, var(--epistemic-inf) 15%, var(--ground));
+  color: var(--epistemic-inf);
+}
+
+.pdi-prop-compact-text {
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Bottom Compact Cross-Video Skill Library Ribbon */
+.pdi-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 7px;
+}
+
+.pdi-lib-chip {
+  padding: 7px 10px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.pdi-lib-chip:hover {
+  border-color: var(--skill-c, var(--ink));
+}
+
+.pdi-lib-chip.is-current {
+  background: color-mix(in srgb, var(--skill-c) 16%, var(--ground-alt));
+  border-color: var(--skill-c);
+}
+
+.pdi-lib-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pdi-lib-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pdi-lib-chip code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--skill-c, var(--ink));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdi-lib-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--ground-alt);
+  overflow: hidden;
+}
+
+.pdi-lib-bar span {
+  display: block;
+  height: 100%;
+  background: var(--skill-c, var(--ink));
 }
 
 /* ───────── Modals & Toast ───────── */
@@ -2248,16 +3463,52 @@ img {
   .nd-tab {
     padding: 0 10px;
   }
+
+  .pdi-video-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 980px) {
+  .is-admin-shell .nd-topbar {
+    height: auto;
+    padding: 8px 0;
+  }
+
+  .is-admin-shell .nd-topbar-inner {
+    height: auto;
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+  }
+
+  .is-admin-shell .nd-tabs {
+    grid-column: 1 / -1;
+    order: 3;
+    justify-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .is-admin-shell .nd-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 8px;
+  }
+
+  .is-admin-shell .nd-dev-pill {
+    display: none;
+  }
+
   .lb-grid,
-  .wf-main-grid {
+  .wf-main-grid,
+  .pdi-detail-grid {
     grid-template-columns: 1fr;
   }
 
+  .pdi-video-grid,
   .wf-kpi-strip {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .vault-split-shell {
@@ -2277,7 +3528,7 @@ img {
 }
 
 @media (max-width: 860px) {
-  .nd-app-shell {
+  .nd-app-shell:not(.is-admin-shell) {
     padding-bottom: var(--mobile-dock-h);
   }
 
@@ -2287,7 +3538,7 @@ img {
     overflow: visible;
   }
 
-  .nd-topbar-inner {
+  .nd-app-shell:not(.is-admin-shell) .nd-topbar-inner {
     grid-template-columns: 1fr auto;
     padding: 0 10px;
     gap: 6px;
@@ -2301,14 +3552,12 @@ img {
     gap: 4px;
   }
 
-  .nd-tabs,
-  .nd-dev-device-desktop,
-  .nd-admin-label {
+  .nd-app-shell:not(.is-admin-shell) .nd-tabs,
+  .nd-dev-device-desktop {
     display: none;
   }
 
   .nd-dev-pill,
-  .nd-admin-btn,
   .nd-exit-btn {
     padding: 0 7px;
   }
@@ -2393,6 +3642,10 @@ img {
     text-align: left;
   }
 
+  .nd-rework-col {
+    align-items: flex-start;
+  }
+
   .vault-split-shell {
     height: calc(100vh - var(--topbar-h) - var(--mobile-dock-h));
     min-height: 540px;
@@ -2464,6 +3717,61 @@ img {
   }
 }
 
+@media (max-width: 680px) {
+  .is-admin-shell .nd-tab {
+    flex: 1 1 30%;
+  }
+
+  .pdi-video-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pdi-hud-tr {
+    display: none;
+  }
+
+  .pdi-hud-caption {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .is-admin-shell .nd-topbar-inner {
+    padding: 0 10px;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .is-admin-shell .nd-wordmark {
+    font-size: var(--text-xs);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .is-admin-shell .nd-tab {
+    font-size: var(--text-2xs);
+    letter-spacing: 0.03em;
+    padding: 0 4px;
+    min-width: 0;
+  }
+
+  .is-admin-shell #admin-reset-demo-btn span {
+    display: none;
+  }
+
+  .is-admin-shell .nd-topbar-right .btn-outline-sharp.sm,
+  .is-admin-shell .nd-topbar-right .btn-voltage.sm {
+    height: 30px;
+    padding: 0 8px;
+    font-size: var(--text-2xs);
+    letter-spacing: 0.04em;
+  }
+}
+
 @media (max-width: 440px) {
   .nd-wordmark {
     font-size: var(--text-xs);
@@ -2474,7 +3782,6 @@ img {
   }
 
   .nd-dev-pill,
-  .nd-admin-btn,
   .nd-exit-btn {
     height: 30px;
     padding: 0 6px;

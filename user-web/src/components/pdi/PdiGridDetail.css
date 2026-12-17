@@ -1,0 +1,67 @@
+/* Companion styles for 01 GRID & 02 DETAIL Wake-31 upgrades.
+   Strictly consumes design tokens from design/spec/tokens.css. */
+
+.pdi-domain-select {
+  height: 34px;
+  max-width: min(240px, 100%);
+  padding: 0 11px;
+  background: var(--ground);
+  color: var(--ink-soft);
+  border: var(--hair) solid var(--hairline);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.pdi-domain-select:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.pdi-domain-select:focus {
+  outline: var(--hair) solid var(--accent);
+}
+
+.pdi-domain-select.is-filtered {
+  border-color: var(--ink);
+  background: var(--ground-alt);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pdi-hud-tl {
+  max-width: calc(100% - 20px);
+  flex-wrap: wrap;
+}
+
+.pdi-skill-badge-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdi-lineage-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: color-mix(in srgb, var(--skill-c, var(--ink-soft)) 10%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c, var(--hairline)) 42%, var(--hairline));
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--skill-c, var(--ink)) 82%, var(--ink-soft));
+  white-space: nowrap;
+}
+
+.pdi-lineage-chip.is-hud {
+  padding: 1px 6px;
+}

@@ -1,0 +1,828 @@
+/* 03 · GROWTH — 400-Epoch Flow Matching Convergence & 64-Arm MuJoCo Closed-Loop Telemetry
+   Consumes exclusively CSS custom properties from design/spec/tokens.css (Night Deck + /admin tokens). */
+
+.pdi-growth-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ─── 4-Card Interactive Milestone KPI Strip ─── */
+.pdi-growth-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pdi-growth-kpi-card {
+  position: relative;
+  padding: 13px 15px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  border-top: var(--rule) solid var(--hairline);
+  border-radius: var(--radius);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pdi-growth-kpi-card:hover {
+  border-color: var(--ink-soft);
+  transform: translateY(-1px);
+}
+
+.pdi-growth-kpi-card.is-active {
+  background: color-mix(in srgb, var(--ground-alt) 86%, var(--ground));
+  border-color: var(--ink);
+  border-top-color: var(--kpi-tone, var(--accent));
+}
+
+.pdi-growth-kpi-card[data-tone='accent'] {
+  --kpi-tone: var(--accent);
+}
+
+.pdi-growth-kpi-card[data-tone='act'] {
+  --kpi-tone: var(--phase-act);
+}
+
+.pdi-growth-kpi-card[data-tone='post'] {
+  --kpi-tone: var(--phase-post);
+}
+
+.pdi-growth-kpi-card[data-tone='pre'] {
+  --kpi-tone: var(--phase-pre);
+}
+
+.pdi-growth-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pdi-growth-kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--kpi-tone, var(--accent)) 14%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--kpi-tone, var(--accent)) 52%, var(--hairline));
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: var(--kpi-tone, var(--accent));
+  white-space: nowrap;
+  flex: none;
+}
+
+.pdi-growth-kpi-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+}
+
+.pdi-growth-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Mode Switcher Toolbar ─── */
+.pdi-growth-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pdi-growth-mode-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdi-growth-mode-tab {
+  height: 34px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.pdi-growth-mode-tab:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.pdi-growth-mode-tab.is-on {
+  background: var(--ground-alt);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pdi-mode-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--ink-soft);
+  flex: none;
+}
+
+.pdi-growth-mode-tab.is-on .pdi-mode-dot[data-tone='accent'] {
+  background: var(--accent);
+}
+
+.pdi-growth-mode-tab.is-on .pdi-mode-dot[data-tone='act'] {
+  background: var(--phase-act);
+}
+
+.pdi-growth-mode-tab.is-on .pdi-mode-dot[data-tone='post'] {
+  background: var(--phase-post);
+}
+
+.pdi-growth-mode-tab.is-on .pdi-mode-dot[data-tone='pre'] {
+  background: var(--phase-pre);
+}
+
+.pdi-growth-protocol-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-wide);
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+/* ─── 2-Column Visual Chart Stage & Right-Hand Checkpoint Inspector ─── */
+.pdi-growth-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.52fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.pdi-growth-chart-card {
+  gap: 11px;
+}
+
+.pdi-growth-legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pdi-growth-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.07em;
+  color: var(--ink);
+}
+
+.pdi-growth-legend-item.is-soft {
+  color: var(--ink-soft);
+}
+
+.pdi-legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  flex: none;
+}
+
+.pdi-legend-swatch.is-accent {
+  background: var(--accent);
+}
+
+.pdi-legend-swatch.is-pre {
+  background: var(--phase-pre);
+}
+
+.pdi-legend-swatch.is-pre-dashed {
+  height: 0;
+  border-top: var(--rule) dashed var(--phase-pre);
+}
+
+.pdi-legend-swatch.is-act {
+  background: var(--phase-act);
+}
+
+.pdi-legend-swatch.is-post {
+  background: var(--phase-post);
+}
+
+.pdi-legend-swatch.is-official {
+  background: var(--ink-soft);
+}
+
+.pdi-legend-whisker {
+  display: inline-block;
+  width: 12px;
+  height: 7px;
+  border-left: var(--hair) solid var(--ink);
+  border-right: var(--hair) solid var(--ink);
+  position: relative;
+}
+
+.pdi-legend-whisker::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--ink);
+  transform: translateY(-50%);
+}
+
+/* ─── SVG Plot Canvas ─── */
+.pdi-growth-canvas-box {
+  position: relative;
+  width: 100%;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  padding: 8px 10px 6px;
+}
+
+.pdi-growth-svg-main {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.pdi-growth-svg-main.is-scrubbable {
+  cursor: crosshair;
+}
+
+.pdi-chart-axis-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-soft);
+}
+
+.pdi-chart-axis-label.is-strong {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.pdi-chart-hud-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  fill: var(--ink-soft);
+}
+
+.pdi-chart-hud-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+
+.pdi-chart-hud-val.is-accent {
+  fill: var(--accent);
+}
+
+.pdi-chart-hud-val.is-pre {
+  fill: var(--phase-pre);
+}
+
+.pdi-chart-hud-val.is-act {
+  fill: var(--phase-act);
+}
+
+.pdi-chart-hud-val.is-post {
+  fill: var(--phase-post);
+}
+
+.pdi-eval-row-group {
+  cursor: pointer;
+}
+
+/* ─── Quick Epoch Checkpoint Jump Bar ─── */
+.pdi-epoch-preset-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-epoch-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pdi-epoch-pill {
+  height: 28px;
+  padding: 0 9px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.pdi-epoch-pill:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.pdi-epoch-pill.is-on {
+  background: var(--ground-alt);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pdi-scrub-hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* ─── Late-Stage Flow Matching Loss Tail Strip (Mode 2: Epochs 300-400) ─── */
+.pdi-flow-tail-strip {
+  padding: 10px 12px 8px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  border-left: var(--rule) solid var(--phase-act);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pdi-flow-tail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-flow-tail-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.pdi-flow-node {
+  cursor: pointer;
+}
+
+/* ─── MuJoCo 64-Arm Trial Outcome Stacked Strip (Mode 4) ─── */
+.pdi-outcome-strip {
+  padding: 11px 13px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pdi-outcome-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdi-outcome-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pdi-outcome-bar-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdi-outcome-stacked-track {
+  width: 100%;
+  height: 16px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  overflow: hidden;
+}
+
+.pdi-outcome-stacked-track.is-ref {
+  height: 10px;
+  opacity: 0.76;
+}
+
+.pdi-outcome-seg {
+  height: 100%;
+  background: var(--ink-soft);
+  border-right: var(--hair) solid var(--ground);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.pdi-outcome-seg:last-child {
+  border-right: none;
+}
+
+.pdi-outcome-seg.is-dim {
+  opacity: 0.3;
+}
+
+.pdi-outcome-seg[data-mode='success'] {
+  background: var(--phase-post);
+}
+
+.pdi-outcome-seg[data-mode='dropped_in_transit'] {
+  background: var(--phase-act);
+}
+
+.pdi-outcome-seg[data-mode='grasp_missed'] {
+  background: var(--prop-constraint);
+}
+
+.pdi-outcome-seg[data-mode='rim_or_edge'] {
+  background: var(--choice-create);
+}
+
+.pdi-outcome-seg[data-mode='timeout'] {
+  background: var(--prop-affordance);
+}
+
+.pdi-outcome-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdi-outcome-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.pdi-outcome-chip:hover,
+.pdi-outcome-chip.is-lit {
+  border-color: var(--ink);
+}
+
+.pdi-outcome-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--ink-soft);
+  flex: none;
+}
+
+.pdi-outcome-dot[data-mode='success'] {
+  background: var(--phase-post);
+}
+
+.pdi-outcome-dot[data-mode='dropped_in_transit'] {
+  background: var(--phase-act);
+}
+
+.pdi-outcome-dot[data-mode='grasp_missed'] {
+  background: var(--prop-constraint);
+}
+
+.pdi-outcome-dot[data-mode='rim_or_edge'] {
+  background: var(--choice-create);
+}
+
+.pdi-outcome-dot[data-mode='timeout'] {
+  background: var(--prop-affordance);
+}
+
+/* ─── Right-Hand Concise Checkpoint Inspector ─── */
+.pdi-inspector-card {
+  gap: 11px;
+}
+
+.pdi-inspector-callout {
+  padding: 11px 13px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  border-left: var(--rule) solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pdi-inspector-callout[data-tone='act'] {
+  border-left-color: var(--phase-act);
+}
+
+.pdi-inspector-callout[data-tone='post'] {
+  border-left-color: var(--phase-post);
+}
+
+.pdi-inspector-callout[data-tone='pre'] {
+  border-left-color: var(--phase-pre);
+}
+
+.pdi-inspector-big {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-pay);
+  line-height: var(--leading-tight);
+  color: var(--ink);
+}
+
+.pdi-inspector-delta {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.pdi-inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pdi-inspector-cell {
+  padding: 9px 11px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pdi-inspector-cell.is-focus {
+  border-color: var(--ink-soft);
+  background: color-mix(in srgb, var(--ground-alt) 62%, var(--ground));
+}
+
+.pdi-inspector-cell b {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.pdi-inspector-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 11px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+}
+
+.pdi-inspector-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.pdi-inspector-spec-key {
+  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+  flex: none;
+}
+
+.pdi-inspector-spec-val {
+  color: var(--ink);
+  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Bottom Multi-Color Distilled Skill Readiness Strip ─── */
+.pdi-distilled-panel {
+  gap: 11px;
+}
+
+.pdi-distilled-spectrum {
+  width: 100%;
+  height: 8px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  display: flex;
+  overflow: hidden;
+}
+
+.pdi-distilled-spectrum-seg {
+  height: 100%;
+  background: var(--skill-c, var(--ink-soft));
+  border-right: var(--hair) solid var(--ground);
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.pdi-distilled-spectrum-seg:last-child {
+  border-right: none;
+}
+
+.pdi-distilled-spectrum-seg:hover {
+  opacity: 0.78;
+}
+
+.pdi-distilled-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pdi-distilled-card {
+  padding: 9px 11px;
+  background: var(--ground);
+  border: var(--hair) solid var(--hairline);
+  border-left: 3px solid var(--skill-c, var(--ink-soft));
+  border-radius: var(--radius);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pdi-distilled-card:hover {
+  background: color-mix(in srgb, var(--skill-c) 11%, var(--ground-alt));
+  border-color: var(--skill-c, var(--ink));
+  transform: translateY(-1px);
+}
+
+.pdi-distilled-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pdi-distilled-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pdi-distilled-name code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--skill-c, var(--ink));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdi-distilled-jump {
+  color: var(--ink-soft);
+  flex: none;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pdi-distilled-card:hover .pdi-distilled-jump {
+  color: var(--skill-c, var(--accent));
+  transform: translate(1px, -1px);
+}
+
+.pdi-distilled-bar-track {
+  width: 100%;
+  height: 5px;
+  background: var(--ground-alt);
+  border: var(--hair) solid var(--hairline);
+  overflow: hidden;
+}
+
+.pdi-distilled-bar-fill {
+  height: 100%;
+  background: var(--skill-c, var(--accent));
+}
+
+.pdi-distilled-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.pdi-distilled-merge-tag {
+  padding: 0 5px;
+  background: color-mix(in srgb, var(--skill-c) 14%, var(--ground-alt));
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c) 45%, var(--hairline));
+  color: var(--skill-c, var(--ink));
+  font-weight: 600;
+}
+
+.pdi-distilled-ready-pct {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ─── Responsive Breakpoints ─── */
+@media (max-width: 1160px) {
+  .pdi-distilled-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .pdi-growth-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pdi-growth-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .pdi-distilled-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .pdi-growth-kpi-grid,
+  .pdi-distilled-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pdi-outcome-bar-row {
+    grid-template-columns: 74px minmax(0, 1fr) 46px;
+    gap: 6px;
+  }
+}

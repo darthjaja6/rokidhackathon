@@ -1,4 +1,8 @@
+import type { GlassesConnectionMode, LeRobotEpisodeStatus } from './api/contract.ts';
+
 export type ActiveTab = 'scene3d' | 'list' | 'leaderboard' | 'assets' | 'status';
+
+export type AdminTab = 'grid' | 'detail' | 'growth' | 'stats' | 'ops';
 
 export type AvailabilityStatus = 'ACTIVE' | 'COMING_SOON';
 
@@ -24,7 +28,7 @@ export type AssetModelKey =
   | 'sector_warehouse'
   | 'sector_wetlab';
 
-type DataStatus = 'CHECKING' | 'READY' | 'NEEDS_REWORK';
+export type DataStatus = 'CHECKING' | 'READY' | 'NEEDS_REWORK';
 
 export interface SceneStation {
   id: string;
@@ -37,11 +41,17 @@ export interface SceneStation {
   captureBox: [number, number, number];
 }
 
-interface SceneSetupPreset {
+export interface SceneSetupPreset {
   id: string;
   label: string;
   photoUrl: string;
   detectedProps: string[];
+}
+
+export interface CapturedSceneSetup {
+  presetId: string | null;
+  photoUrl: string;
+  props: string[];
 }
 
 export interface SceneSector {
@@ -57,7 +67,12 @@ export interface SceneSector {
   captureBox?: [number, number, number];
 }
 
-interface StepEvalTemplate {
+export interface StepCheckResult {
+  label: string;
+  passed: boolean;
+}
+
+export interface StepEvalTemplate {
   passChecks: string[];
   reworkChecks: StepCheckResult[];
   reworkNote: string;
@@ -77,11 +92,6 @@ export interface BountyTask {
   evalSpec: StepEvalTemplate;
 }
 
-interface StepCheckResult {
-  label: string;
-  passed: boolean;
-}
-
 export interface TaskSubmission {
   id: string;
   taskId: string;
@@ -89,16 +99,19 @@ export interface TaskSubmission {
   stationLabel: string;
   title: string;
   submittedAt: string;
+  lockedPayout: number;
   payout: number;
   dataStatus: DataStatus;
   score: number | null;
   stepChecks: StepCheckResult[];
   note: string | null;
   thumbnail: string;
+  lerobotStatus: LeRobotEpisodeStatus;
   videoUrl?: string;
+  videoDurationS?: number;
 }
 
-interface LeaderboardPerson {
+export interface LeaderboardPerson {
   rank: number;
   handle: string;
   bestTask: string;
@@ -128,10 +141,15 @@ export interface AdminDimensionGap {
 }
 
 export interface UserSession {
+  sessionId: string;
   authMode: 'signed_out' | 'preview' | 'signed_in';
   email: string;
   glassesPaired: boolean;
   glassesDevice: string;
+  connectionMode: GlassesConnectionMode;
   pairingToken: string;
+  activeSceneId: SceneId | null;
   activeTaskId: string | null;
+  lockedTaskPayout: number | null;
+  targetStepIndices: number[];
 }

@@ -67,6 +67,33 @@
   /* motion：只用在状态变化上 */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 180ms;
+
+  /* post-processing (/admin)：多技能分类色板与时序阶段语义色（全部对 --ground / --ground-alt ≥ 6.65:1 AA/AAA）
+     C 端（/）保持单强调色 --accent；仅后台切片→技能可视化（/admin）按技能与阶段编码颜色。 */
+  --phase-pre: #38bdf8;
+  --phase-act: #fbbf24;
+  --phase-post: #34d399;
+  --choice-create: #fb923c;
+
+  --prop-contact: #fbbf24;
+  --prop-relation: #38bdf8;
+  --prop-affordance: #a78bfa;
+  --prop-constraint: #fb7185;
+  --epistemic-obs: #34d399;
+  --epistemic-inf: #e879f9;
+
+  --skill-0: #38bdf8;
+  --skill-1: #fb923c;
+  --skill-2: #fb7185;
+  --skill-3: #34d399;
+  --skill-4: #a78bfa;
+  --skill-5: #facc15;
+  --skill-6: #2dd4bf;
+  --skill-7: #f472b6;
+  --skill-8: #60a5fa;
+  --skill-9: #a3e635;
+  --skill-10: #e879f9;
+  --skill-11: #fdba74;
 }
 
 /* 反色面：深浅对调的页面或区块（封面、章节页、页脚）。在容器上加 data-surface="inverted"，

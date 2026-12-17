@@ -5,18 +5,42 @@ import type {
   SceneLeaderboard,
   SceneSector,
   SceneStation,
+  StepCheckResult,
   TaskSubmission,
   UserSession,
 } from '../types';
 
 export const INITIAL_USER: UserSession = {
+  sessionId: '884a0000-0000-4000-8000-00000000884a',
   authMode: 'signed_out',
   email: 'chloe.chen@gmail.com',
   glassesPaired: true,
   glassesDevice: 'RKD-884A · 94%',
+  connectionMode: 'aiui_https',
   pairingToken: 'rkd_pair_9f82c41e',
+  activeSceneId: null,
   activeTaskId: null,
+  lockedTaskPayout: null,
+  targetStepIndices: [0, 1, 2],
 };
+
+export function computeFailedStepIndices(stepChecks: StepCheckResult[]): number[] {
+  const failed: number[] = [];
+  stepChecks.forEach((chk, idx) => {
+    if (!chk.passed) failed.push(idx);
+  });
+  return failed.length > 0 ? failed : [0, 1, 2];
+}
+
+export function formatStepRangeLabel(indices: number[]): string {
+  if (indices.length === 0 || indices.length === 3) return 'STEPS 01–03';
+  const labels = indices.map((i) => `0${i + 1}`);
+  if (labels.length === 1) return `STEP ${labels[0]}`;
+  if (indices.length === 2 && indices[1] === indices[0] + 1) {
+    return `STEPS ${labels[0]}–${labels[1]}`;
+  }
+  return `STEPS ${labels.join(', ')}`;
+}
 
 export const SCENE_SECTORS: SceneSector[] = [
   {
@@ -704,6 +728,7 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     stationLabel: formatStationLabel(SCENE_SECTORS, 'home', 'kitchen-island'),
     title: 'Slice & Core Apple into Wedges',
     submittedAt: 'Today 21:10',
+    lockedPayout: 8.5,
     payout: 0,
     dataStatus: 'NEEDS_REWORK',
     score: 58,
@@ -714,6 +739,7 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     ],
     note: 'Step 02–03 needs rework: left hand blocked the blade path at 00:14 and wedges remained on the board.',
     thumbnail: '/scenes/night-deck/apple-slice.jpg',
+    lerobotStatus: 'HELD',
   },
   {
     id: 'rec-104',
@@ -722,6 +748,7 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'espresso-bar'),
     title: 'Tamp & Lock Espresso Portafilter',
     submittedAt: 'Today 20:15',
+    lockedPayout: 7.5,
     payout: 7.5,
     dataStatus: 'READY',
     score: 97,
@@ -732,6 +759,8 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     ],
     note: null,
     thumbnail: '/scenes/night-deck/espresso.jpg',
+    lerobotStatus: 'EXPORTED',
+    videoUrl: '/videos/leader_dining_espresso.mp4',
   },
   {
     id: 'rec-103',
@@ -740,6 +769,7 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'pos-counter'),
     title: 'Scan & Bag Takeaway Order at POS',
     submittedAt: 'Today 19:40',
+    lockedPayout: 6.8,
     payout: 6.8,
     dataStatus: 'READY',
     score: 95,
@@ -750,6 +780,7 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     ],
     note: null,
     thumbnail: '/scenes/night-deck/pos-counter.jpg',
+    lerobotStatus: 'EXPORTED',
   },
   {
     id: 'rec-101',
@@ -758,6 +789,7 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     stationLabel: formatStationLabel(SCENE_SECTORS, 'home', 'kitchen-sink'),
     title: 'Rinse & Rack Ceramic Kitchen Plates',
     submittedAt: 'Yesterday 18:05',
+    lockedPayout: 4.8,
     payout: 4.8,
     dataStatus: 'READY',
     score: 94,
@@ -768,6 +800,7 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     ],
     note: null,
     thumbnail: '/scenes/night-deck/dishes.jpg',
+    lerobotStatus: 'EXPORTED',
   },
 ];
 
@@ -937,7 +970,7 @@ export const SCENE_LEADERBOARDS: SceneLeaderboard[] = [
 export const ADMIN_DIMENSION_GAPS: AdminDimensionGap[] = [
   {
     id: 'dim-tool-slicing',
-    axisCode: 'AXIS-01 · MANIPULATION PRIMITIVE [TBD]',
+    axisCode: 'MANIPULATION PRIMITIVE · 01',
     dimensionName: 'Tool-Mediated Severing & Asymmetric Bimanual Hold',
     scaleSpec: 'Organic deformable solids (6–10 cm) · Knife force coupling + claw stabilization',
     collected: 320,
@@ -946,7 +979,7 @@ export const ADMIN_DIMENSION_GAPS: AdminDimensionGap[] = [
   },
   {
     id: 'dim-deformable-pack',
-    axisCode: 'AXIS-02 · OBJECT COMPLIANCE SCALE [TBD]',
+    axisCode: 'OBJECT COMPLIANCE · 02',
     dimensionName: 'Compliant Fabric Folding & Structured Bag Packing',
     scaleSpec: 'Non-rigid garments & open-rim containers (20–45 cm) · Self-occlusion recovery',
     collected: 480,
@@ -955,7 +988,7 @@ export const ADMIN_DIMENSION_GAPS: AdminDimensionGap[] = [
   },
   {
     id: 'dim-fine-fastener',
-    axisCode: 'AXIS-03 · CONTACT TOLERANCE SCALE [TBD]',
+    axisCode: 'CONTACT TOLERANCE · 03',
     dimensionName: 'Sub-5mm Threaded Fastening & Keyed Port Insertion',
     scaleSpec: 'Rigid alloy / braided connectors (< 5 mm tolerance) · Fine wrist rotation',
     collected: 610,
@@ -964,7 +997,7 @@ export const ADMIN_DIMENSION_GAPS: AdminDimensionGap[] = [
   },
   {
     id: 'dim-liquid-vessel',
-    axisCode: 'AXIS-04 · FLUID & BAYONET KINEMATICS [TBD]',
+    axisCode: 'FLUID & BAYONET KINEMATICS · 04',
     dimensionName: 'Continuous Spout Pouring & Pressurized Rim Sealing',
     scaleSpec: 'Dynamic center-of-mass vessels · Tilt trajectory + snap-fit termination',
     collected: 760,
