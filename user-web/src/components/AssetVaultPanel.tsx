@@ -325,7 +325,7 @@ export function AssetVaultPanel({
                           onClick={() => onClaimTask(b)}
                           disabled={b.slotsLeft === 0}
                         >
-                          {b.slotsLeft === 0 ? 'FULL' : 'SEND'}
+                          {b.slotsLeft === 0 ? 'FULL' : 'CLAIM'}
                         </button>
                       )}
                     </div>

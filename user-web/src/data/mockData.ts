@@ -11,10 +11,9 @@ import type {
 
 export const INITIAL_USER: UserSession = {
   authMode: 'signed_out',
-  email: 'chloe.chen@gmail.com',
-  glassesPaired: true,
-  glassesDevice: 'RKD-884A · 94%',
-  pairingToken: 'rkd_pair_9f82c41e',
+  glassesPaired: false,
+  glassesDevice: '',
+  pairingToken: '',
   activeTaskId: null,
 };
 
@@ -335,17 +334,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Hold apple steady with left claw grip',
       '02 Slice downward into four even wedges',
-      '03 Place wedges in ceramic bowl & say Done',
+      '03 Place wedges in ceramic bowl',
     ],
     evalSpec: {
       passChecks: ['01 Claw-grip stabilization', '02 Clean 4-wedge knife cut', '03 Placed wedges into bowl'],
-      reworkChecks: [
-        { label: '01 Claw-grip stabilization', passed: true },
-        { label: '02 Clean 4-wedge knife cut', passed: false },
-        { label: '03 Placed wedges into bowl', passed: false },
-      ],
-      reworkNote:
-        'Step 02–03 needs rework: left hand blocked the blade path at 00:14 and wedges were left on the board. Re-record with a clear board view and place all wedges into the bowl.',
     },
   },
   {
@@ -358,15 +350,9 @@ export const BOUNTY_LIST: BountyTask[] = [
     slotsLeft: 18,
     thumbnail: '/scenes/night-deck/screw.jpg',
     requiredProps: ['Torque Driver', 'Servo Housing'],
-    hudSteps: ['01 Hold module steady', '02 Tighten M3 screw', '03 Say Done'],
+    hudSteps: ['01 Hold module steady', '02 Tighten M3 screw', '03 Release driver cleanly'],
     evalSpec: {
       passChecks: ['01 Module held steady', '02 M3 fastener seated', '03 Clear release'],
-      reworkChecks: [
-        { label: '01 Module held steady', passed: true },
-        { label: '02 M3 fastener seated', passed: false },
-        { label: '03 Clear release', passed: true },
-      ],
-      reworkNote: 'Step 02 needs rework: driver slipped off screw head. Keep fastener centered in view.',
     },
   },
   {
@@ -382,16 +368,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Hold portafilter on mat',
       '02 Tamp straight down',
-      '03 Lock into grouphead & say Done',
+      '03 Lock into grouphead',
     ],
     evalSpec: {
       passChecks: ['01 Portafilter braced', '02 Level vertical tamp', '03 Grouphead lock'],
-      reworkChecks: [
-        { label: '01 Portafilter braced', passed: true },
-        { label: '02 Level vertical tamp', passed: true },
-        { label: '03 Grouphead lock', passed: false },
-      ],
-      reworkNote: 'Step 03 needs rework: clip ended before portafilter locked into grouphead.',
     },
   },
   {
@@ -407,16 +387,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Brace peeled carrot on board',
       '02 Slice uniform rounds smoothly',
-      '03 Gather rounds into bowl & say Done',
+      '03 Gather rounds into bowl',
     ],
     evalSpec: {
       passChecks: ['01 Steady carrot hold', '02 Even round cuts', '03 Gathered into bowl'],
-      reworkChecks: [
-        { label: '01 Steady carrot hold', passed: true },
-        { label: '02 Even round cuts', passed: false },
-        { label: '03 Gathered into bowl', passed: true },
-      ],
-      reworkNote: 'Step 02 needs rework: hands drifted out of frame mid-cut.',
     },
   },
   {
@@ -432,16 +406,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Clear tangled bin view',
       '02 Grasp alloy housing cleanly',
-      '03 Place in tray & say Done',
+      '03 Place in output tray',
     ],
     evalSpec: {
       passChecks: ['01 Bin view clear', '02 Clean part grasp', '03 Placed in output tray'],
-      reworkChecks: [
-        { label: '01 Bin view clear', passed: true },
-        { label: '02 Clean part grasp', passed: false },
-        { label: '03 Placed in output tray', passed: false },
-      ],
-      reworkNote: 'Step 02 needs rework: part slipped during grasp.',
     },
   },
   {
@@ -457,16 +425,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Hold box barcode in view',
       '02 Trigger handheld scanner',
-      '03 Set on pickup pad & say Done',
+      '03 Set on pickup pad',
     ],
     evalSpec: {
       passChecks: ['01 Barcode visible', '02 Scanner beep captured', '03 Placed on pickup pad'],
-      reworkChecks: [
-        { label: '01 Barcode visible', passed: true },
-        { label: '02 Scanner beep captured', passed: false },
-        { label: '03 Placed on pickup pad', passed: true },
-      ],
-      reworkNote: 'Step 02 needs rework: barcode occluded during scan.',
     },
   },
   {
@@ -482,16 +444,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Pick box from stock tote',
       '02 Slide flush to shelf rail',
-      '03 Align neighbor edge & say Done',
+      '03 Align neighbor edge',
     ],
     evalSpec: {
       passChecks: ['01 Picked from tote', '02 Flush to front rail', '03 Aligned with neighbor'],
-      reworkChecks: [
-        { label: '01 Picked from tote', passed: true },
-        { label: '02 Flush to front rail', passed: true },
-        { label: '03 Aligned with neighbor', passed: false },
-      ],
-      reworkNote: 'Step 03 needs rework: box left angled on shelf.',
     },
   },
   {
@@ -507,16 +463,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Park knife flat along board edge',
       '02 Lift sliced apple wedges into bowl',
-      '03 Wipe board clean & say Done',
+      '03 Wipe board clean',
     ],
     evalSpec: {
       passChecks: ['01 Knife parked safely', '02 Wedges placed in bowl', '03 Board wiped clear'],
-      reworkChecks: [
-        { label: '01 Knife parked safely', passed: false },
-        { label: '02 Wedges placed in bowl', passed: true },
-        { label: '03 Board wiped clear', passed: true },
-      ],
-      reworkNote: 'Step 01 needs rework: park knife flat on board edge before transferring fruit.',
     },
   },
   {
@@ -532,16 +482,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Hold bag rim open',
       '02 Lower accessory box flat',
-      '03 Dress bag handles & say Done',
+      '03 Dress bag handles upright',
     ],
     evalSpec: {
       passChecks: ['01 Bag rim open', '02 Box seated flat', '03 Handles dressed'],
-      reworkChecks: [
-        { label: '01 Bag rim open', passed: true },
-        { label: '02 Box seated flat', passed: false },
-        { label: '03 Handles dressed', passed: true },
-      ],
-      reworkNote: 'Step 02 needs rework: box tilted inside bag.',
     },
   },
   {
@@ -557,16 +501,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Thread cable through ring',
       '02 Align connector keyway',
-      '03 Click into port & say Done',
+      '03 Click firmly into port',
     ],
     evalSpec: {
       passChecks: ['01 Routed through D-ring', '02 Keyway aligned', '03 Latched into port'],
-      reworkChecks: [
-        { label: '01 Routed through D-ring', passed: true },
-        { label: '02 Keyway aligned', passed: true },
-        { label: '03 Latched into port', passed: false },
-      ],
-      reworkNote: 'Step 03 needs rework: connector not fully seated.',
     },
   },
   {
@@ -582,16 +520,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Steady ceramic mug on coaster',
       '02 Pour kettle spout smoothly to fill line',
-      '03 Return kettle to base & say Done',
+      '03 Return kettle to base',
     ],
     evalSpec: {
       passChecks: ['01 Mug steadied', '02 Controlled pour stream', '03 Kettle docked'],
-      reworkChecks: [
-        { label: '01 Mug steadied', passed: true },
-        { label: '02 Controlled pour stream', passed: true },
-        { label: '03 Kettle docked', passed: false },
-      ],
-      reworkNote: 'Step 03 needs rework: show kettle placed back on base before stopping.',
     },
   },
   {
@@ -607,16 +539,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Brace cup base with left hand',
       '02 Press lid rim until click',
-      '03 Verify seal & say Done',
+      '03 Verify full rim seal',
     ],
     evalSpec: {
       passChecks: ['01 Cup braced', '02 Full rim snap', '03 Seal verified'],
-      reworkChecks: [
-        { label: '01 Cup braced', passed: true },
-        { label: '02 Full rim snap', passed: false },
-        { label: '03 Seal verified', passed: false },
-      ],
-      reworkNote: 'Step 02 needs rework: rear edge of lid remained popped up.',
     },
   },
   {
@@ -632,16 +558,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Scrub & rinse plate under tap',
       '02 Shake excess water clear',
-      '03 Slot upright in drying rack & say Done',
+      '03 Slot upright in drying rack',
     ],
     evalSpec: {
       passChecks: ['01 Full rinse under tap', '02 Water shaken clear', '03 Slotted upright in rack'],
-      reworkChecks: [
-        { label: '01 Full rinse under tap', passed: true },
-        { label: '02 Water shaken clear', passed: true },
-        { label: '03 Slotted upright in rack', passed: false },
-      ],
-      reworkNote: 'Step 03 needs rework: keep rack placement inside camera view.',
     },
   },
   {
@@ -657,16 +577,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Smooth jacket flat on island',
       '02 Fold both sleeves inward',
-      '03 Fold hem to collar & say Done',
+      '03 Fold hem cleanly to collar',
     ],
     evalSpec: {
       passChecks: ['01 Laid flat', '02 Both sleeves folded', '03 Clean hem-to-collar fold'],
-      reworkChecks: [
-        { label: '01 Laid flat', passed: true },
-        { label: '02 Both sleeves folded', passed: false },
-        { label: '03 Clean hem-to-collar fold', passed: false },
-      ],
-      reworkNote: 'Step 02 needs rework: hands left frame at 00:09 while folding left sleeve.',
     },
   },
   {
@@ -682,16 +596,10 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Lift plate from bussing tub',
       '02 Rinse clear under scullery tap',
-      '03 Slot upright in rack & say Done',
+      '03 Slot upright in drying rack',
     ],
     evalSpec: {
       passChecks: ['01 Lifted from tub', '02 Rinsed under tap', '03 Slotted upright in rack'],
-      reworkChecks: [
-        { label: '01 Lifted from tub', passed: true },
-        { label: '02 Rinsed under tap', passed: true },
-        { label: '03 Slotted upright in rack', passed: false },
-      ],
-      reworkNote: 'Step 03 needs rework: keep plate rack placement centered in camera frame.',
     },
   },
 ];
@@ -700,7 +608,6 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
   {
     id: 'rec-105',
     taskId: 'apple-slice',
-    sceneId: 'home',
     stationLabel: formatStationLabel(SCENE_SECTORS, 'home', 'kitchen-island'),
     title: 'Slice & Core Apple into Wedges',
     submittedAt: 'Today 21:10',
@@ -718,7 +625,6 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
   {
     id: 'rec-104',
     taskId: 'espresso-pour',
-    sceneId: 'dining',
     stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'espresso-bar'),
     title: 'Tamp & Lock Espresso Portafilter',
     submittedAt: 'Today 20:15',
@@ -736,7 +642,6 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
   {
     id: 'rec-103',
     taskId: 'pos-scan-checkout',
-    sceneId: 'dining',
     stationLabel: formatStationLabel(SCENE_SECTORS, 'dining', 'pos-counter'),
     title: 'Scan & Bag Takeaway Order at POS',
     submittedAt: 'Today 19:40',
@@ -754,7 +659,6 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
   {
     id: 'rec-101',
     taskId: 'kitchen-dishes',
-    sceneId: 'home',
     stationLabel: formatStationLabel(SCENE_SECTORS, 'home', 'kitchen-sink'),
     title: 'Rinse & Rack Ceramic Kitchen Plates',
     submittedAt: 'Yesterday 18:05',

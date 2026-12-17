@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "bridge": "node server/bridge.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

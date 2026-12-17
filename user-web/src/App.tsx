@@ -10,7 +10,21 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import {
+  cancelTaskClaimOnBridge,
+  initCatalogOnBridge,
+  prepareTaskClaimOnBridge,
+  subscribeBridgeEvents,
+  toggleBoostOnBridge,
+  unpairGlassesOnBridge,
+  updateDebugStateOnBridge,
+  uploadVideoFileToBridge,
+  type BridgeDebugSnapshot,
+  type BridgeEvent,
+  type GlassesRecordingState,
+} from './api/liveBridge';
 import { AdminWireframePanel } from './components/AdminWireframePanel';
+import { ArDebugMonitor } from './components/ArDebugMonitor';
 import { AssetVaultPanel } from './components/AssetVaultPanel';
 import { BountyListPanel } from './components/BountyListPanel';
 import { GlassesModal } from './components/GlassesModal';
@@ -39,12 +53,27 @@ import type {
 import { playTone } from './utils/sfx';
 import { useAnimatedNumber } from './utils/useAnimatedNumber';
 
-const DEMO_CLIP_BY_TASK: Partial<Record<string, string>> = {
-  'apple-slice': '/videos/leader_kitchen_apple.mp4',
-  'espresso-pour': '/videos/leader_dining_espresso.mp4',
-  'shelf-restock': '/videos/leader_retail_shelf.mp4',
-  'servo-screw': '/videos/leader_factory_screw.mp4',
-};
+function measureLocalVideoDurationMs(file: File): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => {
+      const sec = video.duration;
+      URL.revokeObjectURL(url);
+      if (!Number.isFinite(sec) || sec <= 0) {
+        reject(new Error('Selected file has invalid video duration metadata.'));
+        return;
+      }
+      resolve(sec * 1000);
+    };
+    video.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Selected file is not a playable video.'));
+    };
+    video.src = url;
+  });
+}
 
 export default function App() {
   const [user, setUser] = useState<UserSession>(INITIAL_USER);
@@ -62,53 +91,340 @@ export default function App() {
   const [lastRewardBurst, setLastRewardBurst] = useState<number | null>(null);
   const [retryingSubId, setRetryingSubId] = useState<string | null>(null);
 
+  const [bridgeServerUrl, setBridgeServerUrl] = useState<string>('');
+  const [bridgeOnline, setBridgeOnline] = useState<boolean>(false);
+  const [glassesRecording, setGlassesRecording] = useState<GlassesRecordingState | null>(null);
+  const [debugMonitorOpen, setDebugMonitorOpen] = useState<boolean>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('debug') === '1';
+  });
+  const [debugState, setDebugState] = useState<BridgeDebugSnapshot>({
+    enabled: true,
+    recording: true,
+    seq: 0,
+    activeClip: null,
+    clips: [],
+  });
+
   const [previewModalTask, setPreviewModalTask] = useState<BountyTask | null>(null);
   const [glassesModalOpen, setGlassesModalOpen] = useState<boolean>(false);
-  const [pendingPairTask, setPendingPairTask] = useState<BountyTask | null>(null);
-  const [pendingReworkSubId, setPendingReworkSubId] = useState<string | null>(null);
+  const [pendingClaimTask, setPendingClaimTask] = useState<BountyTask | null>(null);
+  const [preparedClaimToken, setPreparedClaimToken] = useState<string>('');
 
   const [soundOn, setSoundOn] = useState<boolean>(true);
   const [toast, setToast] = useState<string | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
-  const verifyTimersRef = useRef<number[]>([]);
-  const videoBlobUrlsRef = useRef<string[]>([]);
-  const inFlightUploadRef = useRef<{
-    subId: string;
-    replacedItem: TaskSubmission | null;
-  } | null>(null);
-
-  function resetVerifyPipeline() {
-    verifyTimersRef.current.forEach((id) => window.clearTimeout(id));
-    verifyTimersRef.current = [];
-    const cancelled = inFlightUploadRef.current;
-    if (cancelled) {
-      inFlightUploadRef.current = null;
-      setSubmissions((prev) => {
-        const withoutPending = prev.filter((item) => item.id !== cancelled.subId);
-        return cancelled.replacedItem
-          ? [cancelled.replacedItem, ...withoutPending]
-          : withoutPending;
-      });
-    }
-    setVerifyStage('idle');
-    setLastRewardBurst(null);
-  }
+  const stageResetTimerRef = useRef<number | null>(null);
+  const soundOnRef = useRef<boolean>(soundOn);
+  const bountiesRef = useRef<BountyTask[]>(bounties);
+  const userRef = useRef<UserSession>(user);
+  const pendingClaimRef = useRef<{
+    taskId: string | null;
+    reworkSubmissionId: string | null;
+  }>({
+    taskId: null,
+    reworkSubmissionId: null,
+  });
 
   useEffect(() => {
-    const createdBlobUrls = videoBlobUrlsRef.current;
-    return () => {
-      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      verifyTimersRef.current.forEach((id) => window.clearTimeout(id));
-      createdBlobUrls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, []);
+    soundOnRef.current = soundOn;
+  }, [soundOn]);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  useEffect(() => {
+    bountiesRef.current = bounties;
+  }, [bounties]);
 
   function showToast(msg: string) {
     setToast(msg);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3400);
   }
+
+  function cancelPendingClaimIfNeeded() {
+    const hadPending = pendingClaimRef.current.taskId !== null;
+    pendingClaimRef.current = { taskId: null, reworkSubmissionId: null };
+    setPreparedClaimToken('');
+    if (hadPending && bridgeOnline && !userRef.current.glassesPaired) {
+      cancelTaskClaimOnBridge()
+        .then((res) => {
+          setUser((prev) => ({ ...prev, pairingToken: res.pairingToken }));
+        })
+        .catch((err: unknown) => {
+          showToast(err instanceof Error ? err.message : 'Failed to cancel pending claim QR');
+        });
+    }
+  }
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toUpperCase() === 'D') {
+        e.preventDefault();
+        setDebugMonitorOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  function handleUpdateDebugState(params: {
+    enabled?: boolean;
+    recording?: boolean;
+    splitNow?: boolean;
+  }) {
+    updateDebugStateOnBridge(params)
+      .then((next) => {
+        setDebugState(next);
+        if (params.splitNow) {
+          showToast('Saved AR debug MP4 to user-web/uploads/debug/');
+        }
+      })
+      .catch((err: unknown) => {
+        showToast(err instanceof Error ? err.message : 'Failed to update AR debug state');
+      });
+  }
+
+  useEffect(() => {
+    function handleBridgeEvent(ev: BridgeEvent) {
+      switch (ev.type) {
+        case 'sync': {
+          setBridgeServerUrl(ev.serverUrl);
+          setGlassesRecording(ev.recording);
+          setDebugState(ev.debug);
+          setRetryingSubId(ev.reworkSubmissionId);
+          if (ev.paired) {
+            pendingClaimRef.current = { taskId: null, reworkSubmissionId: null };
+            setPendingClaimTask(null);
+            setPreparedClaimToken('');
+            setGlassesModalOpen(false);
+          }
+          setUser((prev) => ({
+            ...prev,
+            pairingToken: ev.pairingToken,
+            glassesPaired: ev.paired,
+            glassesDevice: ev.deviceLabel,
+            activeTaskId: ev.activeTaskId,
+          }));
+          if (ev.catalog.length > 0) {
+            setBounties(ev.catalog);
+            setBoostedTaskIds(new Set(ev.boostedTaskIds));
+          }
+          if (ev.submissions.length > 0) {
+            setSubmissions(ev.submissions);
+          }
+          break;
+        }
+
+        case 'server_url': {
+          setBridgeServerUrl(ev.serverUrl);
+          break;
+        }
+
+        case 'catalog_updated': {
+          setBounties(ev.catalog);
+          setBoostedTaskIds(new Set(ev.boostedTaskIds));
+          break;
+        }
+
+        case 'paired': {
+          playTone('claim', soundOnRef.current);
+          setGlassesModalOpen(false);
+          setPendingClaimTask(null);
+          setPreparedClaimToken('');
+          pendingClaimRef.current = {
+            taskId: null,
+            reworkSubmissionId: null,
+          };
+          setRetryingSubId(ev.reworkSubmissionId);
+          setUser((prev) => ({
+            ...prev,
+            glassesPaired: true,
+            glassesDevice: ev.deviceLabel,
+            activeTaskId: ev.activeTaskId,
+          }));
+          const claimedTask = bountiesRef.current.find((b) => b.id === ev.activeTaskId) ?? null;
+          setAdminMode(false);
+          setActiveTab('status');
+          if (claimedTask) {
+            showToast(`Claimed "${claimedTask.title}" on Rokid Glasses (${ev.deviceLabel})`);
+          } else {
+            showToast(`Task claimed on Rokid Glasses (${ev.deviceLabel})`);
+          }
+          break;
+        }
+
+        case 'unpaired': {
+          setGlassesRecording(null);
+          setRetryingSubId(null);
+          if (pendingClaimRef.current.taskId === null) {
+            setPreparedClaimToken('');
+            setGlassesModalOpen(false);
+          }
+          setUser((prev) => ({
+            ...prev,
+            pairingToken: ev.pairingToken,
+            glassesPaired: false,
+            glassesDevice: '',
+            activeTaskId: null,
+          }));
+          break;
+        }
+
+        case 'device_telemetry': {
+          setUser((prev) => ({
+            ...prev,
+            glassesDevice: ev.deviceLabel,
+          }));
+          break;
+        }
+
+        case 'recording_state': {
+          setGlassesRecording(ev.recording);
+          break;
+        }
+
+        case 'debug_frame': {
+          setDebugState((prev) => ({
+            ...prev,
+            seq: ev.seq,
+            activeClip: ev.activeClip,
+          }));
+          break;
+        }
+
+        case 'debug_state': {
+          setDebugState(ev.debug);
+          break;
+        }
+
+        case 'upload_stage': {
+          if (stageResetTimerRef.current !== null) {
+            window.clearTimeout(stageResetTimerRef.current);
+            stageResetTimerRef.current = null;
+          }
+          setGlassesRecording(null);
+          setVerifyStage(ev.stage);
+          if (ev.stage === 'framing' && ev.placeholderSubmission) {
+            const placeholder = ev.placeholderSubmission;
+            setSubmissions((prev) => [
+              placeholder,
+              ...prev.filter(
+                (item) => item.id !== ev.replacedReworkId && item.id !== ev.submissionId
+              ),
+            ]);
+            if (userRef.current.authMode !== 'signed_out') {
+              setAdminMode(false);
+              if (userRef.current.authMode === 'preview') {
+                setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
+              }
+              setActiveTab('status');
+            }
+          } else if (ev.stage === 'steps') {
+            const stepNote = ev.hasImuStream
+              ? 'Evaluating task action steps & 100Hz IMU telemetry…'
+              : 'Evaluating task action steps…';
+            setSubmissions((prev) =>
+              prev.map((item) =>
+                item.id === ev.submissionId ? { ...item, note: stepNote } : item
+              )
+            );
+          }
+          break;
+        }
+
+        case 'upload_complete': {
+          setRetryingSubId(ev.reworkSubmissionId);
+          setUser((prev) => ({
+            ...prev,
+            glassesPaired: ev.paired,
+            glassesDevice: ev.deviceLabel,
+            pairingToken: ev.pairingToken,
+            activeTaskId: ev.activeTaskId,
+          }));
+          setBounties(ev.catalog);
+          setSubmissions(ev.submissions);
+
+          if (ev.verdict.passed) {
+            playTone('reward', soundOnRef.current);
+            setVerifyStage('done_pass');
+            setLastRewardBurst(ev.verdict.payout);
+            showToast(
+              `${ev.verdict.score}/100 · Task paid! +$${ev.verdict.payout.toFixed(2)} settled`
+            );
+          } else {
+            playTone('error', soundOnRef.current);
+            setVerifyStage('done_rework');
+            showToast(
+              `${ev.verdict.score}/100 · Needs rework — see details below, tap touchpad on glasses to retry`
+            );
+          }
+
+          if (stageResetTimerRef.current !== null) {
+            window.clearTimeout(stageResetTimerRef.current);
+          }
+          stageResetTimerRef.current = window.setTimeout(() => {
+            setVerifyStage('idle');
+            setLastRewardBurst(null);
+          }, 2200);
+          break;
+        }
+      }
+    }
+
+    const unsubscribe = subscribeBridgeEvents(handleBridgeEvent, (online) => {
+      setBridgeOnline(online);
+      if (!online) {
+        setDebugState((prev) => ({ ...prev, seq: 0, activeClip: null }));
+        return;
+      }
+      initCatalogOnBridge(BOUNTY_LIST, SCENE_SECTORS, INITIAL_SUBMISSIONS)
+        .then(() => {
+          const pending = pendingClaimRef.current;
+          if (pending.taskId !== null) {
+            return prepareTaskClaimOnBridge({
+              taskId: pending.taskId,
+              reworkSubmissionId: pending.reworkSubmissionId,
+            }).then((prepared) => {
+              if (pendingClaimRef.current.taskId !== pending.taskId) return;
+              setBridgeServerUrl(prepared.serverUrl);
+              setPreparedClaimToken(prepared.pairingToken);
+              setUser((prev) => ({
+                ...prev,
+                glassesPaired: false,
+                glassesDevice: '',
+                activeTaskId: null,
+                pairingToken: prepared.pairingToken,
+              }));
+            });
+          }
+          return undefined;
+        })
+        .catch((err: unknown) => {
+          showToast(
+            err instanceof Error ? err.message : 'Failed to initialize bridge task catalog'
+          );
+        });
+    });
+
+    return () => {
+      unsubscribe();
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (stageResetTimerRef.current !== null) window.clearTimeout(stageResetTimerRef.current);
+    };
+  }, []);
 
   const totalEarned = submissions
     .filter((s) => s.dataStatus === 'READY')
@@ -183,254 +499,141 @@ export default function App() {
     setSelectedStationId(stationId);
   }
 
-  function handleToggleBoostTask(taskId: string) {
+  async function handleToggleBoostTask(taskId: string) {
     const target = bounties.find((b) => b.id === taskId);
     if (!target) return;
-    const isBoosted = boostedTaskIds.has(taskId);
-    const delta = isBoosted ? -1 : 1;
-
-    playTone(isBoosted ? 'tap' : 'claim', soundOn);
-    setBoostedTaskIds((prev) => {
-      const next = new Set(prev);
-      if (isBoosted) next.delete(taskId);
-      else next.add(taskId);
-      return next;
-    });
-    setBounties((prev) =>
-      prev.map((b) =>
-        b.id === taskId ? { ...b, payout: Number((b.payout + delta).toFixed(2)) } : b
-      )
-    );
-    showToast(
-      isBoosted
-        ? `Reset "${target.title}" to $${(target.payout - 1).toFixed(2)}`
-        : `Boosted "${target.title}" to $${(target.payout + 1).toFixed(2)}`
-    );
-  }
-
-  function handleDispatchTask(task: BountyTask) {
-    setPreviewModalTask(null);
-    resetVerifyPipeline();
-    setRetryingSubId(null);
-    setPendingReworkSubId(null);
-    setAdminMode(false);
-
-    if (user.glassesPaired) {
-      playTone('claim', soundOn);
-      setUser((prev) => ({ ...prev, authMode: 'signed_in', activeTaskId: task.id }));
-      setActiveTab('status');
-      showToast(`Sent "${task.title}" to Rokid Glasses`);
-    } else {
-      playTone('tap', soundOn);
-      setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
-      setPendingPairTask(task);
-      setGlassesModalOpen(true);
+    try {
+      const res = await toggleBoostOnBridge(taskId);
+      playTone(res.boosted ? 'claim' : 'tap', soundOn);
+      setBounties(res.catalog);
+      setBoostedTaskIds(new Set(res.boostedTaskIds));
+      showToast(
+        res.boosted
+          ? `Boosted "${target.title}" to $${res.payout.toFixed(2)}`
+          : `Reset "${target.title}" to $${res.payout.toFixed(2)}`
+      );
+    } catch (err) {
+      playTone('error', soundOn);
+      showToast(err instanceof Error ? err.message : 'Failed to update task boost');
     }
   }
 
-  function handlePairGlasses() {
-    playTone('claim', soundOn);
-    const queued = pendingPairTask;
-    const queuedReworkSubId = pendingReworkSubId;
-    setPendingPairTask(null);
-    setPendingReworkSubId(null);
-    setGlassesModalOpen(false);
+  async function openTaskClaimModal(task: BountyTask, reworkSubmissionId: string | null) {
+    setPreviewModalTask(null);
+    playTone('tap', soundOn);
+    setAdminMode(false);
+    setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
+    pendingClaimRef.current = { taskId: task.id, reworkSubmissionId };
+    setPendingClaimTask(task);
+    setPreparedClaimToken('');
 
-    if (queued) {
-      resetVerifyPipeline();
-      setRetryingSubId(queuedReworkSubId);
+    if (!bridgeOnline) {
+      setGlassesModalOpen(true);
+      return;
+    }
+
+    try {
+      const prepared = await prepareTaskClaimOnBridge({
+        taskId: task.id,
+        reworkSubmissionId,
+      });
+      if (pendingClaimRef.current.taskId !== task.id) return;
+      setBridgeServerUrl(prepared.serverUrl);
+      setPreparedClaimToken(prepared.pairingToken);
+      setGlassesRecording(null);
+      setRetryingSubId(null);
       setUser((prev) => ({
         ...prev,
         authMode: 'signed_in',
-        glassesPaired: true,
-        activeTaskId: queued.id,
+        glassesPaired: false,
+        glassesDevice: '',
+        activeTaskId: null,
+        pairingToken: prepared.pairingToken,
       }));
-      setAdminMode(false);
-      setActiveTab('status');
-      showToast(
-        queuedReworkSubId
-          ? `Glasses linked — rework guidance for "${queued.title}" sent`
-          : `Glasses linked — sent "${queued.title}"`
-      );
-    } else {
-      setUser((prev) => ({ ...prev, glassesPaired: true }));
-      showToast('Rokid Glasses linked');
+      setGlassesModalOpen(true);
+    } catch (err) {
+      pendingClaimRef.current = { taskId: null, reworkSubmissionId: null };
+      setPendingClaimTask(null);
+      setPreparedClaimToken('');
+      playTone('error', soundOn);
+      showToast(err instanceof Error ? err.message : 'Failed to prepare task claim QR');
     }
   }
 
-  function handleUnpairGlasses() {
-    playTone('tap', soundOn);
-    resetVerifyPipeline();
-    setRetryingSubId(null);
-    setPendingPairTask(null);
-    setPendingReworkSubId(null);
-    setGlassesModalOpen(false);
-    setUser((prev) => ({ ...prev, glassesPaired: false, activeTaskId: null }));
-    showToast('Rokid Glasses disconnected');
+  async function handleDispatchTask(task: BountyTask) {
+    await openTaskClaimModal(task, null);
   }
 
-  function handleUploadClip(pass: boolean, customVideoUrl?: string) {
+  async function handleUnpairGlasses() {
+    try {
+      await unpairGlassesOnBridge(user.pairingToken);
+      playTone('tap', soundOn);
+      setPendingClaimTask(null);
+      setPreparedClaimToken('');
+      pendingClaimRef.current = { taskId: null, reworkSubmissionId: null };
+      setGlassesModalOpen(false);
+      showToast('Task canceled on Rokid Glasses');
+    } catch (err) {
+      playTone('error', soundOn);
+      showToast(err instanceof Error ? err.message : 'Failed to cancel task on glasses');
+    }
+  }
+
+  async function handleUploadVideoFile(file: File) {
     if (verifyStage === 'framing' || verifyStage === 'steps') return;
     const currentTask = bounties.find((b) => b.id === user.activeTaskId);
     if (!currentTask) return;
 
-    if (customVideoUrl?.startsWith('blob:')) {
-      videoBlobUrlsRef.current.push(customVideoUrl);
-    }
-
     playTone('tap', soundOn);
-    resetVerifyPipeline();
-
-    const replacedReworkId = retryingSubId;
-    const replacedItem = replacedReworkId
-      ? submissions.find((item) => item.id === replacedReworkId) ?? null
-      : null;
-    setRetryingSubId(null);
-
-    const subId = `rec-${Date.now().toString().slice(-4)}`;
-    const pendingItem: TaskSubmission = {
-      id: subId,
-      taskId: currentTask.id,
-      sceneId: currentTask.sceneId,
-      stationLabel: formatStationLabel(
-        SCENE_SECTORS,
-        currentTask.sceneId,
-        currentTask.stationId
-      ),
-      title: currentTask.title,
-      submittedAt: 'Just now',
-      payout: currentTask.payout,
-      dataStatus: 'CHECKING',
-      score: null,
-      stepChecks: [],
-      note: 'Checking hands & counter framing…',
-      thumbnail: currentTask.thumbnail,
-      videoUrl: customVideoUrl,
-    };
-
-    inFlightUploadRef.current = { subId, replacedItem };
-    setVerifyStage('framing');
-    setUser((prev) => ({ ...prev, activeTaskId: null }));
-    setSubmissions((prev) => [
-      pendingItem,
-      ...prev.filter((item) => item.id !== replacedReworkId),
-    ]);
-
-    const tSteps = window.setTimeout(() => {
-      setVerifyStage('steps');
-      setSubmissions((prev) =>
-        prev.map((item) =>
-          item.id === subId ? { ...item, note: 'Evaluating task action steps…' } : item
-        )
-      );
-    }, 560);
-
-    if (!pass) {
-      const tRework = window.setTimeout(() => {
-        inFlightUploadRef.current = null;
-        playTone('error', soundOn);
-        setVerifyStage('done_rework');
-        setSubmissions((prev) =>
-          prev.map((item) =>
-            item.id === subId
-              ? {
-                  ...item,
-                  payout: 0,
-                  dataStatus: 'NEEDS_REWORK',
-                  score: 58,
-                  stepChecks: currentTask.evalSpec.reworkChecks,
-                  note: currentTask.evalSpec.reworkNote,
-                }
-              : item
-          )
-        );
-        showToast('58/100 · Needs rework — check missed steps and click Rework');
-
-        const tReset = window.setTimeout(() => setVerifyStage('idle'), 1800);
-        verifyTimersRef.current.push(tReset);
-      }, 1180);
-      verifyTimersRef.current.push(tSteps, tRework);
-      return;
+    try {
+      const durationMs = await measureLocalVideoDurationMs(file);
+      await uploadVideoFileToBridge({
+        taskId: currentTask.id,
+        file,
+        durationMs,
+      });
+    } catch (err) {
+      playTone('error', soundOn);
+      showToast(err instanceof Error ? err.message : 'Video upload failed');
     }
-
-    const tDone = window.setTimeout(() => {
-      inFlightUploadRef.current = null;
-      playTone('reward', soundOn);
-      setVerifyStage('done_pass');
-      setLastRewardBurst(currentTask.payout);
-      const resolvedVideoUrl = customVideoUrl ?? DEMO_CLIP_BY_TASK[currentTask.id];
-      setSubmissions((prev) =>
-        prev.map((item) =>
-          item.id === subId
-            ? {
-                ...item,
-                dataStatus: 'READY',
-                score: 98,
-                stepChecks: currentTask.evalSpec.passChecks.map((label) => ({
-                  label,
-                  passed: true,
-                })),
-                note: null,
-                videoUrl: resolvedVideoUrl,
-              }
-            : item
-        )
-      );
-      setBounties((prev) =>
-        prev.map((b) =>
-          b.id === currentTask.id ? { ...b, slotsLeft: Math.max(0, b.slotsLeft - 1) } : b
-        )
-      );
-      showToast(`98/100 · Task paid! +$${currentTask.payout.toFixed(2)} added`);
-
-      const tReset = window.setTimeout(() => {
-        setVerifyStage('idle');
-        setLastRewardBurst(null);
-      }, 1900);
-      verifyTimersRef.current.push(tReset);
-    }, 1220);
-
-    verifyTimersRef.current.push(tSteps, tDone);
   }
 
-  function handleReworkTask(submissionId: string, taskId: string) {
+  async function handleReworkTask(submissionId: string, taskId: string) {
     const target = bounties.find((b) => b.id === taskId);
     if (!target) throw new Error(`Unknown taskId: ${taskId}`);
-
-    if (!user.glassesPaired) {
-      playTone('tap', soundOn);
-      setPendingPairTask(target);
-      setPendingReworkSubId(submissionId);
-      setGlassesModalOpen(true);
-      return;
-    }
-
-    playTone('claim', soundOn);
-    resetVerifyPipeline();
-    setPendingReworkSubId(null);
-    setRetryingSubId(submissionId);
-    setUser((prev) => ({ ...prev, activeTaskId: target.id }));
-    showToast(`Rework guidance for "${target.title}" sent to Rokid Glasses`);
+    const failedSub = submissions.find((s) => s.id === submissionId);
+    if (!failedSub) throw new Error(`Unknown submissionId: ${submissionId}`);
+    await openTaskClaimModal(target, submissionId);
   }
 
   if (user.authMode === 'signed_out') {
     return (
-      <LoginScreen
-        bountyCount={bounties.length}
-        sceneCount={activeSceneCount}
-        onSignIn={() => {
-          playTone('claim', soundOn);
-          setAdminMode(false);
-          setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
-          setActiveTab('scene3d');
-        }}
-        onPreview={() => {
-          playTone('tap', soundOn);
-          setAdminMode(false);
-          setUser((prev) => ({ ...prev, authMode: 'preview' }));
-          setActiveTab('scene3d');
-        }}
-      />
+      <>
+        <LoginScreen
+          bountyCount={bounties.length}
+          sceneCount={activeSceneCount}
+          onSignIn={() => {
+            playTone('claim', soundOn);
+            setAdminMode(false);
+            setUser((prev) => ({ ...prev, authMode: 'signed_in' }));
+            setActiveTab('scene3d');
+          }}
+          onPreview={() => {
+            playTone('tap', soundOn);
+            setAdminMode(false);
+            setUser((prev) => ({ ...prev, authMode: 'preview' }));
+            setActiveTab('scene3d');
+          }}
+        />
+        {debugMonitorOpen && (
+          <ArDebugMonitor
+            debug={debugState}
+            bridgeOnline={bridgeOnline}
+            onUpdateDebug={handleUpdateDebugState}
+            onClose={() => setDebugMonitorOpen(false)}
+          />
+        )}
+      </>
     );
   }
 
@@ -439,6 +642,11 @@ export default function App() {
     !isPreview && user.glassesPaired && user.activeTaskId
       ? bounties.find((b) => b.id === user.activeTaskId) ?? null
       : null;
+
+  const isHeaderRecActive =
+    Boolean(activeTask) &&
+    glassesRecording !== null &&
+    glassesRecording.taskId === activeTask?.id;
 
   const isFullViewportStage = !adminMode && (activeTab === 'scene3d' || activeTab === 'assets');
 
@@ -521,10 +729,14 @@ export default function App() {
                 id="header-active-task-btn"
                 className="nd-active-chip"
                 onClick={() => switchTab('status')}
-                title="Upload active recording"
+                title="View active guidance on Rokid Glasses"
               >
                 <i className="mark-sq sm" />
-                <span>ON GLASSES · UPLOAD</span>
+                <span>
+                  {isHeaderRecActive
+                    ? `● REC ${glassesRecording!.elapsedSec}s`
+                    : 'ON GLASSES'}
+                </span>
               </button>
             )}
 
@@ -542,23 +754,21 @@ export default function App() {
               </button>
             ) : (
               <>
-                <button
-                  type="button"
-                  id="header-glasses-btn"
-                  className={`nd-dev-pill ${user.glassesPaired ? 'is-paired' : ''}`}
-                  onClick={() => {
-                    playTone('tap', soundOn);
-                    setPendingPairTask(null);
-                    setPendingReworkSubId(null);
-                    setGlassesModalOpen(true);
-                  }}
-                  title="Rokid Glasses connection"
-                >
-                  <Glasses size={14} />
-                  <span className="nd-dev-device-desktop">
-                    {user.glassesPaired ? user.glassesDevice : 'PAIR GLASSES'}
-                  </span>
-                </button>
+                {user.glassesPaired && activeTask && (
+                  <button
+                    type="button"
+                    id="header-glasses-btn"
+                    className="nd-dev-pill is-paired"
+                    onClick={() => {
+                      playTone('tap', soundOn);
+                      setGlassesModalOpen(true);
+                    }}
+                    title="Active Rokid Glasses task session"
+                  >
+                    <Glasses size={14} />
+                    <span className="nd-dev-device-desktop">{user.glassesDevice}</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -602,14 +812,12 @@ export default function App() {
               id="signout-btn"
               className="nd-exit-btn"
               onClick={() => {
-                resetVerifyPipeline();
-                setRetryingSubId(null);
                 setPreviewModalTask(null);
                 setGlassesModalOpen(false);
-                setPendingPairTask(null);
-                setPendingReworkSubId(null);
+                setPendingClaimTask(null);
+                cancelPendingClaimIfNeeded();
                 setAdminMode(false);
-                setUser((prev) => ({ ...prev, authMode: 'signed_out', activeTaskId: null }));
+                setUser((prev) => ({ ...prev, authMode: 'signed_out' }));
               }}
             >
               EXIT
@@ -703,11 +911,13 @@ export default function App() {
             {activeTab === 'status' && (
               <StatusPanel
                 activeTask={activeTask}
+                glassesDevice={user.glassesDevice}
+                glassesRecording={glassesRecording}
                 retryingSubmissionId={retryingSubId}
                 submissions={submissions}
                 verifyStage={verifyStage}
                 lastRewardBurst={lastRewardBurst}
-                onUploadClip={handleUploadClip}
+                onUploadVideoFile={handleUploadVideoFile}
                 onReworkTask={handleReworkTask}
                 onGoToBounties={() => switchTab('scene3d')}
               />
@@ -782,17 +992,29 @@ export default function App() {
         />
       )}
 
-      {glassesModalOpen && (
+      {glassesModalOpen && ((user.glassesPaired && activeTask !== null) || pendingClaimTask !== null) && (
         <GlassesModal
           user={user}
-          pendingTask={pendingPairTask}
+          serverUrl={bridgeServerUrl}
+          bridgeOnline={bridgeOnline}
+          claimToken={preparedClaimToken}
+          claimTask={pendingClaimTask}
+          activeTask={activeTask}
           onClose={() => {
             setGlassesModalOpen(false);
-            setPendingPairTask(null);
-            setPendingReworkSubId(null);
+            setPendingClaimTask(null);
+            cancelPendingClaimIfNeeded();
           }}
-          onPair={handlePairGlasses}
           onUnpair={handleUnpairGlasses}
+        />
+      )}
+
+      {debugMonitorOpen && (
+        <ArDebugMonitor
+          debug={debugState}
+          bridgeOnline={bridgeOnline}
+          onUpdateDebug={handleUpdateDebugState}
+          onClose={() => setDebugMonitorOpen(false)}
         />
       )}
 

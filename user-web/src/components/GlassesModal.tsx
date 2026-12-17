@@ -1,32 +1,71 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { ScanLine, Unplug, X } from 'lucide-react';
-import { readDesignTokens } from '../three/assetLibrary';
+import { Unplug, Wifi, X } from 'lucide-react';
 import type { BountyTask, UserSession } from '../types';
 
 interface GlassesModalProps {
   user: UserSession;
-  pendingTask: BountyTask | null;
+  serverUrl: string;
+  bridgeOnline: boolean;
+  claimToken: string;
+  claimTask: BountyTask | null;
+  activeTask: BountyTask | null;
   onClose: () => void;
-  onPair: () => void;
   onUnpair: () => void;
+}
+
+function encodePairingPayload(serverUrl: string, token: string): string {
+  const trimmedUrl = serverUrl.trim();
+  const trimmedTok = token.trim();
+  if (!trimmedUrl || !trimmedTok) return '';
+  const parsed = new URL(trimmedUrl);
+  const octets = parsed.hostname.split('.');
+  const isCleanRoot =
+    (parsed.pathname === '/' || parsed.pathname === '') && !parsed.search && !parsed.hash;
+  const isIpv4 =
+    parsed.protocol === 'http:' &&
+    isCleanRoot &&
+    octets.length === 4 &&
+    octets.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+  if (isIpv4 && /^[0-9A-Z]{1,8}$/.test(trimmedTok)) {
+    const ipHex = octets
+      .map((p) => Number(p).toString(16).padStart(2, '0').toUpperCase())
+      .join('');
+    const portNum = parsed.port ? Number(parsed.port) : 80;
+    if (portNum >= 1 && portNum <= 65535) {
+      const portHex = portNum.toString(16).padStart(4, '0').toUpperCase();
+      return `RB1/${ipHex}${portHex}/${trimmedTok}`;
+    }
+  }
+  return `RB2/${trimmedUrl.replace(/\/+$/, '')}/${trimmedTok}`;
 }
 
 export function GlassesModal({
   user,
-  pendingTask,
+  serverUrl,
+  bridgeOnline,
+  claimToken,
+  claimTask,
+  activeTask,
   onClose,
-  onPair,
   onUnpair,
 }: GlassesModalProps) {
-  const [qrUrl, setQrUrl] = useState<string>('');
-  const [qrError, setQrError] = useState<string | null>(null);
+  const [renderedQr, setRenderedQr] = useState<{
+    payload: string;
+    dataUrl: string;
+    error: string | null;
+  }>({ payload: '', dataUrl: '', error: null });
 
-  const payload = JSON.stringify({
-    protocol: 'rokid-embodied-bounty/v1',
-    email: user.email,
-    pairingToken: user.pairingToken,
-  });
+  const isPairedSession = user.glassesPaired && activeTask !== null;
+  let payload = '';
+  let payloadError: string | null = null;
+  if (!isPairedSession && claimTask !== null && serverUrl.trim() && claimToken.trim()) {
+    try {
+      payload = encodePairingPayload(serverUrl, claimToken);
+    } catch (err) {
+      payloadError = err instanceof Error ? err.message : 'Invalid bridge server URL';
+    }
+  }
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -37,29 +76,35 @@ export function GlassesModal({
   }, [onClose]);
 
   useEffect(() => {
-    if (user.glassesPaired) return;
+    if (!payload) return;
     let active = true;
-    const { groundCss, inkCss } = readDesignTokens();
     QRCode.toDataURL(payload, {
-      width: 200,
-      margin: 1,
-      color: { dark: groundCss, light: inkCss },
+      width: 360,
+      margin: 2,
+      errorCorrectionLevel: 'L',
+      color: { dark: '#000000', light: '#ffffff' },
     })
       .then((url) => {
         if (active) {
-          setQrError(null);
-          setQrUrl(url);
+          setRenderedQr({ payload, dataUrl: url, error: null });
         }
       })
       .catch((err) => {
         if (active) {
-          setQrError(err instanceof Error ? err.message : 'Failed to encode pairing QR code');
+          setRenderedQr({
+            payload,
+            dataUrl: '',
+            error: err instanceof Error ? err.message : 'Failed to encode pairing QR code',
+          });
         }
       });
     return () => {
       active = false;
     };
-  }, [payload, user.glassesPaired]);
+  }, [payload]);
+
+  const qrError = payloadError ?? (renderedQr.payload === payload ? renderedQr.error : null);
+  const qrUrl = !qrError && renderedQr.payload === payload ? renderedQr.dataUrl : '';
 
   return (
     <div className="nd-modal-backdrop" onClick={onClose}>
@@ -75,15 +120,11 @@ export function GlassesModal({
             <div className="eyebrow-row">
               <i className="mark-sq sm" />
               <span className="mono-label">
-                {user.glassesPaired ? 'HEADSET CONNECTED' : 'PAIR HEADSET'}
+                {isPairedSession ? 'TASK ACTIVE ON GLASSES' : 'CLAIM TASK ON GLASSES'}
               </span>
             </div>
             <h2 id="glasses-modal-title" className="nd-modal-title">
-              {user.glassesPaired
-                ? 'Rokid Glasses Linked'
-                : pendingTask
-                  ? 'Pair Glasses to Start Task'
-                  : 'Connect Rokid Glasses'}
+              {isPairedSession ? activeTask!.title : claimTask!.title}
             </h2>
           </div>
 
@@ -98,18 +139,19 @@ export function GlassesModal({
           </button>
         </div>
 
-        {user.glassesPaired ? (
+        {isPairedSession ? (
           <>
             <div className="nd-device-card">
               <div>
-                <span className="mono-label soft">ACTIVE DEVICE</span>
+                <span className="mono-label soft">ACTIVE HEADSET</span>
                 <strong className="nd-device-id">{user.glassesDevice}</strong>
               </div>
-              <span className="nd-status-badge is-ready">READY</span>
+              <span className="nd-status-badge is-ready">CLAIMED</span>
             </div>
 
             <p className="nd-modal-note">
-              Tasks you claim are sent directly to your glasses display for hands-free recording.
+              This task is currently loaded on your Rokid Glasses display. Tap the temple touchpad
+              to start and stop recording, or release it below to claim a different task.
             </p>
 
             <button
@@ -119,38 +161,55 @@ export function GlassesModal({
               onClick={onUnpair}
             >
               <Unplug size={15} />
-              <span>DISCONNECT GLASSES</span>
+              <span>CANCEL TASK ON GLASSES</span>
             </button>
           </>
         ) : (
           <>
             <p className="nd-modal-note">
-              {pendingTask
-                ? `Scan with your Rokid Glasses camera to link your headset and send "${pendingTask.title}".`
-                : 'Scan this QR code with your Rokid Glasses camera to link your headset.'}
+              {`Scan with Rokid Bounty on your glasses to claim ($${claimTask!.payout.toFixed(2)} · ${claimTask!.duration}) and start recording.`}
             </p>
 
-            <div className="nd-qr-wrap">
-              <div className="nd-qr-frame has-ticks">
-                {qrError ? (
-                  <span className="mono-label" role="alert">
-                    QR ERROR: {qrError}
-                  </span>
-                ) : (
-                  qrUrl && <img src={qrUrl} alt="Rokid Glasses pairing QR code" />
-                )}
-              </div>
+            <div className="nd-qr-frame has-ticks nd-qr-box">
+              {!bridgeOnline ? (
+                <span className="mono-label" role="alert">
+                  BRIDGE OFFLINE — RUN `npm run bridge`
+                </span>
+              ) : !serverUrl ? (
+                <span className="mono-label" role="alert">
+                  NO LAN WI-FI DETECTED ON HOST
+                </span>
+              ) : !claimToken ? (
+                <span className="mono-label" role="status">
+                  PREPARING TASK CLAIM QR…
+                </span>
+              ) : qrError ? (
+                <span className="mono-label" role="alert">
+                  QR ERROR: {qrError}
+                </span>
+              ) : (
+                qrUrl && (
+                  <img
+                    src={qrUrl}
+                    alt="Rokid Glasses task claim QR code"
+                    className="nd-qr-img"
+                  />
+                )
+              )}
             </div>
 
-            <button
-              type="button"
-              id="simulate-pair-btn"
-              className="btn-voltage full"
-              onClick={onPair}
-            >
-              <ScanLine size={16} />
-              <span>{pendingTask ? 'SIMULATE SCAN & SEND TASK' : 'SIMULATE QR SCAN'}</span>
-            </button>
+            <div className="nd-device-card">
+              <div>
+                <span className="mono-label soft">WI-FI BRIDGE</span>
+                <strong className="nd-device-id">
+                  {serverUrl ? serverUrl.replace(/^https?:\/\//, '') : 'No LAN IP'}
+                </strong>
+              </div>
+              <span className={`nd-status-badge ${bridgeOnline && serverUrl ? 'is-live' : ''}`}>
+                <Wifi size={12} />
+                <span>{!bridgeOnline ? 'OFFLINE' : !serverUrl ? 'NO WI-FI' : 'READY'}</span>
+              </span>
+            </div>
           </>
         )}
       </div>

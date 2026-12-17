@@ -79,7 +79,7 @@ export function TaskPreviewModal({
           className="btn-voltage full"
           onClick={() => onDispatch(task)}
         >
-          <span>{isPreviewMode ? 'SIGN IN & SEND TO GLASSES' : 'SEND TO GLASSES'}</span>
+          <span>{isPreviewMode ? 'SIGN IN & CLAIM ON GLASSES' : 'CLAIM ON GLASSES'}</span>
           <ArrowRight size={16} />
         </button>
       </div>

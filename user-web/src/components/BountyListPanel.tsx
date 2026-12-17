@@ -168,7 +168,7 @@ export function BountyListPanel({
                     disabled={item.slotsLeft === 0}
                     onClick={() => onSelectClaim(item)}
                   >
-                    {item.slotsLeft === 0 ? 'SOLD OUT' : 'SEND TO GLASSES'}
+                    {item.slotsLeft === 0 ? 'SOLD OUT' : 'CLAIM ON GLASSES'}
                   </button>
                 )}
               </div>

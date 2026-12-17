@@ -59,8 +59,6 @@ export interface SceneSector {
 
 interface StepEvalTemplate {
   passChecks: string[];
-  reworkChecks: StepCheckResult[];
-  reworkNote: string;
 }
 
 export interface BountyTask {
@@ -85,7 +83,6 @@ interface StepCheckResult {
 export interface TaskSubmission {
   id: string;
   taskId: string;
-  sceneId: SceneId;
   stationLabel: string;
   title: string;
   submittedAt: string;
@@ -129,7 +126,6 @@ export interface AdminDimensionGap {
 
 export interface UserSession {
   authMode: 'signed_out' | 'preview' | 'signed_in';
-  email: string;
   glassesPaired: boolean;
   glassesDevice: string;
   pairingToken: string;

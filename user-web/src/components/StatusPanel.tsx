@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { ArrowRight, Check, FileVideo, RotateCcw, UploadCloud, X } from 'lucide-react';
+import { ArrowRight, Check, FileVideo, Glasses, RotateCcw, X } from 'lucide-react';
+import type { GlassesRecordingState } from '../api/liveBridge';
 import { splitHudStep } from '../data/mockData';
 import type { BountyTask, TaskSubmission } from '../types';
 import { useAnimatedNumber } from '../utils/useAnimatedNumber';
@@ -8,22 +9,32 @@ export type VerificationStage = 'idle' | 'framing' | 'steps' | 'done_pass' | 'do
 
 interface StatusPanelProps {
   activeTask: BountyTask | null;
+  glassesDevice: string;
+  glassesRecording: GlassesRecordingState | null;
   retryingSubmissionId: string | null;
   submissions: TaskSubmission[];
   verifyStage: VerificationStage;
   lastRewardBurst: number | null;
-  onUploadClip: (pass: boolean, customVideoUrl?: string) => void;
+  onUploadVideoFile: (file: File) => void;
   onReworkTask: (submissionId: string, taskId: string) => void;
   onGoToBounties: () => void;
 }
 
+function formatRecClock(sec: number): string {
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+  const ss = String(sec % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+
 export function StatusPanel({
   activeTask,
+  glassesDevice,
+  glassesRecording,
   retryingSubmissionId,
   submissions,
   verifyStage,
   lastRewardBurst,
-  onUploadClip,
+  onUploadVideoFile,
   onReworkTask,
   onGoToBounties,
 }: StatusPanelProps) {
@@ -42,6 +53,10 @@ export function StatusPanel({
       : 96;
 
   const isBusy = verifyStage === 'framing' || verifyStage === 'steps';
+  const isRecordingActive =
+    Boolean(activeTask) &&
+    glassesRecording !== null &&
+    glassesRecording.taskId === activeTask?.id;
 
   return (
     <section className="app-panel-wrap" aria-label="My Status">
@@ -53,9 +68,13 @@ export function StatusPanel({
                 <div className="eyebrow-row">
                   <i className="mark-sq" />
                   <span className="mono-label">
-                    {retryingSubmissionId
-                      ? 'REWORK GUIDANCE ON ROKID GLASSES'
-                      : 'ACTIVE GUIDANCE ON ROKID GLASSES'}
+                    {isRecordingActive
+                      ? `● RECORDING ON ${glassesDevice} · ${formatRecClock(
+                          glassesRecording!.elapsedSec
+                        )}`
+                      : retryingSubmissionId
+                        ? `REWORK GUIDANCE LIVE ON ${glassesDevice}`
+                        : `ACTIVE GUIDANCE LIVE ON ${glassesDevice}`}
                   </span>
                 </div>
                 <h1 className="nd-cockpit-title">
@@ -78,47 +97,41 @@ export function StatusPanel({
                 <input
                   ref={videoInputRef}
                   type="file"
-                  accept="video/*"
+                  accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
                   className="sr-only-input"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    const blobUrl = URL.createObjectURL(file);
                     e.target.value = '';
-                    onUploadClip(true, blobUrl);
+                    onUploadVideoFile(file);
                   }}
                 />
 
-                <button
-                  type="button"
-                  id="upload-recording-btn"
-                  className="btn-voltage"
-                  disabled={isBusy}
-                  onClick={() => onUploadClip(true)}
-                >
-                  <UploadCloud size={16} />
-                  <span>DEMO UPLOAD (PASS)</span>
-                </button>
-
-                <button
-                  type="button"
-                  id="simulate-reject-btn"
-                  className="btn-outline-sharp sm"
-                  disabled={isBusy}
-                  onClick={() => onUploadClip(false)}
-                >
-                  <span>DEMO REWORK</span>
-                </button>
+                <span className="nd-status-badge is-live">
+                  {isRecordingActive ? (
+                    <>
+                      <i className="mark-sq sm" />
+                      <span>
+                        REC {formatRecClock(glassesRecording!.elapsedSec)} · TAP TOUCHPAD TO STOP
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Glasses size={14} />
+                      <span>TAP GLASSES TOUCHPAD TO RECORD</span>
+                    </>
+                  )}
+                </span>
 
                 <button
                   type="button"
                   id="upload-video-file-btn"
                   className="btn-outline-sharp sm"
-                  disabled={isBusy}
+                  disabled={isBusy || isRecordingActive}
                   onClick={() => videoInputRef.current?.click()}
                 >
                   <FileVideo size={14} />
-                  <span>UPLOAD VIDEO</span>
+                  <span>UPLOAD VIDEO FILE</span>
                 </button>
               </div>
             </div>

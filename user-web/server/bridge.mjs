@@ -1,0 +1,1322 @@
+import http from 'node:http';
+import dgram from 'node:dgram';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import crypto from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const UPLOADS_ROOT = path.resolve(__dirname, '..', 'uploads');
+const DEBUG_ROOT = path.join(UPLOADS_ROOT, 'debug');
+const DEBUG_BIN_DIR = path.join(DEBUG_ROOT, '.bin');
+const AR_MP4_SWIFT_PATH = path.join(__dirname, 'arMp4Writer.swift');
+const AR_MP4_BIN_PATH = path.join(DEBUG_BIN_DIR, 'ar_mp4_writer');
+fs.mkdirSync(DEBUG_BIN_DIR, { recursive: true });
+
+const PORT = Number(process.env.BRIDGE_PORT || 8787);
+const MAX_UPLOAD_BYTES = 160 * 1024 * 1024;
+const POLL_STALE_TIMEOUT_MS = 12000;
+const DEBUG_FRAME_STALE_MS = 4500;
+const DEBUG_REC_IDLE_SEAL_MS = 15000;
+const VIRTUAL_IFACE_PREFIX = /^(utun|tun|tap|vmnet|vboxnet|docker|veth|bridge|lo|awdl|llw)/i;
+const PHYSICAL_IFACE_PREFIX = /^(en|wlan|eth|wl)/i;
+const VIDEO_MIME_BY_EXT = {
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v',
+};
+
+class PayloadTooLargeError extends Error {
+  constructor(maxBytes) {
+    super(`Payload exceeds ${maxBytes} bytes`);
+  }
+}
+
+class BadRequestError extends Error {}
+
+function generatePairingToken() {
+  return crypto.randomBytes(4).toString('hex').toUpperCase();
+}
+
+const state = {
+  pairingToken: generatePairingToken(),
+  paired: false,
+  deviceId: '',
+  batteryPct: 0,
+  deviceLabel: '',
+  lastPollMs: 0,
+  uploadsInFlight: 0,
+  activeTaskId: null,
+  reworkSubmissionId: null,
+  pendingPairTaskId: null,
+  pendingReworkSubmissionId: null,
+  recording: null,
+  catalog: [],
+  boostedTaskIds: new Set(),
+  submissions: [],
+  submissionsInitialized: false,
+  lastServerUrl: '',
+  debugEnabled: true,
+  debugRecording: true,
+  debugJpeg: null,
+  debugSeq: 0,
+  debugUpdatedMs: 0,
+};
+
+let activeDebugRecorder = null;
+
+function ensureArMp4WriterBinary() {
+  const srcStat = fs.statSync(AR_MP4_SWIFT_PATH);
+  const binExists = fs.existsSync(AR_MP4_BIN_PATH);
+  if (!binExists || fs.statSync(AR_MP4_BIN_PATH).mtimeMs < srcStat.mtimeMs) {
+    execFileSync(
+      '/usr/bin/swiftc',
+      ['-O', '-target', 'arm64-apple-macosx14.0', AR_MP4_SWIFT_PATH, '-o', AR_MP4_BIN_PATH],
+      { stdio: 'inherit' }
+    );
+  }
+}
+
+function listDebugClips() {
+  const entries = fs.readdirSync(DEBUG_ROOT, { withFileTypes: true });
+  const clips = [];
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith('.mp4')) continue;
+    if (activeDebugRecorder && activeDebugRecorder.filename === entry.name) continue;
+    const fullPath = path.join(DEBUG_ROOT, entry.name);
+    const stat = fs.statSync(fullPath);
+    if (stat.size <= 0) continue;
+    clips.push({
+      filename: entry.name,
+      url: `/uploads/debug/${entry.name}`,
+      bytes: stat.size,
+      createdAtMs: Math.round(stat.mtimeMs),
+    });
+  }
+  clips.sort((a, b) => b.createdAtMs - a.createdAtMs);
+  return clips.slice(0, 20);
+}
+
+function activeDebugSeq() {
+  return state.debugJpeg && Date.now() - state.debugUpdatedMs <= DEBUG_FRAME_STALE_MS
+    ? state.debugSeq
+    : 0;
+}
+
+function activeDebugClipSummary() {
+  if (!activeDebugRecorder || activeDebugRecorder.closing) return null;
+  return {
+    filename: activeDebugRecorder.filename,
+    frameCount: activeDebugRecorder.frameCount,
+    elapsedSec: Math.max(0, Math.round((Date.now() - activeDebugRecorder.startedMs) / 1000)),
+  };
+}
+
+function getDebugSnapshot() {
+  return {
+    enabled: state.debugEnabled,
+    recording: state.debugRecording,
+    seq: activeDebugSeq(),
+    activeClip: activeDebugClipSummary(),
+    clips: listDebugClips(),
+  };
+}
+
+function startDebugRecorderIfNeeded() {
+  if (activeDebugRecorder) return activeDebugRecorder;
+  ensureArMp4WriterBinary();
+  const now = new Date();
+  const stamp = now.toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
+  const suffix = crypto.randomBytes(2).toString('hex');
+  const filename = `ar_debug_${stamp}_${suffix}.mp4`;
+  const filePath = path.join(DEBUG_ROOT, filename);
+  const proc = spawn(AR_MP4_BIN_PATH, [filePath], { stdio: ['pipe', 'ignore', 'pipe'] });
+  const rec = {
+    proc,
+    filename,
+    filePath,
+    startedMs: Date.now(),
+    lastFrameMs: Date.now(),
+    frameCount: 0,
+    closing: false,
+    stdinError: null,
+    exitError: null,
+    exitPromise: null,
+  };
+  const stderrLines = [];
+  proc.stderr.on('data', (chunk) => {
+    const msg = chunk.toString('utf-8').trim();
+    if (msg) {
+      stderrLines.push(msg);
+      console.error(`[ar-mp4-writer] ${msg}`);
+    }
+  });
+  proc.stdin.on('error', (err) => {
+    rec.stdinError = err;
+    console.error(`[ar-mp4-writer stdin error] ${err.message}`);
+  });
+  rec.exitPromise = new Promise((resolve) => {
+    let settled = false;
+    function finish(err) {
+      if (settled) return;
+      settled = true;
+      rec.exitError = err || null;
+      if (rec.exitError) {
+        try {
+          fs.unlinkSync(rec.filePath);
+        } catch {}
+      }
+      if (activeDebugRecorder === rec) {
+        activeDebugRecorder = null;
+      }
+      broadcastSse({
+        type: 'debug_state',
+        debug: getDebugSnapshot(),
+      });
+      resolve(rec.exitError);
+    }
+    proc.on('error', (err) => {
+      console.error(`[ar-mp4-writer spawn error] ${err.message}`);
+      finish(err);
+    });
+    proc.on('close', (code, signal) => {
+      const stderrSummary = stderrLines.join(' | ');
+      if (code !== 0 || signal !== null) {
+        const reason = stderrSummary || `code=${code} signal=${signal}`;
+        const err = new Error(`AR MP4 writer exited abnormally (${reason})`);
+        console.error(`[ar-mp4-writer] ${err.message}`);
+        finish(err);
+        return;
+      }
+      if (rec.stdinError) {
+        const err = new Error(`AR MP4 writer stdin pipe failed (${rec.stdinError.message})`);
+        console.error(`[ar-mp4-writer] ${err.message}`);
+        finish(err);
+        return;
+      }
+      if (rec.frameCount > 0 && !fs.existsSync(rec.filePath)) {
+        const suffix = stderrSummary ? ` (${stderrSummary})` : '';
+        const err = new Error(`AR MP4 writer exited without producing output file${suffix}`);
+        console.error(`[ar-mp4-writer] ${err.message}`);
+        finish(err);
+        return;
+      }
+      finish(null);
+    });
+  });
+  activeDebugRecorder = rec;
+  return rec;
+}
+
+async function finalizeDebugRecording() {
+  const rec = activeDebugRecorder;
+  if (!rec) return;
+  if (!rec.closing) {
+    rec.closing = true;
+    rec.proc.stdin.end();
+  }
+  const exitErr = await rec.exitPromise;
+  if (exitErr) {
+    throw exitErr;
+  }
+}
+
+function appendDebugFrameToMp4(jpegBuf, nowMs) {
+  const rec = startDebugRecorderIfNeeded();
+  if (rec.closing || !rec.proc.stdin.writable) return;
+  const header = Buffer.allocUnsafe(12);
+  header.writeBigInt64BE(BigInt(nowMs), 0);
+  header.writeUInt32BE(jpegBuf.length, 8);
+  rec.proc.stdin.write(header);
+  rec.proc.stdin.write(jpegBuf);
+  rec.frameCount += 1;
+  rec.lastFrameMs = nowMs;
+}
+
+const sseClients = new Set();
+
+function isPrivateLanIpv4(addr) {
+  if (addr.startsWith('192.168.') || addr.startsWith('10.')) return true;
+  const m = /^172\.(\d+)\./.exec(addr);
+  if (!m) return false;
+  const second = Number(m[1]);
+  return second >= 16 && second <= 31;
+}
+
+function detectLanIp() {
+  const nets = os.networkInterfaces();
+  const candidates = [];
+  for (const [name, entries] of Object.entries(nets)) {
+    if (!entries || VIRTUAL_IFACE_PREFIX.test(name)) continue;
+    for (const net of entries) {
+      if (net.family === 'IPv4' && !net.internal) {
+        candidates.push({
+          name,
+          address: net.address,
+          isPhysical: PHYSICAL_IFACE_PREFIX.test(name),
+          isPrivate: isPrivateLanIpv4(net.address),
+        });
+      }
+    }
+  }
+  const preferred =
+    candidates.find((c) => c.isPhysical && c.address.startsWith('192.168.')) ||
+    candidates.find((c) => c.isPhysical && c.isPrivate) ||
+    candidates.find((c) => c.isPrivate) ||
+    candidates.find((c) => c.isPhysical) ||
+    candidates[0];
+  return preferred ? preferred.address : null;
+}
+
+function currentServerUrl() {
+  const lanIp = detectLanIp();
+  return lanIp ? `http://${lanIp}:${PORT}` : '';
+}
+
+function setCors(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
+
+function sendJson(res, statusCode, payload) {
+  if (res.headersSent) return;
+  setCors(res);
+  const body = JSON.stringify(payload);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+  });
+  res.end(body);
+}
+
+function broadcastSse(event) {
+  const data = `data: ${JSON.stringify(event)}\n\n`;
+  for (const res of sseClients) {
+    res.write(data);
+  }
+}
+
+function findTask(taskId) {
+  return state.catalog.find((t) => t.id === taskId) || null;
+}
+
+function isValidToken(token) {
+  return typeof token === 'string' && token.trim().length > 0 && token === state.pairingToken;
+}
+
+function stripServerOnlyTaskFields(task) {
+  const { stationLabel: _stationLabel, ...bountyTask } = task;
+  return bountyTask;
+}
+
+const SCENE_ENV_PHRASE = {
+  home: 'a kitchen environment',
+  dining: 'a counter environment',
+  retail: 'a retail environment',
+  factory: 'a workbench environment',
+  warehouse: 'a warehouse environment',
+  wetlab: 'a lab bench environment',
+};
+
+function isAcronymToken(word) {
+  return word === word.toUpperCase() && /^(?:[A-Z]{2,}|[A-Z]\d+)$/.test(word);
+}
+
+function chooseIndefiniteArticle(firstWord) {
+  if (isAcronymToken(firstWord)) {
+    return /^[AEFHILMNORSX]/.test(firstWord) ? 'An' : 'A';
+  }
+  if (/^(?:uni|use|user|one)/i.test(firstWord)) {
+    return 'A';
+  }
+  return /^[aeiou]/i.test(firstWord) ? 'An' : 'A';
+}
+
+function formatChecklistProp(rawProp) {
+  const tokens = String(rawProp).trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) {
+    throw new Error('Empty requiredProps entry in task definition');
+  }
+  const normalized = tokens.map((tok) => (isAcronymToken(tok) ? tok : tok.toLowerCase()));
+  const lastLower = normalized[normalized.length - 1].toLowerCase();
+  const isPlural =
+    lastLower.length > 2 &&
+    lastLower.endsWith('s') &&
+    !lastLower.endsWith('ss') &&
+    !lastLower.endsWith('us') &&
+    !lastLower.endsWith('is');
+
+  if (isPlural) {
+    const first = normalized[0];
+    const head = isAcronymToken(first) ? first : first.charAt(0).toUpperCase() + first.slice(1);
+    return [head, ...normalized.slice(1)].join(' ');
+  }
+
+  const article = chooseIndefiniteArticle(normalized[0]);
+  return `${article} ${normalized.join(' ')}`;
+}
+
+function clearPairedSessionState() {
+  state.pairingToken = generatePairingToken();
+  state.paired = false;
+  state.deviceId = '';
+  state.batteryPct = 0;
+  state.deviceLabel = '';
+  state.lastPollMs = 0;
+  state.activeTaskId = null;
+  state.reworkSubmissionId = null;
+  state.recording = null;
+}
+
+function resetPairedStateAndRotateToken() {
+  clearPairedSessionState();
+  state.pendingPairTaskId = null;
+  state.pendingReworkSubmissionId = null;
+  broadcastSse({
+    type: 'unpaired',
+    pairingToken: state.pairingToken,
+  });
+}
+
+function snapshotForWeb() {
+  const serverUrl = currentServerUrl();
+  state.lastServerUrl = serverUrl;
+  return {
+    serverUrl,
+    pairingToken: state.pairingToken,
+    paired: state.paired,
+    deviceLabel: state.deviceLabel,
+    activeTaskId: state.activeTaskId,
+    reworkSubmissionId: state.reworkSubmissionId,
+    recording: state.recording,
+    debug: getDebugSnapshot(),
+    catalog: state.catalog.map(stripServerOnlyTaskFields),
+    boostedTaskIds: Array.from(state.boostedTaskIds),
+    submissions: state.submissions,
+  };
+}
+
+function snapshotForGlasses() {
+  const activeTask = state.activeTaskId ? findTask(state.activeTaskId) : null;
+  return {
+    paired: state.paired,
+    debugEnabled: state.debugEnabled,
+    activeTask: activeTask ? toHudTask(activeTask) : null,
+  };
+}
+
+function toHudTask(task) {
+  const environmentPhrase = SCENE_ENV_PHRASE[task.sceneId];
+  if (!environmentPhrase) {
+    throw new Error(`Unknown sceneId "${task.sceneId}" on task "${task.id}"`);
+  }
+  return {
+    id: task.id,
+    environmentPhrase,
+    checklistItems: task.requiredProps.map(formatChecklistProp),
+    steps: task.hudSteps.map((raw) => raw.replace(/^\d+\s+/, '').trim()),
+  };
+}
+
+function readBodyBuffer(req, maxBytes = 2 * 1024 * 1024) {
+  const declaredLen = Number(req.headers['content-length']);
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    req.resume();
+    return Promise.reject(new PayloadTooLargeError(maxBytes));
+  }
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let overflowed = false;
+    req.on('data', (chunk) => {
+      if (overflowed) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        overflowed = true;
+        chunks.length = 0;
+        reject(new PayloadTooLargeError(maxBytes));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (!overflowed) resolve(Buffer.concat(chunks));
+    });
+    req.on('error', (err) => {
+      if (!overflowed) reject(err);
+    });
+  });
+}
+
+async function readJsonBody(req) {
+  const buf = await readBodyBuffer(req);
+  if (buf.length === 0) return {};
+  try {
+    return JSON.parse(buf.toString('utf-8'));
+  } catch {
+    throw new BadRequestError('Invalid JSON payload');
+  }
+}
+
+function parseMultipart(bodyBuf, contentType) {
+  const match = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType || '');
+  if (!match) throw new BadRequestError('Missing multipart boundary');
+  const boundary = match[1] || match[2].trim();
+  const delim = Buffer.from(`--${boundary}`);
+  const crlf2 = Buffer.from('\r\n\r\n');
+
+  const fields = {};
+  const files = {};
+
+  let pos = bodyBuf.indexOf(delim);
+  while (pos !== -1) {
+    const partStart = pos + delim.length;
+    if (bodyBuf.subarray(partStart, partStart + 2).equals(Buffer.from('--'))) {
+      break;
+    }
+    const headerStart =
+      bodyBuf[partStart] === 0x0d && bodyBuf[partStart + 1] === 0x0a
+        ? partStart + 2
+        : partStart;
+    const nextPos = bodyBuf.indexOf(delim, headerStart);
+    if (nextPos === -1) break;
+
+    const headerEnd = bodyBuf.indexOf(crlf2, headerStart);
+    if (headerEnd !== -1 && headerEnd < nextPos) {
+      const rawHeaders = bodyBuf.subarray(headerStart, headerEnd).toString('utf-8');
+      let dataEnd = nextPos;
+      if (bodyBuf[dataEnd - 2] === 0x0d && bodyBuf[dataEnd - 1] === 0x0a) {
+        dataEnd -= 2;
+      }
+      const content = bodyBuf.subarray(headerEnd + 4, dataEnd);
+      const nameMatch = /name="([^"]+)"/i.exec(rawHeaders);
+      const fileMatch = /filename="([^"]*)"/i.exec(rawHeaders);
+      if (nameMatch) {
+        const fieldName = nameMatch[1];
+        if (fileMatch) {
+          files[fieldName] = { filename: fileMatch[1], data: content };
+        } else {
+          fields[fieldName] = content.toString('utf-8');
+        }
+      }
+    }
+    pos = nextPos;
+  }
+
+  return { fields, files };
+}
+
+function analyzeImuJsonl(imuText) {
+  const lines = imuText
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let validSamples = 0;
+  let gyroSqSum = 0;
+  let gyroCount = 0;
+  let gravNormSum = 0;
+  let gravCount = 0;
+
+  for (const line of lines) {
+    let row;
+    try {
+      row = JSON.parse(line);
+    } catch {
+      throw new BadRequestError('Malformed JSONL line in IMU telemetry stream');
+    }
+    if (!row || typeof row !== 'object' || !Array.isArray(row.v)) {
+      throw new BadRequestError('Invalid IMU sample schema');
+    }
+    validSamples += 1;
+    const v = row.v;
+    if (row.kind === 'gyro' && v.length >= 3) {
+      gyroSqSum += v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+      gyroCount += 1;
+    } else if (row.kind === 'grav' && v.length >= 3) {
+      gravNormSum += Math.hypot(v[0], v[1], v[2]);
+      gravCount += 1;
+    }
+  }
+
+  return {
+    totalSamples: validSamples,
+    gyroCount,
+    gravCount,
+    gyroRms: gyroCount > 0 ? Math.sqrt(gyroSqSum / gyroCount) : null,
+    gravMean: gravCount > 0 ? gravNormSum / gravCount : null,
+  };
+}
+
+function resolveVideoExtension(filename, requireImu) {
+  if (requireImu) return '.mp4';
+  const ext = path.extname(filename || '').toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(VIDEO_MIME_BY_EXT, ext)) {
+    throw new BadRequestError(
+      `Unsupported video container "${ext || 'unknown'}" — use .mp4, .webm, .mov, or .m4v`
+    );
+  }
+  return ext;
+}
+
+function evaluateCapture({ task, durationMs, videoBytes, requireImu, imuStats }) {
+  const durationSec = durationMs / 1000;
+  const passLabels = task.evalSpec.passChecks;
+
+  if (videoBytes < 16 * 1024 || durationSec < 2.8) {
+    const stepChecks = passLabels.map((label, idx) => ({
+      label,
+      passed: idx === 0 && durationSec >= 1.2,
+    }));
+    return {
+      passed: false,
+      score: Math.max(38, Math.round(40 + durationSec * 8)),
+      payout: 0,
+      stepChecks,
+      note: `Clip too brief (${durationSec.toFixed(1)}s) — complete all 3 steps smoothly before stopping.`,
+    };
+  }
+
+  const mb = (videoBytes / (1024 * 1024)).toFixed(1);
+  if (!requireImu) {
+    return {
+      passed: true,
+      score: 94,
+      payout: task.payout,
+      stepChecks: passLabels.map((label) => ({ label, passed: true })),
+      note: `Uploaded video clip (${durationSec.toFixed(1)}s · ${mb} MB)`,
+    };
+  }
+
+  if (imuStats.totalSamples === 0 || imuStats.gyroRms === null) {
+    return {
+      passed: false,
+      score: 45,
+      payout: 0,
+      stepChecks: passLabels.map((label) => ({ label, passed: false })),
+      note: 'Hardware IMU telemetry missing or incomplete — please re-record on Rokid Glasses.',
+    };
+  }
+
+  if (imuStats.gyroCount > 10 && imuStats.gyroRms > 3.4) {
+    const stepChecks = passLabels.map((label, idx) => ({
+      label,
+      passed: idx !== 1,
+    }));
+    return {
+      passed: false,
+      score: 62,
+      payout: 0,
+      stepChecks,
+      note: `High head-motion blur (${imuStats.gyroRms.toFixed(2)} rad/s IMU gyro RMS) — keep your gaze steady on the workspace.`,
+    };
+  }
+
+  const steadinessBonus = Math.max(0, Math.min(6, Math.round((1.6 - imuStats.gyroRms) * 4)));
+  const score = Math.min(99, 92 + steadinessBonus);
+  const gravSuffix =
+    imuStats.gravMean !== null ? ` (g=${imuStats.gravMean.toFixed(2)} m/s²)` : '';
+  return {
+    passed: true,
+    score,
+    payout: task.payout,
+    stepChecks: passLabels.map((label) => ({ label, passed: true })),
+    note: `Rokid Glasses 1080p POV (${durationSec.toFixed(1)}s · ${mb} MB) · ${imuStats.gyroCount} sync 100Hz IMU frames${gravSuffix}`,
+  };
+}
+
+async function handleClipUpload(req, res, { requireImu }) {
+  state.uploadsInFlight += 1;
+  try {
+    const rawBuf = await readBodyBuffer(req, MAX_UPLOAD_BYTES);
+    const { fields, files } = parseMultipart(rawBuf, req.headers['content-type']);
+    if (requireImu) {
+      if (!isValidToken(fields.pairingToken)) {
+        sendJson(res, 403, { error: 'Invalid or expired pairing token' });
+        return;
+      }
+      if (!state.paired) {
+        sendJson(res, 409, { error: 'Rokid Glasses is not paired' });
+        return;
+      }
+      state.lastPollMs = Date.now();
+    }
+
+    const taskId = (fields.taskId || '').trim();
+    if (!taskId) {
+      sendJson(res, 400, { error: 'Missing taskId field in upload' });
+      return;
+    }
+    const task = findTask(taskId);
+    if (!task) {
+      sendJson(res, 404, { error: `Task catalog not initialized or unknown taskId: ${taskId}` });
+      return;
+    }
+    const isReworkOfActive = state.activeTaskId === task.id && state.reworkSubmissionId !== null;
+    if (task.slotsLeft <= 0 && !isReworkOfActive) {
+      sendJson(res, 409, { error: `Task "${task.title}" has no remaining bounty slots` });
+      return;
+    }
+
+    const durationMs = Number(fields.durationMs);
+    if (!Number.isFinite(durationMs) || durationMs < 0) {
+      sendJson(res, 400, { error: 'Valid non-negative durationMs is required' });
+      return;
+    }
+
+    const videoPart = files.video;
+    const imuPart = files.imu;
+    if (!videoPart || videoPart.data.length === 0) {
+      sendJson(res, 400, { error: 'Missing recorded video payload' });
+      return;
+    }
+    if (requireImu && (!imuPart || imuPart.data.length === 0)) {
+      sendJson(res, 400, { error: 'Missing required 100Hz hardware IMU stream' });
+      return;
+    }
+
+    const videoExt = resolveVideoExtension(videoPart.filename, requireImu);
+    const imuText = requireImu ? imuPart.data.toString('utf-8') : '';
+    const imuStats = requireImu
+      ? analyzeImuJsonl(imuText)
+      : { totalSamples: 0, gyroCount: 0, gravCount: 0, gyroRms: null, gravMean: null };
+
+    const submissionId = `rkd-${Date.now().toString(36)}`;
+    const dir = path.join(UPLOADS_ROOT, submissionId);
+    fs.mkdirSync(dir, { recursive: true });
+
+    const videoFilename = `video${videoExt}`;
+    fs.writeFileSync(path.join(dir, videoFilename), videoPart.data);
+    if (requireImu) {
+      fs.writeFileSync(path.join(dir, 'imu.jsonl'), imuText, 'utf-8');
+    }
+
+    const replacedReworkId = state.activeTaskId === task.id ? state.reworkSubmissionId : null;
+    if (state.recording?.taskId === task.id) {
+      state.recording = null;
+    }
+
+    const videoUrl = `/uploads/${submissionId}/${videoFilename}`;
+    const placeholderSubmission = {
+      id: submissionId,
+      taskId: task.id,
+      stationLabel: task.stationLabel,
+      title: task.title,
+      submittedAt: requireImu ? 'Just now · Rokid Glasses' : 'Just now · File Upload',
+      payout: task.payout,
+      dataStatus: 'CHECKING',
+      score: null,
+      stepChecks: [],
+      note: 'Checking hands & counter framing…',
+      thumbnail: task.thumbnail,
+      videoUrl,
+    };
+
+    broadcastSse({
+      type: 'upload_stage',
+      stage: 'framing',
+      hasImuStream: requireImu,
+      submissionId,
+      replacedReworkId,
+      placeholderSubmission,
+    });
+
+    const verdict = evaluateCapture({
+      task,
+      durationMs,
+      videoBytes: videoPart.data.length,
+      requireImu,
+      imuStats,
+    });
+
+    await new Promise((r) => setTimeout(r, 420));
+    broadcastSse({
+      type: 'upload_stage',
+      stage: 'steps',
+      hasImuStream: requireImu,
+      submissionId,
+    });
+
+    await new Promise((r) => setTimeout(r, 480));
+    const finalSubmission = {
+      ...placeholderSubmission,
+      payout: verdict.passed ? verdict.payout : 0,
+      dataStatus: verdict.passed ? 'READY' : 'NEEDS_REWORK',
+      score: verdict.score,
+      stepChecks: verdict.stepChecks,
+      note: verdict.note,
+    };
+
+    fs.writeFileSync(
+      path.join(dir, 'meta.json'),
+      JSON.stringify({ submission: finalSubmission, verdict, imuStats, durationMs }, null, 2)
+    );
+
+    if (verdict.passed) {
+      task.slotsLeft = Math.max(0, task.slotsLeft - 1);
+    }
+
+    if (state.activeTaskId === task.id) {
+      if (verdict.passed) {
+        clearPairedSessionState();
+      } else {
+        state.reworkSubmissionId = submissionId;
+      }
+    }
+    state.submissions = [
+      finalSubmission,
+      ...state.submissions.filter((s) => s.id !== replacedReworkId && s.id !== submissionId),
+    ];
+
+    broadcastSse({
+      type: 'upload_complete',
+      submissionId,
+      replacedReworkId,
+      paired: state.paired,
+      deviceLabel: state.deviceLabel,
+      pairingToken: state.pairingToken,
+      activeTaskId: state.activeTaskId,
+      reworkSubmissionId: state.reworkSubmissionId,
+      catalog: state.catalog.map(stripServerOnlyTaskFields),
+      submissions: state.submissions,
+      verdict: {
+        passed: verdict.passed,
+        score: verdict.score,
+        payout: verdict.payout,
+      },
+    });
+
+    sendJson(res, 200, { ok: true, verdict });
+  } finally {
+    state.uploadsInFlight = Math.max(0, state.uploadsInFlight - 1);
+  }
+}
+
+function serveUploadFile(req, res, pathname) {
+  const rel = pathname.replace(/^\/uploads\//, '');
+  if (rel.split('/').some((seg) => seg.startsWith('.'))) {
+    sendJson(res, 404, { error: 'File not found' });
+    return;
+  }
+  const safePath = path.resolve(UPLOADS_ROOT, rel);
+  if (!safePath.startsWith(UPLOADS_ROOT + path.sep) || !fs.existsSync(safePath)) {
+    sendJson(res, 404, { error: 'File not found' });
+    return;
+  }
+
+  const stat = fs.statSync(safePath);
+  if (!stat.isFile()) {
+    sendJson(res, 404, { error: 'File not found' });
+    return;
+  }
+
+  const ext = path.extname(safePath).toLowerCase();
+  const isVideo = Object.prototype.hasOwnProperty.call(VIDEO_MIME_BY_EXT, ext);
+  const contentType = isVideo
+    ? VIDEO_MIME_BY_EXT[ext]
+    : ext === '.jsonl'
+      ? 'application/x-ndjson; charset=utf-8'
+      : 'application/json; charset=utf-8';
+
+  setCors(res);
+  res.setHeader('Accept-Ranges', 'bytes');
+
+  const range = req.headers.range;
+  if (range && isVideo) {
+    const m = /bytes=(\d*)-(\d*)/.exec(range);
+    if (!m) {
+      res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+      res.end();
+      return;
+    }
+    const start = m[1] ? Number(m[1]) : 0;
+    const end = m[2] ? Math.min(Number(m[2]), stat.size - 1) : stat.size - 1;
+    if (start >= stat.size || start > end) {
+      res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+      res.end();
+      return;
+    }
+    res.writeHead(206, {
+      'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+      'Content-Length': end - start + 1,
+      'Content-Type': contentType,
+    });
+    const stream = fs.createReadStream(safePath, { start, end });
+    stream.on('error', () => res.destroy());
+    stream.pipe(res);
+    return;
+  }
+
+  res.writeHead(200, {
+    'Content-Length': stat.size,
+    'Content-Type': contentType,
+  });
+  const stream = fs.createReadStream(safePath);
+  stream.on('error', () => res.destroy());
+  stream.pipe(res);
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const { pathname } = urlObj;
+
+    if (req.method === 'OPTIONS') {
+      setCors(res);
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/uploads/')) {
+      serveUploadFile(req, res, pathname);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/glasses/debug.jpg') {
+      if (!state.debugJpeg || Date.now() - state.debugUpdatedMs > DEBUG_FRAME_STALE_MS) {
+        sendJson(res, 404, { error: 'No active AR debug frame' });
+        return;
+      }
+      setCors(res);
+      res.writeHead(200, {
+        'Content-Type': 'image/jpeg',
+        'Content-Length': state.debugJpeg.length,
+        'Cache-Control': 'no-store',
+      });
+      res.end(state.debugJpeg);
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/glasses/debug_frame') {
+      const jpegBuf = await readBodyBuffer(req, 512 * 1024);
+      if (jpegBuf.length < 64) {
+        sendJson(res, 400, { error: 'Empty debug frame' });
+        return;
+      }
+      if (!state.debugEnabled) {
+        sendJson(res, 200, { ok: true, seq: 0, debugEnabled: false });
+        return;
+      }
+      const nowMs = Date.now();
+      state.debugJpeg = jpegBuf;
+      state.debugSeq += 1;
+      state.debugUpdatedMs = nowMs;
+      if (state.debugRecording) {
+        appendDebugFrameToMp4(jpegBuf, nowMs);
+      }
+      broadcastSse({
+        type: 'debug_frame',
+        seq: state.debugSeq,
+        activeClip: activeDebugClipSummary(),
+      });
+      sendJson(res, 200, {
+        ok: true,
+        seq: state.debugSeq,
+        debugEnabled: state.debugEnabled,
+      });
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/debug/state') {
+      sendJson(res, 200, getDebugSnapshot());
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/debug/state') {
+      const body = await readJsonBody(req);
+      let shouldFinalize = Boolean(body.splitNow);
+      if (typeof body.enabled === 'boolean' && body.enabled !== state.debugEnabled) {
+        state.debugEnabled = body.enabled;
+        if (!state.debugEnabled) {
+          state.debugJpeg = null;
+          state.debugUpdatedMs = 0;
+          shouldFinalize = true;
+        }
+      }
+      if (typeof body.recording === 'boolean' && body.recording !== state.debugRecording) {
+        state.debugRecording = body.recording;
+        if (!state.debugRecording) {
+          shouldFinalize = true;
+        }
+      }
+      if (shouldFinalize) {
+        await finalizeDebugRecording();
+      }
+      const debug = getDebugSnapshot();
+      broadcastSse({
+        type: 'debug_state',
+        debug,
+      });
+      sendJson(res, 200, debug);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/events') {
+      setCors(res);
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+      });
+      res.write(`data: ${JSON.stringify({ type: 'sync', ...snapshotForWeb() })}\n\n`);
+      sseClients.add(res);
+      req.on('close', () => sseClients.delete(res));
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/tasks/init') {
+      const body = await readJsonBody(req);
+      let updated = false;
+      if (state.catalog.length === 0 && Array.isArray(body.tasks) && body.tasks.length > 0) {
+        state.catalog = body.tasks;
+        updated = true;
+      }
+      if (!state.submissionsInitialized && Array.isArray(body.submissions)) {
+        state.submissions = body.submissions;
+        state.submissionsInitialized = true;
+        updated = true;
+      }
+      if (updated) {
+        broadcastSse({
+          type: 'sync',
+          ...snapshotForWeb(),
+        });
+      }
+      sendJson(res, 200, {
+        catalog: state.catalog.map(stripServerOnlyTaskFields),
+        boostedTaskIds: Array.from(state.boostedTaskIds),
+        submissions: state.submissions,
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/tasks/boost') {
+      const body = await readJsonBody(req);
+      const task = findTask(body.taskId);
+      if (!task) {
+        sendJson(res, 404, { error: `Unknown taskId: ${body.taskId}` });
+        return;
+      }
+      const wasBoosted = state.boostedTaskIds.has(task.id);
+      if (wasBoosted) {
+        state.boostedTaskIds.delete(task.id);
+        task.payout = Number((task.payout - 1).toFixed(2));
+      } else {
+        state.boostedTaskIds.add(task.id);
+        task.payout = Number((task.payout + 1).toFixed(2));
+      }
+      const catalog = state.catalog.map(stripServerOnlyTaskFields);
+      const boostedTaskIds = Array.from(state.boostedTaskIds);
+      broadcastSse({
+        type: 'catalog_updated',
+        catalog,
+        boostedTaskIds,
+      });
+      sendJson(res, 200, {
+        boosted: !wasBoosted,
+        payout: task.payout,
+        catalog,
+        boostedTaskIds,
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/session/prepare_claim') {
+      const body = await readJsonBody(req);
+      const taskId = typeof body.taskId === 'string' ? body.taskId.trim() : '';
+      const task = findTask(taskId);
+      if (!task) {
+        sendJson(res, 404, { error: `Unknown taskId: ${taskId}` });
+        return;
+      }
+      const reworkSubmissionId =
+        typeof body.reworkSubmissionId === 'string' && body.reworkSubmissionId.trim()
+          ? body.reworkSubmissionId.trim()
+          : null;
+      if (task.slotsLeft <= 0 && !reworkSubmissionId) {
+        sendJson(res, 409, { error: `Task "${task.title}" has no remaining bounty slots` });
+        return;
+      }
+      if (state.recording !== null || state.uploadsInFlight > 0) {
+        sendJson(res, 409, {
+          error: 'Finish or cancel the active recording on Rokid Glasses before claiming another task',
+        });
+        return;
+      }
+
+      clearPairedSessionState();
+      state.pendingPairTaskId = task.id;
+      state.pendingReworkSubmissionId = reworkSubmissionId;
+
+      broadcastSse({
+        type: 'unpaired',
+        pairingToken: state.pairingToken,
+      });
+
+      const serverUrl = currentServerUrl();
+      state.lastServerUrl = serverUrl;
+      sendJson(res, 200, {
+        serverUrl,
+        pairingToken: state.pairingToken,
+        taskId: task.id,
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/session/cancel_claim') {
+      state.pendingPairTaskId = null;
+      state.pendingReworkSubmissionId = null;
+      if (!state.paired) {
+        state.pairingToken = generatePairingToken();
+        broadcastSse({
+          type: 'unpaired',
+          pairingToken: state.pairingToken,
+        });
+      }
+      sendJson(res, 200, { ok: true, pairingToken: state.pairingToken });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/glasses/pair') {
+      const body = await readJsonBody(req);
+      if (!isValidToken(body.pairingToken)) {
+        sendJson(res, 403, { error: 'Invalid or expired claim QR code' });
+        return;
+      }
+      const deviceId = typeof body.deviceId === 'string' ? body.deviceId.trim() : '';
+      const batteryPct = Number(body.batteryPct);
+      if (!deviceId || !Number.isFinite(batteryPct) || batteryPct < 0 || batteryPct > 100) {
+        sendJson(res, 400, { error: 'Valid deviceId and batteryPct (0-100) are required' });
+        return;
+      }
+
+      const pendingTask = state.pendingPairTaskId ? findTask(state.pendingPairTaskId) : null;
+      if (!pendingTask) {
+        sendJson(res, 409, {
+          error: 'No pending task claim — open a task QR code on the web dashboard first',
+        });
+        return;
+      }
+      if (pendingTask.slotsLeft <= 0 && state.pendingReworkSubmissionId === null) {
+        sendJson(res, 409, { error: `Task "${pendingTask.title}" has no remaining bounty slots` });
+        return;
+      }
+
+      state.paired = true;
+      state.deviceId = deviceId;
+      state.batteryPct = Math.round(batteryPct);
+      state.deviceLabel = `${state.deviceId} · ${state.batteryPct}%`;
+      state.lastPollMs = Date.now();
+      state.recording = null;
+      state.activeTaskId = pendingTask.id;
+      state.reworkSubmissionId = state.pendingReworkSubmissionId;
+      state.pendingPairTaskId = null;
+      state.pendingReworkSubmissionId = null;
+
+      broadcastSse({
+        type: 'paired',
+        deviceLabel: state.deviceLabel,
+        activeTaskId: state.activeTaskId,
+        reworkSubmissionId: state.reworkSubmissionId,
+      });
+      broadcastSse({
+        type: 'recording_state',
+        recording: null,
+      });
+
+      sendJson(res, 200, snapshotForGlasses());
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/glasses/unpair') {
+      const body = await readJsonBody(req);
+      if (!isValidToken(body.pairingToken)) {
+        sendJson(res, 403, { error: 'Invalid or expired pairing token' });
+        return;
+      }
+      resetPairedStateAndRotateToken();
+      sendJson(res, 200, { ok: true, pairingToken: state.pairingToken });
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/glasses/poll') {
+      const token = urlObj.searchParams.get('token') || '';
+      if (!isValidToken(token)) {
+        sendJson(res, 403, { error: 'Invalid or expired pairing token' });
+        return;
+      }
+      const bat = Number(urlObj.searchParams.get('battery'));
+      const dev = (urlObj.searchParams.get('device') || '').trim();
+      const recParam = urlObj.searchParams.get('rec');
+      if (state.paired) {
+        state.lastPollMs = Date.now();
+        let changed = false;
+        if (dev && dev !== state.deviceId) {
+          state.deviceId = dev;
+          changed = true;
+        }
+        if (Number.isFinite(bat) && bat >= 0 && bat <= 100 && Math.round(bat) !== state.batteryPct) {
+          state.batteryPct = Math.round(bat);
+          changed = true;
+        }
+        if (changed) {
+          state.deviceLabel = `${state.deviceId} · ${state.batteryPct}%`;
+          broadcastSse({
+            type: 'device_telemetry',
+            deviceLabel: state.deviceLabel,
+          });
+        }
+        if (recParam === '0' && state.recording !== null) {
+          state.recording = null;
+          broadcastSse({
+            type: 'recording_state',
+            recording: null,
+          });
+        }
+      }
+      sendJson(res, 200, snapshotForGlasses());
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/glasses/recording_state') {
+      const body = await readJsonBody(req);
+      if (!isValidToken(body.pairingToken)) {
+        sendJson(res, 403, { error: 'Invalid or expired pairing token' });
+        return;
+      }
+      if (!state.paired) {
+        sendJson(res, 409, { error: 'Rokid Glasses is not paired' });
+        return;
+      }
+      if (typeof body.recording !== 'boolean') {
+        sendJson(res, 400, { error: 'Boolean recording flag is required' });
+        return;
+      }
+      state.lastPollMs = Date.now();
+      if (body.recording) {
+        const taskId = typeof body.taskId === 'string' ? body.taskId.trim() : '';
+        const elapsedSec = Number(body.elapsedSec);
+        if (!taskId || !Number.isFinite(elapsedSec) || elapsedSec < 0) {
+          sendJson(res, 400, { error: 'Valid taskId and non-negative elapsedSec are required' });
+          return;
+        }
+        state.recording = { taskId, elapsedSec: Math.round(elapsedSec) };
+      } else {
+        state.recording = null;
+      }
+      broadcastSse({
+        type: 'recording_state',
+        recording: state.recording,
+      });
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/glasses/upload') {
+      await handleClipUpload(req, res, { requireImu: true });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/web/upload') {
+      await handleClipUpload(req, res, { requireImu: false });
+      return;
+    }
+
+    sendJson(res, 404, { error: `Not found: ${req.method} ${pathname}` });
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      sendJson(res, 413, { error: err.message });
+      return;
+    }
+    if (err instanceof BadRequestError) {
+      sendJson(res, 400, { error: err.message });
+      return;
+    }
+    console.error('[bridge error]', err);
+    sendJson(res, 500, { error: err instanceof Error ? err.message : String(err) });
+  }
+});
+
+setInterval(() => {
+  if (
+    state.paired &&
+    state.uploadsInFlight === 0 &&
+    state.lastPollMs > 0 &&
+    Date.now() - state.lastPollMs > POLL_STALE_TIMEOUT_MS
+  ) {
+    resetPairedStateAndRotateToken();
+  }
+  if (
+    state.debugJpeg !== null &&
+    Date.now() - state.debugUpdatedMs > DEBUG_FRAME_STALE_MS
+  ) {
+    state.debugJpeg = null;
+    state.debugUpdatedMs = 0;
+    broadcastSse({
+      type: 'debug_frame',
+      seq: 0,
+      activeClip: activeDebugClipSummary(),
+    });
+  }
+  if (
+    activeDebugRecorder &&
+    !activeDebugRecorder.closing &&
+    Date.now() - activeDebugRecorder.lastFrameMs > DEBUG_REC_IDLE_SEAL_MS
+  ) {
+    finalizeDebugRecording().catch((err) => {
+      console.error('[debug finalize error]', err);
+    });
+  }
+  const nextUrl = currentServerUrl();
+  if (nextUrl !== state.lastServerUrl) {
+    state.lastServerUrl = nextUrl;
+    broadcastSse({
+      type: 'server_url',
+      serverUrl: nextUrl,
+    });
+  }
+}, 2500);
+
+setInterval(() => {
+  for (const res of sseClients) {
+    res.write(': keepalive\n\n');
+  }
+}, 15000);
+
+const udpDiscovery = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+udpDiscovery.on('message', (msg, rinfo) => {
+  const text = msg.toString('utf-8').trim();
+  if (text !== 'ROKID_BOUNTY_DISCOVER') return;
+  const url = currentServerUrl();
+  if (!url) return;
+  const reply = Buffer.from(url, 'utf-8');
+  udpDiscovery.send(reply, rinfo.port, rinfo.address);
+});
+udpDiscovery.on('error', (err) => {
+  console.error('[bridge udp error]', err);
+});
+udpDiscovery.bind(PORT, '0.0.0.0');
+
+ensureArMp4WriterBinary();
+
+async function gracefulShutdown() {
+  try {
+    await finalizeDebugRecording();
+  } finally {
+    process.exit(0);
+  }
+}
+
+process.on('SIGINT', gracefulShutdown);
+process.on('SIGTERM', gracefulShutdown);
+
+server.listen(PORT, '0.0.0.0', () => {
+  const url = currentServerUrl();
+  state.lastServerUrl = url;
+  console.log(`[rokid-bridge] listening on http://0.0.0.0:${PORT} + udp:${PORT} (LAN QR target: ${url || 'NO_LAN_IP'})`);
+});
