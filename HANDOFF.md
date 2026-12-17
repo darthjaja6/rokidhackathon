@@ -72,7 +72,7 @@ flowchart LR
 ## 4. 本地启动与真机部署
 
 ### 4.1 启动网页端与局域网网桥
-首次在新 Mac 上开发时，使用有仓库访问权限的 GitHub 账号克隆此分支。准备 Node.js 22 和 Xcode 命令行工具。网桥启动时会编译 Swift 录像程序，当前目标是 Apple Silicon 和 macOS 14 或更高版本。
+首次在新 Mac 上开发时，使用有仓库访问权限的 GitHub 账号克隆此分支。准备 Node.js 22.x（至少 22.12.0）和 Xcode 命令行工具。网桥启动时会编译 Swift 录像程序，当前目标是 Apple Silicon 和 macOS 14 或更高版本。
 
 ```bash
 git clone --branch feat/glasses-live https://github.com/darthjaja6/rokidhackathon.git
@@ -96,6 +96,8 @@ npm run dev -- --port 5173
 
 ### 4.2 编译并安装眼镜端 APK
 使用 JDK 17、Android SDK Platform 34 和 Gradle 8.7。将 `ANDROID_HOME` 指向 SDK 目录，确保 `gradle` 和 `adb` 在 PATH 中。
+
+换机后若要用 `adb install -r` 覆盖眼镜上的旧版本，新 APK 必须沿用原来的调试签名。新 Mac 默认会生成新的调试密钥。请勿将签名密钥提交到 Git。
 
 ```bash
 cd rokid-glasses-app
