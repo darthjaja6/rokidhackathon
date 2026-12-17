@@ -27,7 +27,6 @@ export interface PdiPhysicalProperty {
   kind: PdiPropertyKind;
   epistemic: PdiEpistemic;
   text: string;
-  objects: string[];
 }
 
 export interface PdiSkillImprovement {
@@ -37,13 +36,11 @@ export interface PdiSkillImprovement {
   readinessAfterPct: number;
   deltaPct: number;
   newObjectMorphology: string;
-  mechanismHeadline: string;
   constraintGains: string[];
 }
 
 export interface PdiEventSlice {
   id: string;
-  ref: string;
   episodeId: string;
   startS: number;
   endS: number;
@@ -67,7 +64,6 @@ export interface PdiEpisode {
   id: string;
   title: string;
   shortTitle: string;
-  taskPrompt: string;
   source: PdiSourceDataset;
   sourceBadge: string;
   batch: PdiBatchTag;
@@ -84,9 +80,6 @@ export interface PdiSkillDefinition {
   canonicalId: string;
   origin: 'seed' | 'vlm';
   description: string;
-  precondition: string;
-  effect: string;
-  requiredRoles: string[];
   eventCount: number;
   episodeCount: number;
   readinessPct: number;
@@ -115,9 +108,8 @@ export interface PdiDistilledSkill {
   rationale: string;
   sourceSkillIds: string[];
   demonstrationCount: number;
-  sampledDemonstrationCount: number;
   episodeCount: number;
-  episodeIds: string[];
+  readinessPct: number;
   invariants: PdiDistilledClaim[];
   physicalConstraints: PdiDistilledClaim[];
   affordancesAndContacts: PdiDistilledClaim[];
@@ -126,7 +118,6 @@ export interface PdiDistilledSkill {
 }
 
 export interface PdiCorpusBundle {
-  generatedAt: string;
   featuredIds: string[];
   episodes: PdiEpisode[];
   skills: PdiSkillDefinition[];
@@ -193,4 +184,51 @@ export interface PdiTrainingEvalBundle {
     official: PdiClosedLoopCheckpoint;
     reproduced: PdiClosedLoopCheckpoint;
   };
+}
+
+export interface PdiStatsRawNode {
+  id: string;
+  canonicalId: string;
+  origin: 'seed' | 'vlm';
+  description: string;
+  scopedCount: number;
+  fullCount: number;
+  isMerged: boolean;
+  sampleEpisodeId: string;
+  sampleEventId: string;
+  sampleStartS: number;
+}
+
+export interface PdiStatsCanonicalNode {
+  canonicalId: string;
+  skill: PdiDistilledSkill;
+  rawNodes: PdiStatsRawNode[];
+  isMerged: boolean;
+  mergeCount: number;
+  scopedDemos: number;
+  scopedVideos: number;
+}
+
+export interface PdiStatsDomainNode {
+  domain: PdiDomainCategory;
+  scopedSlices: number;
+  fullSlices: number;
+  scopedClips: number;
+  topCanonicalId: string;
+  barycenter: number;
+}
+
+export interface PdiStatsDomainEdge {
+  key: string;
+  canonicalId: string;
+  domain: PdiDomainCategory;
+  scopedSlices: number;
+  fullSlices: number;
+}
+
+export interface PdiConsolidationGraph {
+  rawNodes: PdiStatsRawNode[];
+  canonicalNodes: PdiStatsCanonicalNode[];
+  domainNodes: PdiStatsDomainNode[];
+  domainEdges: PdiStatsDomainEdge[];
 }

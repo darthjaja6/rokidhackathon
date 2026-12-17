@@ -1,58 +1,13 @@
 import { useMemo, useState } from 'react';
-import { getCanonicalSkillColorVar } from '../../data/pdiSkillPalette.ts';
-import type { PdiDistilledSkill, PdiDomainCategory } from '../../data/pdiTypes.ts';
-
-export interface PdiStatsRawNode {
-  id: string;
-  canonicalId: string;
-  origin: 'seed' | 'vlm';
-  description: string;
-  scopedCount: number;
-  fullCount: number;
-  scopedEpisodes: number;
-  isMerged: boolean;
-  sampleEpisodeId: string;
-  sampleEventId: string;
-  sampleStartS: number;
-}
-
-export interface PdiStatsCanonicalNode {
-  canonicalId: string;
-  skill: PdiDistilledSkill;
-  rawNodes: PdiStatsRawNode[];
-  isMerged: boolean;
-  mergeCount: number;
-  scopedDemos: number;
-  fullDemos: number;
-  scopedVideos: number;
-  fullVideos: number;
-}
-
-export interface PdiStatsDomainNode {
-  domain: PdiDomainCategory;
-  scopedSlices: number;
-  fullSlices: number;
-  scopedClips: number;
-  fullClips: number;
-  topCanonicalId: string;
-  barycenter: number;
-}
-
-export interface PdiStatsDomainEdge {
-  key: string;
-  canonicalId: string;
-  domain: PdiDomainCategory;
-  scopedSlices: number;
-  fullSlices: number;
-}
-
-export interface PdiConsolidationGraph {
-  isScopedSubset: boolean;
-  rawNodes: PdiStatsRawNode[];
-  canonicalNodes: PdiStatsCanonicalNode[];
-  domainNodes: PdiStatsDomainNode[];
-  domainEdges: PdiStatsDomainEdge[];
-}
+import { getSkillColorVar } from '../../data/pdiSkillPalette.ts';
+import type {
+  PdiConsolidationGraph,
+  PdiDomainCategory,
+  PdiStatsCanonicalNode,
+  PdiStatsDomainEdge,
+  PdiStatsDomainNode,
+  PdiStatsRawNode,
+} from '../../data/pdiTypes.ts';
 
 interface PdiSankeyDiagramProps {
   graph: PdiConsolidationGraph;
@@ -264,7 +219,9 @@ export function PdiSankeyDiagram({
       let portY = cBox.y;
       raws.forEach((raw, rIdx) => {
         const rBox = rawBoxMap.get(raw.id);
-        if (!rBox) return;
+        if (!rBox) {
+          throw new Error(`Missing Sankey raw node box for "${raw.id}"`);
+        }
         const portH = (weights[rIdx] / sumW) * cBox.h;
         const x1 = rBox.x + rBox.w;
         const x2 = cBox.x;
@@ -288,9 +245,12 @@ export function PdiSankeyDiagram({
       const outEdges = graph.domainEdges
         .filter((e) => e.canonicalId === cBox.node.canonicalId)
         .sort((a, b) => {
-          const da = domBoxMap.get(a.domain)?.midY ?? 0;
-          const db = domBoxMap.get(b.domain)?.midY ?? 0;
-          return da - db;
+          const da = domBoxMap.get(a.domain);
+          const db = domBoxMap.get(b.domain);
+          if (!da || !db) {
+            throw new Error(`Missing Sankey domain box while sorting outgoing edges for "${cBox.node.canonicalId}"`);
+          }
+          return da.midY - db.midY;
         });
       const sumW = Math.max(
         0.001,
@@ -309,9 +269,12 @@ export function PdiSankeyDiagram({
       const inEdges = graph.domainEdges
         .filter((e) => e.domain === dBox.node.domain)
         .sort((a, b) => {
-          const ca = canBoxMap.get(a.canonicalId)?.midY ?? 0;
-          const cb = canBoxMap.get(b.canonicalId)?.midY ?? 0;
-          return ca - cb;
+          const ca = canBoxMap.get(a.canonicalId);
+          const cb = canBoxMap.get(b.canonicalId);
+          if (!ca || !cb) {
+            throw new Error(`Missing Sankey canonical box while sorting incoming edges for "${dBox.node.domain}"`);
+          }
+          return ca.midY - cb.midY;
         });
       const sumW = Math.max(
         0.001,
@@ -325,21 +288,21 @@ export function PdiSankeyDiagram({
       }
     }
 
-    const canToDomRibbons = graph.domainEdges.flatMap((edge) => {
+    const canToDomRibbons = graph.domainEdges.map((edge) => {
       const cBox = canBoxMap.get(edge.canonicalId);
       const dBox = domBoxMap.get(edge.domain);
       const outPort = canOutPorts.get(edge.key);
       const inPort = domInPorts.get(edge.key);
-      if (!cBox || !dBox || !outPort || !inPort) return [];
+      if (!cBox || !dBox || !outPort || !inPort) {
+        throw new Error(`Incomplete Sankey ribbon geometry for domain edge "${edge.key}"`);
+      }
       const x1 = cBox.x + cBox.w;
       const x2 = dBox.x;
-      return [
-        {
-          edge,
-          d: ribbonPath(x1, outPort.yTop, outPort.yBot, x2, inPort.yTop, inPort.yBot),
-          centerD: centerlinePath(x1, outPort.yMid, x2, inPort.yMid),
-        },
-      ];
+      return {
+        edge,
+        d: ribbonPath(x1, outPort.yTop, outPort.yBot, x2, inPort.yTop, inPort.yBot),
+        centerD: centerlinePath(x1, outPort.yMid, x2, inPort.yMid),
+      };
     });
 
     return {
@@ -416,7 +379,7 @@ export function PdiSankeyDiagram({
         viewBox={`0 0 ${layout.svgW} ${layout.svgH}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label="Three-stage skill consolidation Sankey diagram from 39 raw streaming skills to 22 canonical distilled skills and 6 physical scene domains"
+        aria-label={`Three-stage skill consolidation Sankey diagram from ${graph.rawNodes.length} raw streaming skills to ${graph.canonicalNodes.length} canonical distilled skills and ${graph.domainNodes.length} physical scene domains`}
       >
         {/* Stage Headers */}
         <text
@@ -425,8 +388,8 @@ export function PdiSankeyDiagram({
           fill="var(--ink-soft)"
           fontFamily="var(--font-mono)"
           fontSize="var(--text-2xs)"
-          fontWeight="700"
-          letterSpacing="0.1em"
+          fontWeight="var(--weight-display)"
+          letterSpacing="var(--tracking-label)"
         >
           STAGE 01 · {graph.rawNodes.length} RAW STREAMING SKILLS
         </text>
@@ -437,8 +400,8 @@ export function PdiSankeyDiagram({
           fill="var(--accent)"
           fontFamily="var(--font-mono)"
           fontSize="var(--text-2xs)"
-          fontWeight="700"
-          letterSpacing="0.1em"
+          fontWeight="var(--weight-display)"
+          letterSpacing="var(--tracking-label)"
         >
           STAGE 02 · {graph.canonicalNodes.length} CANONICAL DISTILLED SKILLS
         </text>
@@ -449,8 +412,8 @@ export function PdiSankeyDiagram({
           fill="var(--ink-soft)"
           fontFamily="var(--font-mono)"
           fontSize="var(--text-2xs)"
-          fontWeight="700"
-          letterSpacing="0.1em"
+          fontWeight="var(--weight-display)"
+          letterSpacing="var(--tracking-label)"
         >
           STAGE 03 · {graph.domainNodes.length} PHYSICAL SCENE DOMAINS
         </text>
@@ -466,7 +429,7 @@ export function PdiSankeyDiagram({
 
         {/* Stage 1 -> Stage 2 Ribbons */}
         {layout.rawToCanRibbons.map((rib) => {
-          const col = getCanonicalSkillColorVar(rib.canonicalId);
+          const col = getSkillColorVar(rib.canonicalId);
           const isExactRawHover = hover?.kind === 'raw' && hover.rawId === rib.rawId;
           const isFocused = hoveredDomain
             ? hoveredDomainCanonicalSet.has(rib.canonicalId)
@@ -519,7 +482,7 @@ export function PdiSankeyDiagram({
 
         {/* Stage 2 -> Stage 3 Ribbons */}
         {layout.canToDomRibbons.map(({ edge, d }) => {
-          const col = getCanonicalSkillColorVar(edge.canonicalId);
+          const col = getSkillColorVar(edge.canonicalId);
           const isExactEdgeHover = hover?.kind === 'edge' && hover.edgeKey === edge.key;
           const isFocused = hoveredDomain
             ? edge.domain === hoveredDomain && edge.scopedSlices > 0
@@ -577,7 +540,7 @@ export function PdiSankeyDiagram({
 
         {/* Stage 1 Nodes & Labels: 39 Raw Streaming Skills */}
         {layout.rawBoxes.map((b) => {
-          const col = getCanonicalSkillColorVar(b.node.canonicalId);
+          const col = getSkillColorVar(b.node.canonicalId);
           const isLinked = hoveredDomain
             ? hoveredDomainCanonicalSet.has(b.node.canonicalId)
             : b.node.canonicalId === focusCid;
@@ -613,7 +576,7 @@ export function PdiSankeyDiagram({
                 fillOpacity={isLinked ? 1 : b.node.scopedCount === 0 ? 0.35 : 0.72}
                 fontFamily="var(--font-mono)"
                 fontSize="var(--text-2xs)"
-                fontWeight={isLinked ? '700' : '400'}
+                fontWeight={isLinked ? 'var(--weight-display)' : 'var(--weight-text)'}
               >
                 {b.node.id} ×{b.node.scopedCount}
               </text>
@@ -624,7 +587,7 @@ export function PdiSankeyDiagram({
         {/* Stage 2 Nodes, N->1 Badges & Center Bus Plates: 22 Canonical Distilled Skills */}
         {layout.canonicalBoxes.map((b) => {
           const cid = b.node.canonicalId;
-          const col = getCanonicalSkillColorVar(cid);
+          const col = getSkillColorVar(cid);
           const isSelected = cid === activeCid;
           const isFocused = hoveredDomain ? hoveredDomainCanonicalSet.has(cid) : cid === focusCid;
           const plateX = b.x + b.portW;
@@ -665,7 +628,7 @@ export function PdiSankeyDiagram({
                     fill={isSelected || isFocused ? 'var(--accent)' : col}
                     fontFamily="var(--font-mono)"
                     fontSize="var(--text-2xs)"
-                    fontWeight="700"
+                    fontWeight="var(--weight-display)"
                   >
                     {b.node.mergeCount}→1
                   </text>
@@ -710,7 +673,7 @@ export function PdiSankeyDiagram({
                 fill={isSelected ? col : isFocused ? 'var(--ink)' : 'var(--ink-soft)'}
                 fontFamily="var(--font-mono)"
                 fontSize="var(--text-2xs)"
-                fontWeight={isSelected || isFocused ? '700' : '500'}
+                fontWeight={isSelected || isFocused ? 'var(--weight-display)' : 'var(--weight-medium)'}
               >
                 {cid.length > 18 ? `${cid.slice(0, 17)}…` : cid}
               </text>
@@ -721,7 +684,7 @@ export function PdiSankeyDiagram({
                 fill={isSelected ? 'var(--accent)' : 'var(--ink-soft)'}
                 fontFamily="var(--font-mono)"
                 fontSize="var(--text-2xs)"
-                fontWeight={isSelected ? '700' : '400'}
+                fontWeight={isSelected ? 'var(--weight-display)' : 'var(--weight-text)'}
               >
                 ×{b.node.scopedDemos}
               </text>
@@ -734,7 +697,7 @@ export function PdiSankeyDiagram({
           const activeContrib = domainActiveEdgeSlices.get(b.node.domain) ?? 0;
           const isDomainHovered = hoveredDomain === b.node.domain;
           const isLinked = isDomainHovered || activeContrib > 0;
-          const activeCol = getCanonicalSkillColorVar(focusCid);
+          const activeCol = getSkillColorVar(focusCid);
 
           return (
             <g
@@ -765,7 +728,7 @@ export function PdiSankeyDiagram({
                 fill={isLinked ? 'var(--ink)' : 'var(--ink-soft)'}
                 fontFamily="var(--font-display)"
                 fontSize="var(--text-xs)"
-                fontWeight="700"
+                fontWeight="var(--weight-display)"
               >
                 {b.node.domain}
               </text>
@@ -775,7 +738,7 @@ export function PdiSankeyDiagram({
                 fill={activeContrib > 0 ? 'var(--accent)' : 'var(--ink-soft)'}
                 fontFamily="var(--font-mono)"
                 fontSize="var(--text-2xs)"
-                fontWeight={activeContrib > 0 ? '700' : '400'}
+                fontWeight={activeContrib > 0 ? 'var(--weight-display)' : 'var(--weight-text)'}
               >
                 {b.node.scopedSlices} slices · {b.node.scopedClips} clips
                 {activeContrib > 0 ? ` (×${activeContrib})` : ''}

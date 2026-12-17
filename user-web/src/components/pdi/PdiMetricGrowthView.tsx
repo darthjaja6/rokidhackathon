@@ -2,8 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Activity, ArrowUpRight, Crosshair, RotateCcw, TrendingUp } from 'lucide-react';
 import {
-  canonicalSkillColorStyle,
-  getCanonicalSkillColorVar,
+  getSkillColorVar,
+  skillColorStyle,
 } from '../../data/pdiSkillPalette.ts';
 import type {
   PdiCorpusBundle,
@@ -220,7 +220,6 @@ export function PdiMetricGrowthView({
 
   const { official, reproduced, numScenes, totalArmTrials } = closedLoopEval;
   const leftMirrorLiftPct = reproduced.leftArmRatePct - official.leftArmRatePct;
-  const reproSuccessArms = Math.round((reproduced.perArmRatePct / 100) * totalArmTrials);
 
   const closedLoopRowMap = useMemo<Record<EvalSliceKey, ClosedLoopRowSpec>>(() => {
     return {
@@ -622,13 +621,11 @@ export function PdiMetricGrowthView({
 
     for (const ep of corpus.episodes) {
       for (const ev of ep.events) {
-        const target: ResolvedSampleTarget = {
+        sliceLookup.set(`${ep.id}/${ev.id}`, {
           episodeId: ep.id,
           startS: ev.startS,
           eventId: ev.id,
-        };
-        sliceLookup.set(`${ep.id}/${ev.id}`, target);
-        sliceLookup.set(ev.ref, target);
+        });
       }
     }
 
@@ -640,14 +637,6 @@ export function PdiMetricGrowthView({
     );
 
     return sortedDistilled.map((ds) => {
-      const matchingRaw = corpus.skills.filter(
-        (sk) => sk.canonicalId === ds.canonicalId || ds.sourceSkillIds.includes(sk.id)
-      );
-      if (matchingRaw.length === 0) {
-        throw new Error(`Distilled skill "${ds.canonicalId}" has no matching raw skills in corpus.skills`);
-      }
-      const readinessPct = Math.max(...matchingRaw.map((sk) => sk.readinessPct));
-
       const refs = collectDemoRefs(ds);
       if (refs.length === 0) {
         throw new Error(`Distilled skill "${ds.canonicalId}" contains zero demoRefs`);
@@ -661,7 +650,7 @@ export function PdiMetricGrowthView({
 
       return {
         skill: ds,
-        readinessPct,
+        readinessPct: ds.readinessPct,
         sample: resolvedSample,
       };
     });
@@ -772,7 +761,7 @@ export function PdiMetricGrowthView({
           </div>
           <b className="pdi-growth-kpi-val">{fmt1(reproduced.perArmRatePct)}%</b>
           <span className="pdi-growth-kpi-sub">
-            {reproSuccessArms}/{totalArmTrials} ARMS · {fmtSignedPct1(leftMirrorLiftPct)} SE(3) MIRROR
+            {closedLoopRowMap.perArm.reproHits}/{totalArmTrials} ARMS · {fmtSignedPct1(leftMirrorLiftPct)} SE(3) MIRROR
           </span>
         </button>
       </div>
@@ -1348,48 +1337,12 @@ export function PdiMetricGrowthView({
                   role="img"
                   aria-label="MuJoCo 64-arm closed-loop evaluation with 95% Wilson confidence intervals"
                 >
-                  {[0, 25, 50, 75, 100].map((pct) => {
-                    const x = 214 + (pct / 100) * 432;
-                    return (
-                      <g key={`ci-grid-${pct}`}>
-                        <line
-                          x1={x}
-                          y1={24}
-                          x2={x}
-                          y2={272}
-                          stroke="var(--hairline)"
-                          strokeWidth="1"
-                          strokeDasharray={pct === 0 || pct === 100 ? undefined : '2 4'}
-                        />
-                        <text
-                          x={x}
-                          y={16}
-                          textAnchor="middle"
-                          className="pdi-chart-axis-label"
-                        >
-                          {pct}%
-                        </text>
-                      </g>
-                    );
-                  })}
-
                   {closedLoopRows.map((row, rIdx) => {
                     const y0 = 28 + rIdx * 61;
-                    const barX0 = 214;
-                    const barSpan = 432;
                     const isSel = selectedEvalKey === row.key;
-
-                    const reproW = Math.max(2, (row.reproPct / 100) * barSpan);
-                    const offW = Math.max(2, (row.officialPct / 100) * barSpan);
-
-                    const reproCiX1 = barX0 + (row.reproCi[0] / 100) * barSpan;
-                    const reproCiX2 = barX0 + (row.reproCi[1] / 100) * barSpan;
-                    const offCiX1 = barX0 + (row.officialCi[0] / 100) * barSpan;
-                    const offCiX2 = barX0 + (row.officialCi[1] / 100) * barSpan;
-
                     return (
                       <g
-                        key={row.key}
+                        key={`bg-${row.key}`}
                         className="pdi-eval-row-group"
                         onPointerEnter={() => setSelectedEvalKey(row.key)}
                         onClick={() => {
@@ -1415,7 +1368,60 @@ export function PdiMetricGrowthView({
                             fill="var(--accent)"
                           />
                         )}
+                      </g>
+                    );
+                  })}
 
+                  <g style={{ pointerEvents: 'none' }}>
+                    {[0, 25, 50, 75, 100].map((pct) => {
+                      const x = 214 + (pct / 100) * 432;
+                      return (
+                        <g key={`ci-grid-${pct}`}>
+                          <line
+                            x1={x}
+                            y1={24}
+                            x2={x}
+                            y2={272}
+                            stroke="var(--hairline)"
+                            strokeWidth="1"
+                            strokeDasharray={pct === 0 || pct === 100 ? undefined : '2 4'}
+                          />
+                          <text
+                            x={x}
+                            y={16}
+                            textAnchor="middle"
+                            className="pdi-chart-axis-label"
+                          >
+                            {pct}%
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </g>
+
+                  {closedLoopRows.map((row, rIdx) => {
+                    const y0 = 28 + rIdx * 61;
+                    const barX0 = 214;
+                    const barSpan = 432;
+
+                    const reproW = Math.max(2, (row.reproPct / 100) * barSpan);
+                    const offW = Math.max(2, (row.officialPct / 100) * barSpan);
+
+                    const reproCiX1 = barX0 + (row.reproCi[0] / 100) * barSpan;
+                    const reproCiX2 = barX0 + (row.reproCi[1] / 100) * barSpan;
+                    const offCiX1 = barX0 + (row.officialCi[0] / 100) * barSpan;
+                    const offCiX2 = barX0 + (row.officialCi[1] / 100) * barSpan;
+
+                    return (
+                      <g
+                        key={row.key}
+                        className="pdi-eval-row-group"
+                        onPointerEnter={() => setSelectedEvalKey(row.key)}
+                        onClick={() => {
+                          onTapSound();
+                          setSelectedEvalKey(row.key);
+                        }}
+                      >
                         <text x={16} y={y0 + 23} className="pdi-chart-hud-val">
                           {row.title}
                         </text>
@@ -1547,7 +1553,7 @@ export function PdiMetricGrowthView({
                     64-ARM TRIAL OUTCOME BREAKDOWN (FAILURE MODES)
                   </span>
                   <span className="mono-label soft">
-                    {reproSuccessArms}/{totalArmTrials} SUCCEEDED · {numScenes} SCENES
+                    {closedLoopRowMap.perArm.reproHits}/{totalArmTrials} SUCCEEDED · {numScenes} SCENES
                   </span>
                 </div>
 
@@ -1860,7 +1866,7 @@ export function PdiMetricGrowthView({
               type="button"
               className="pdi-distilled-spectrum-seg"
               style={{
-                ...canonicalSkillColorStyle(entry.skill.canonicalId),
+                ...skillColorStyle(entry.skill.canonicalId),
                 width: `${(entry.skill.demonstrationCount / Math.max(1, totalDistilledDemos)) * 100}%`,
               }}
               title={`${entry.skill.canonicalId} · ×${entry.skill.demonstrationCount} demos (${fmt1(entry.readinessPct)}%)`}
@@ -1886,7 +1892,7 @@ export function PdiMetricGrowthView({
                 type="button"
                 id={`pdi-distilled-skill-${skill.canonicalId}`}
                 className="pdi-distilled-card"
-                style={canonicalSkillColorStyle(skill.canonicalId)}
+                style={skillColorStyle(skill.canonicalId)}
                 onClick={() => {
                   onTapSound();
                   onJumpToSkillSample(sample.episodeId, sample.startS, sample.eventId);
@@ -1905,7 +1911,7 @@ export function PdiMetricGrowthView({
                     className="pdi-distilled-bar-fill"
                     style={{
                       width: `${Math.min(100, readinessPct)}%`,
-                      background: getCanonicalSkillColorVar(skill.canonicalId),
+                      background: getSkillColorVar(skill.canonicalId),
                     }}
                   />
                 </div>

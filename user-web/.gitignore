@@ -24,6 +24,9 @@ dist-ssr
 *.sln
 *.sw?
 
+# Local captured recordings
+uploads
+
 # Track curated static showcase videos
 !public/videos/*.mp4
 !public/videos/wake/*.mp4

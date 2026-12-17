@@ -13,11 +13,9 @@ import type {
 export const INITIAL_USER: UserSession = {
   sessionId: '884a0000-0000-4000-8000-00000000884a',
   authMode: 'signed_out',
-  email: 'chloe.chen@gmail.com',
-  glassesPaired: true,
-  glassesDevice: 'RKD-884A · 94%',
-  connectionMode: 'aiui_https',
-  pairingToken: 'rkd_pair_9f82c41e',
+  glassesPaired: false,
+  glassesDevice: '',
+  pairingToken: 'RBDEMO01',
   activeSceneId: null,
   activeTaskId: null,
   lockedTaskPayout: null,
@@ -355,11 +353,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 8.5,
     slotsLeft: 16,
     thumbnail: '/scenes/night-deck/apple-slice.jpg',
+    previewVideoUrl: '/videos/leader_kitchen_apple.mp4',
     requiredProps: ['Cutting Board', 'Chef Knife', 'Red Apples', 'Ceramic Bowl'],
     hudSteps: [
       '01 Hold apple steady with left claw grip',
       '02 Slice downward into four even wedges',
-      '03 Place wedges in ceramic bowl & say Done',
+      '03 Place wedges in ceramic bowl',
     ],
     evalSpec: {
       passChecks: ['01 Claw-grip stabilization', '02 Clean 4-wedge knife cut', '03 Placed wedges into bowl'],
@@ -381,8 +380,9 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 8.0,
     slotsLeft: 18,
     thumbnail: '/scenes/night-deck/screw.jpg',
+    previewVideoUrl: '/videos/leader_factory_screw.mp4',
     requiredProps: ['Torque Driver', 'Servo Housing'],
-    hudSteps: ['01 Hold module steady', '02 Tighten M3 screw', '03 Say Done'],
+    hudSteps: ['01 Hold module steady', '02 Tighten M3 screw', '03 Release driver cleanly'],
     evalSpec: {
       passChecks: ['01 Module held steady', '02 M3 fastener seated', '03 Clear release'],
       reworkChecks: [
@@ -402,11 +402,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 7.5,
     slotsLeft: 24,
     thumbnail: '/scenes/night-deck/espresso.jpg',
+    previewVideoUrl: '/videos/leader_dining_espresso.mp4',
     requiredProps: ['Espresso Machine', 'Portafilter'],
     hudSteps: [
       '01 Hold portafilter on mat',
       '02 Tamp straight down',
-      '03 Lock into grouphead & say Done',
+      '03 Lock into grouphead',
     ],
     evalSpec: {
       passChecks: ['01 Portafilter braced', '02 Level vertical tamp', '03 Grouphead lock'],
@@ -431,7 +432,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Brace peeled carrot on board',
       '02 Slice uniform rounds smoothly',
-      '03 Gather rounds into bowl & say Done',
+      '03 Gather rounds into bowl',
     ],
     evalSpec: {
       passChecks: ['01 Steady carrot hold', '02 Even round cuts', '03 Gathered into bowl'],
@@ -456,7 +457,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Clear tangled bin view',
       '02 Grasp alloy housing cleanly',
-      '03 Place in tray & say Done',
+      '03 Place in output tray',
     ],
     evalSpec: {
       passChecks: ['01 Bin view clear', '02 Clean part grasp', '03 Placed in output tray'],
@@ -481,7 +482,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Hold box barcode in view',
       '02 Trigger handheld scanner',
-      '03 Set on pickup pad & say Done',
+      '03 Set on pickup pad',
     ],
     evalSpec: {
       passChecks: ['01 Barcode visible', '02 Scanner beep captured', '03 Placed on pickup pad'],
@@ -502,11 +503,12 @@ export const BOUNTY_LIST: BountyTask[] = [
     payout: 6.2,
     slotsLeft: 29,
     thumbnail: '/scenes/night-deck/retail-shelf.jpg',
+    previewVideoUrl: '/videos/leader_retail_shelf.mp4',
     requiredProps: ['Shelf Gondola', 'Stock Boxes'],
     hudSteps: [
       '01 Pick box from stock tote',
       '02 Slide flush to shelf rail',
-      '03 Align neighbor edge & say Done',
+      '03 Align neighbor edge',
     ],
     evalSpec: {
       passChecks: ['01 Picked from tote', '02 Flush to front rail', '03 Aligned with neighbor'],
@@ -531,7 +533,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Park knife flat along board edge',
       '02 Lift sliced apple wedges into bowl',
-      '03 Wipe board clean & say Done',
+      '03 Wipe board clean',
     ],
     evalSpec: {
       passChecks: ['01 Knife parked safely', '02 Wedges placed in bowl', '03 Board wiped clear'],
@@ -556,7 +558,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Hold bag rim open',
       '02 Lower accessory box flat',
-      '03 Dress bag handles & say Done',
+      '03 Dress bag handles upright',
     ],
     evalSpec: {
       passChecks: ['01 Bag rim open', '02 Box seated flat', '03 Handles dressed'],
@@ -581,7 +583,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Thread cable through ring',
       '02 Align connector keyway',
-      '03 Click into port & say Done',
+      '03 Click firmly into port',
     ],
     evalSpec: {
       passChecks: ['01 Routed through D-ring', '02 Keyway aligned', '03 Latched into port'],
@@ -606,7 +608,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Steady ceramic mug on coaster',
       '02 Pour kettle spout smoothly to fill line',
-      '03 Return kettle to base & say Done',
+      '03 Return kettle to base',
     ],
     evalSpec: {
       passChecks: ['01 Mug steadied', '02 Controlled pour stream', '03 Kettle docked'],
@@ -631,7 +633,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Brace cup base with left hand',
       '02 Press lid rim until click',
-      '03 Verify seal & say Done',
+      '03 Verify full rim seal',
     ],
     evalSpec: {
       passChecks: ['01 Cup braced', '02 Full rim snap', '03 Seal verified'],
@@ -656,7 +658,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Scrub & rinse plate under tap',
       '02 Shake excess water clear',
-      '03 Slot upright in drying rack & say Done',
+      '03 Slot upright in drying rack',
     ],
     evalSpec: {
       passChecks: ['01 Full rinse under tap', '02 Water shaken clear', '03 Slotted upright in rack'],
@@ -681,7 +683,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Smooth jacket flat on island',
       '02 Fold both sleeves inward',
-      '03 Fold hem to collar & say Done',
+      '03 Fold hem cleanly to collar',
     ],
     evalSpec: {
       passChecks: ['01 Laid flat', '02 Both sleeves folded', '03 Clean hem-to-collar fold'],
@@ -706,7 +708,7 @@ export const BOUNTY_LIST: BountyTask[] = [
     hudSteps: [
       '01 Lift plate from bussing tub',
       '02 Rinse clear under scullery tap',
-      '03 Slot upright in rack & say Done',
+      '03 Slot upright in drying rack',
     ],
     evalSpec: {
       passChecks: ['01 Lifted from tub', '02 Rinsed under tap', '03 Slotted upright in rack'],

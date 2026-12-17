@@ -8,7 +8,7 @@ import {
   SkipBack,
   SkipForward,
 } from 'lucide-react';
-import { canonicalSkillColorStyle, skillColorStyle } from '../../data/pdiSkillPalette.ts';
+import { skillColorStyle } from '../../data/pdiSkillPalette.ts';
 import type {
   PdiCorpusBundle,
   PdiEpisode,
@@ -78,7 +78,7 @@ function resolveInitialSliceIndex(
   startTime: number
 ): number {
   if (initialEventId) {
-    const byId = events.findIndex((ev) => ev.id === initialEventId || ev.ref === initialEventId);
+    const byId = events.findIndex((ev) => ev.id === initialEventId);
     if (byId >= 0) return byId;
   }
   return findNearestSliceIndex(events, startTime);
@@ -255,7 +255,7 @@ export function PdiVideoDetailView({
   function togglePlayPause() {
     onTapSound();
     const vid = videoRef.current;
-    if (!vid || !episode.videoUrl) return;
+    if (!vid) return;
     if (vid.paused) {
       void vid.play().catch((err: unknown) => {
         setVideoErrorEntry({
@@ -466,7 +466,7 @@ export function PdiVideoDetailView({
                   {hasCanonicalMerge && (
                     <span
                       className="pdi-lineage-chip is-hud"
-                      style={canonicalSkillColorStyle(activeSlice.canonicalSkillId)}
+                      style={skillColorStyle(activeSlice.canonicalSkillId)}
                     >
                       → {activeSlice.canonicalSkillId}
                     </span>
@@ -504,7 +504,6 @@ export function PdiVideoDetailView({
                   type="button"
                   id="pdi-play-toggle-btn"
                   className="btn-voltage sm"
-                  disabled={!episode.videoUrl}
                   onClick={togglePlayPause}
                 >
                   {isPlaying ? <Pause size={13} /> : <Play size={13} />}
@@ -822,7 +821,7 @@ export function PdiVideoDetailView({
                 {hasCanonicalMerge && (
                   <span
                     className="pdi-lineage-chip"
-                    style={canonicalSkillColorStyle(activeSlice.canonicalSkillId)}
+                    style={skillColorStyle(activeSlice.canonicalSkillId)}
                     title={`Distilled into canonical skill "${activeSlice.canonicalSkillId}"`}
                   >
                     → {activeSlice.canonicalSkillId}

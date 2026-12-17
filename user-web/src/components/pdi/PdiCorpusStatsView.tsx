@@ -1,22 +1,20 @@
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { canonicalSkillColorStyle } from '../../data/pdiSkillPalette.ts';
+import { skillColorStyle } from '../../data/pdiSkillPalette.ts';
 import type {
+  PdiConsolidationGraph,
   PdiCorpusBundle,
   PdiDistilledClaim,
   PdiDomainCategory,
-} from '../../data/pdiTypes.ts';
-import { PdiDistillationStage3D } from './PdiDistillationStage3D.tsx';
-import { PdiFunnelBridge } from './PdiFunnelBridge.tsx';
-import { PdiSankeyDiagram } from './PdiSankeyDiagram.tsx';
-import type {
-  PdiConsolidationGraph,
   PdiStatsCanonicalNode,
   PdiStatsDomainEdge,
   PdiStatsDomainNode,
   PdiStatsRawNode,
-} from './PdiSankeyDiagram.tsx';
+} from '../../data/pdiTypes.ts';
+import { PdiDistillationStage3D } from './PdiDistillationStage3D.tsx';
+import { PdiFunnelBridge } from './PdiFunnelBridge.tsx';
+import { PdiSankeyDiagram } from './PdiSankeyDiagram.tsx';
 import './PdiCorpusStatsView.css';
 
 interface PdiCorpusStatsViewProps {
@@ -55,9 +53,14 @@ export function PdiCorpusStatsView({
   onSelectEpisode,
   onTapSound,
 }: PdiCorpusStatsViewProps) {
+  if (corpus.distilledSkills.length === 0) {
+    throw new Error('PdiCorpusStatsView requires at least one distilled skill');
+  }
   const [scope, setScope] = useState<CorpusScope>('all');
   const [vizMode, setVizMode] = useState<StatsVizMode>('sankey');
-  const [selectedCanonicalId, setSelectedCanonicalId] = useState<string>('reorient');
+  const [selectedCanonicalId, setSelectedCanonicalId] = useState<string>(
+    corpus.distilledSkills[0].canonicalId
+  );
   const [inspectorTab, setInspectorTab] = useState<InspectorTabKey>('invariants');
   const [hoverReadout, setHoverReadout] = useState<string | null>(null);
 
@@ -113,7 +116,6 @@ export function PdiCorpusStatsView({
     let observedAssertions = 0;
 
     const scopedRawCounts = new Map<string, number>();
-    const scopedRawEpSets = new Map<string, Set<string>>();
     const scopedCanCounts = new Map<string, number>();
     const scopedCanEpSets = new Map<string, Set<string>>();
     const scopedDomSlices = new Map<PdiDomainCategory, number>();
@@ -138,8 +140,6 @@ export function PdiCorpusStatsView({
         else createSlices += 1;
 
         scopedRawCounts.set(ev.skillId, (scopedRawCounts.get(ev.skillId) ?? 0) + 1);
-        if (!scopedRawEpSets.has(ev.skillId)) scopedRawEpSets.set(ev.skillId, new Set());
-        scopedRawEpSets.get(ev.skillId)!.add(ep.id);
 
         scopedCanCounts.set(
           ev.canonicalSkillId,
@@ -162,11 +162,9 @@ export function PdiCorpusStatsView({
 
     // Full-corpus baseline domain & edge counts so topology stays complete across scope filters
     const fullDomSlices = new Map<PdiDomainCategory, number>();
-    const fullDomClips = new Map<PdiDomainCategory, number>();
     const fullEdgeCounts = new Map<string, number>();
 
     for (const ep of corpus.episodes) {
-      fullDomClips.set(ep.category, (fullDomClips.get(ep.category) ?? 0) + 1);
       fullDomSlices.set(ep.category, (fullDomSlices.get(ep.category) ?? 0) + ep.events.length);
       for (const ev of ep.events) {
         const edgeKey = `${ev.canonicalSkillId}::${ep.category}`;
@@ -198,10 +196,6 @@ export function PdiCorpusStatsView({
           }
           const scopedCnt =
             scope === 'all' ? def.eventCount : (scopedRawCounts.get(sid) ?? 0);
-          const scopedEps =
-            scope === 'all'
-              ? def.episodeCount
-              : (scopedRawEpSets.get(sid)?.size ?? 0);
 
           return {
             id: def.id,
@@ -210,7 +204,6 @@ export function PdiCorpusStatsView({
             description: def.description,
             scopedCount: scopedCnt,
             fullCount: def.eventCount,
-            scopedEpisodes: scopedEps,
             isMerged,
             sampleEpisodeId: def.sampleEpisodeId,
             sampleEventId: def.sampleEventId,
@@ -231,14 +224,16 @@ export function PdiCorpusStatsView({
           scope === 'all'
             ? ds.demonstrationCount
             : (scopedCanCounts.get(ds.canonicalId) ?? 0),
-        fullDemos: ds.demonstrationCount,
         scopedVideos:
           scope === 'all'
             ? ds.episodeCount
             : (scopedCanEpSets.get(ds.canonicalId)?.size ?? 0),
-        fullVideos: ds.episodeCount,
       };
     });
+
+    if (canonicalNodes.length === 0) {
+      throw new Error('PdiCorpusStatsView requires at least one canonical node');
+    }
 
     const canonicalRank = new Map(
       canonicalNodes.map((c, idx) => [c.canonicalId, idx])
@@ -264,7 +259,7 @@ export function PdiCorpusStatsView({
       const inEdges = domainEdges.filter((e) => e.domain === domain);
       let weightedRankSum = 0;
       let weightTotal = 0;
-      let topCid = canonicalNodes[0]?.canonicalId ?? 'reorient';
+      let topCid = canonicalNodes[0].canonicalId;
       let topCnt = -1;
 
       for (const e of inEdges) {
@@ -285,7 +280,6 @@ export function PdiCorpusStatsView({
         scopedSlices: scopedDomSlices.get(domain) ?? 0,
         fullSlices: fullDomSlices.get(domain) ?? 0,
         scopedClips: scopedDomClips.get(domain) ?? 0,
-        fullClips: fullDomClips.get(domain) ?? 0,
         topCanonicalId: topCid,
         barycenter: weightTotal > 0 ? weightedRankSum / weightTotal : idx * 3,
       };
@@ -313,7 +307,6 @@ export function PdiCorpusStatsView({
     }
 
     const builtGraph: PdiConsolidationGraph = {
-      isScopedSubset: scope !== 'all',
       rawNodes: orderedRawNodes,
       canonicalNodes,
       domainNodes,
@@ -644,7 +637,7 @@ export function PdiCorpusStatsView({
       {/* 3. Active Lineage Equation Bar */}
       <div
         className="pdi-lineage-bar"
-        style={canonicalSkillColorStyle(activeCanonicalNode.canonicalId)}
+        style={skillColorStyle(activeCanonicalNode.canonicalId)}
       >
         <div className="pdi-lineage-eq-row">
           <span className="pdi-lineage-label">ACTIVE LINEAGE</span>
@@ -655,7 +648,7 @@ export function PdiCorpusStatsView({
               <button
                 type="button"
                 className="pdi-lineage-raw-pill"
-                style={canonicalSkillColorStyle(activeCanonicalNode.canonicalId)}
+                style={skillColorStyle(activeCanonicalNode.canonicalId)}
                 title={`Jump to ${raw.id} sample (${raw.sampleEpisodeId})`}
                 onClick={() => {
                   onTapSound();
@@ -673,7 +666,7 @@ export function PdiCorpusStatsView({
 
           <span
             className="pdi-lineage-target-pill"
-            style={canonicalSkillColorStyle(activeCanonicalNode.canonicalId)}
+            style={skillColorStyle(activeCanonicalNode.canonicalId)}
           >
             <i className="pdi-skill-dot" />
             <span>{activeCanonicalNode.canonicalId}</span>
@@ -725,7 +718,7 @@ export function PdiCorpusStatsView({
                   type="button"
                   id={`pdi-canonical-card-${node.canonicalId}`}
                   className={`pdi-canonical-card ${isSelected ? 'is-selected' : ''}`}
-                  style={canonicalSkillColorStyle(node.canonicalId)}
+                  style={skillColorStyle(node.canonicalId)}
                   onClick={() => handleSelectCanonical(node.canonicalId)}
                 >
                   <div className="pdi-canonical-card-top">
@@ -769,7 +762,7 @@ export function PdiCorpusStatsView({
         {/* Right: Low-Text 5-Tab Distilled Skill Inspector */}
         <div
           className="wf-panel pdi-inspector-panel"
-          style={canonicalSkillColorStyle(activeCanonicalNode.canonicalId)}
+          style={skillColorStyle(activeCanonicalNode.canonicalId)}
         >
           <div className="wf-panel-head">
             <span className="mono-label">DISTILLED SKILL INSPECTOR</span>

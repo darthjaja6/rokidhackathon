@@ -10,7 +10,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { CLOUD_API_ROUTES, type LeRobotEpisodeStatus } from '../api/contract.ts';
+import type { LeRobotEpisodeStatus, AdminTab, BountyTask, SceneId } from '../types.ts';
 import {
   formatStationLabel,
   formatStepRangeLabel,
@@ -27,15 +27,14 @@ import type {
   PdiTrainingEvalBundle,
 } from '../data/pdiTypes.ts';
 import type { WorkspaceSnapshot } from '../state/workspaceStore.ts';
-import type { AdminTab, BountyTask, SceneId } from '../types.ts';
 import { PdiCorpusStatsView } from './pdi/PdiCorpusStatsView.tsx';
-import './pdi/PdiGridDetail.css';
 import { PdiMetricGrowthView } from './pdi/PdiMetricGrowthView.tsx';
 import { PdiVideoDetailView } from './pdi/PdiVideoDetailView.tsx';
 import { PdiVideoGridView } from './pdi/PdiVideoGridView.tsx';
 
 interface AdminConsoleAppProps {
   workspace: WorkspaceSnapshot;
+  bridgeOnline: boolean;
   soundOn: boolean;
   toast: string | null;
   onToggleSound: () => void;
@@ -54,16 +53,17 @@ const LEROBOT_STATUS_LABELS: Record<LeRobotEpisodeStatus, string> = {
 };
 
 const API_CONTRACT_LIST = [
-  { method: 'POST', route: CLOUD_API_ROUTES.pairGlasses, role: 'Glasses QR direct-cloud bind' },
-  { method: 'POST', route: CLOUD_API_ROUTES.scanCounter, role: 'Counter photo VLM task matcher' },
-  { method: 'POST', route: CLOUD_API_ROUTES.dispatchTask, role: 'Lock payout & target HUD steps' },
-  { method: 'POST', route: CLOUD_API_ROUTES.uploadStepClip, role: 'Segmented MP4 + 60Hz IMU gate' },
-  { method: 'POST', route: CLOUD_API_ROUTES.evaluateSubmission, role: 'Per-step VLM & 3D queue' },
-  { method: 'POST', route: CLOUD_API_ROUTES.boostBounty, role: 'Admin deficit bounty boost' },
+  { method: 'POST', route: '/api/session/prepare_claim', role: 'Prepare single-task RB1/RB2 QR token' },
+  { method: 'POST', route: '/api/glasses/pair', role: 'Glasses CameraX QR bind & HUD payload' },
+  { method: 'GET', route: '/api/glasses/poll', role: 'Headset battery & recording heartbeat' },
+  { method: 'POST', route: '/api/glasses/recording_state', role: 'Live temple touchpad capture state' },
+  { method: 'POST', route: '/api/glasses/upload', role: '1080p MP4 + 100Hz IMU ingest & QC' },
+  { method: 'POST', route: '/api/tasks/boost', role: 'Admin +$1.00 deficit priority boost' },
 ] as const;
 
 export function AdminConsoleApp({
   workspace,
+  bridgeOnline,
   soundOn,
   toast,
   onToggleSound,
@@ -96,7 +96,7 @@ export function AdminConsoleApp({
   const [reloadToken, setReloadToken] = useState<number>(0);
 
   const [localUsbSpecs, setLocalUsbSpecs] = useState<LiveEpisodeSpec[]>([]);
-  const [selectedEpisodeId, setSelectedEpisodeId] = useState<string>('wake-152');
+  const [selectedEpisodeId, setSelectedEpisodeId] = useState<string | null>(null);
   const [requestedSeekS, setRequestedSeekS] = useState<number | null>(null);
   const [requestedEventId, setRequestedEventId] = useState<string | null>(null);
   const [detailMountNonce, setDetailMountNonce] = useState<number>(0);
@@ -209,9 +209,8 @@ export function AdminConsoleApp({
       : null;
 
   const latestSetupEntry = useMemo(() => {
-    const preferredSceneId: SceneId =
-      activeTask?.sceneId ?? user.activeSceneId ?? ('home' as SceneId);
-    if (sceneSetups[preferredSceneId]) {
+    const preferredSceneId = activeTask?.sceneId ?? user.activeSceneId;
+    if (preferredSceneId && sceneSetups[preferredSceneId]) {
       return { sceneId: preferredSceneId, setup: sceneSetups[preferredSceneId]! };
     }
     const entries = Object.entries(sceneSetups) as Array<
@@ -239,7 +238,6 @@ export function AdminConsoleApp({
     thumbnailUrl: string;
     category: PdiDomainCategory;
   }) {
-    if (!baseCorpus) return;
     ingestedBlobUrlsRef.current.push(payload.videoUrl);
     const cleanTitle = payload.fileName
       .replace(/\.[^.]+$/, '')
@@ -250,10 +248,10 @@ export function AdminConsoleApp({
     const spec: LiveEpisodeSpec = {
       id: epId,
       title: cleanTitle ? `${cleanTitle} (USB Ingest)` : `Rokid Glasses Capture #${nextNum}`,
-      taskPrompt: `Direct USB-C cable ingest from Rokid Glasses (${payload.fileName} · ${payload.durationS.toFixed(1)}s)`,
       sourceBadge: `ROKID GLASSES · USB #${String(nextNum).padStart(2, '0')}`,
       category: payload.category,
       durationS: payload.durationS,
+      capturedAtMs: Date.now(),
       videoUrl: payload.videoUrl,
       thumbnailUrl: payload.thumbnailUrl,
     };
@@ -264,10 +262,6 @@ export function AdminConsoleApp({
     setRequestedEventId(`${epId}-e1`);
     setDetailMountNonce((n) => n + 1);
     setAdminTab('detail');
-  }
-
-  function handleFullAdminReset() {
-    onResetDemo();
   }
 
   function renderPdiGate(
@@ -390,10 +384,14 @@ export function AdminConsoleApp({
           </nav>
 
           <div className="nd-topbar-right">
-            <span className={`nd-dev-pill ${user.glassesPaired ? 'is-paired' : ''}`}>
+            <span className={`nd-dev-pill ${user.glassesPaired || bridgeOnline ? 'is-paired' : ''}`}>
               <Glasses size={14} />
               <span className="nd-dev-device-desktop">
-                {user.glassesPaired ? `${user.glassesDevice} · DIRECT HTTPS` : 'HEADSET OFFLINE'}
+                {user.glassesPaired
+                  ? `${user.glassesDevice} · ${bridgeOnline ? 'LAN LIVE' : 'DEMO'}`
+                  : bridgeOnline
+                    ? 'BRIDGE READY'
+                    : 'HEADSET OFFLINE'}
               </span>
             </span>
 
@@ -401,7 +399,7 @@ export function AdminConsoleApp({
               type="button"
               id="admin-reset-demo-btn"
               className="btn-outline-sharp sm"
-              onClick={handleFullAdminReset}
+              onClick={onResetDemo}
               title="Reset shared demo state across Admin and User tabs"
             >
               <RotateCcw size={13} />
@@ -446,11 +444,11 @@ export function AdminConsoleApp({
 
           {adminTab === 'detail' &&
             renderPdiGate((corpus) => {
-              const targetEpisodeId =
-                selectedEpisodeId === 'wake-152' &&
-                !corpus.episodes.some((ep) => ep.id === 'wake-152')
-                  ? corpus.episodes[0].id
-                  : selectedEpisodeId;
+              const defaultEpisodeId = corpus.featuredIds[0];
+              if (!defaultEpisodeId) {
+                throw new Error('corpus.featuredIds is empty');
+              }
+              const targetEpisodeId = selectedEpisodeId ?? defaultEpisodeId;
               const resolvedEpisode = corpus.episodes.find((ep) => ep.id === targetEpisodeId);
               if (!resolvedEpisode) {
                 throw new Error(`Unknown PDI episode id "${targetEpisodeId}"`);
@@ -681,14 +679,14 @@ export function AdminConsoleApp({
                     <div className="wf-panel-head">
                       <span className="mono-label">01 · LIVE ROKID GLASSES SESSION</span>
                       <span className="mono-label soft">
-                        {user.glassesPaired ? 'AIUI HTTPS · DIRECT CLOUD' : 'AWAITING QR SCAN'}
+                        {bridgeOnline ? 'WI-FI BRIDGE · LIVE APK' : 'WEB DEMO · SIMULATED'}
                       </span>
                     </div>
 
                     <div className="nd-device-card">
                       <div>
                         <span className="mono-label soft">
-                          SESSION {user.sessionId.slice(0, 8).toUpperCase()} · {user.email}
+                          SESSION {user.sessionId.slice(0, 8).toUpperCase()}
                         </span>
                         <strong className="nd-device-id">
                           {user.glassesPaired ? user.glassesDevice : 'No Headset Linked'}
@@ -747,34 +745,39 @@ export function AdminConsoleApp({
                         </span>
                       </div>
 
-                      {activeTask ? (
-                        <div className="admin-active-card">
-                          <div className="wf-task-top">
-                            <strong className="wf-task-title">{activeTask.title}</strong>
-                            <b className="wf-task-pay">
-                              ${(user.lockedTaskPayout ?? activeTask.payout).toFixed(2)}
-                            </b>
-                          </div>
+                      {activeTask ? (() => {
+                        if (user.lockedTaskPayout === null) {
+                          throw new Error(`Active task "${activeTask.id}" is missing lockedTaskPayout`);
+                        }
+                        return (
+                          <div className="admin-active-card">
+                            <div className="wf-task-top">
+                              <strong className="wf-task-title">{activeTask.title}</strong>
+                              <b className="wf-task-pay">
+                                ${user.lockedTaskPayout.toFixed(2)}
+                              </b>
+                            </div>
 
-                          <div className="drawer-steps">
-                            {activeTask.hudSteps.map((raw, idx) => {
-                              const { num, text } = splitHudStep(raw);
-                              const isTargeted = user.targetStepIndices.includes(idx);
-                              return (
-                                <div
-                                  key={raw}
-                                  className={`drawer-step-row ${isTargeted ? '' : 'is-kept-row'}`}
-                                >
-                                  <span className={`nd-idx ${isTargeted ? 'is-accent' : ''}`}>
-                                    {isTargeted ? num : `${num} ✓`}
-                                  </span>
-                                  <span>{isTargeted ? text : `${text} (Kept)`}</span>
-                                </div>
-                              );
-                            })}
+                            <div className="drawer-steps">
+                              {activeTask.hudSteps.map((raw, idx) => {
+                                const { num, text } = splitHudStep(raw);
+                                const isTargeted = user.targetStepIndices.includes(idx);
+                                return (
+                                  <div
+                                    key={raw}
+                                    className={`drawer-step-row ${isTargeted ? '' : 'is-kept-row'}`}
+                                  >
+                                    <span className={`nd-idx ${isTargeted ? 'is-accent' : ''}`}>
+                                      {isTargeted ? num : `${num} ✓`}
+                                    </span>
+                                    <span>{isTargeted ? text : `${text} (Kept)`}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      ) : (
+                        );
+                      })() : (
                         <div className="admin-empty-box">
                           No active task currently dispatched to the headset HUD.
                         </div>
@@ -783,8 +786,8 @@ export function AdminConsoleApp({
 
                     <div className="admin-telemetry-block">
                       <div className="eyebrow-row is-spread">
-                        <span className="mono-label soft">DIRECT-CLOUD SERVERLESS API</span>
-                        <span className="mono-label soft">SUPABASE + VLM</span>
+                        <span className="mono-label soft">ROKID GLASSES LAN BRIDGE API</span>
+                        <span className="mono-label soft">HTTP + 100HZ IMU + SSE</span>
                       </div>
 
                       <div className="admin-api-list">

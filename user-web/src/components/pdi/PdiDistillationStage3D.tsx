@@ -5,11 +5,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   SKILL_PALETTE_SLOTS,
-  canonicalSkillColorStyle,
-  getCanonicalSkillSlot,
+  getSkillColorVar,
+  getSkillSlot,
+  skillColorStyle,
 } from '../../data/pdiSkillPalette.ts';
-import type { PdiDomainCategory } from '../../data/pdiTypes.ts';
-import type { PdiConsolidationGraph } from './PdiSankeyDiagram.tsx';
+import type { PdiConsolidationGraph, PdiDomainCategory } from '../../data/pdiTypes.ts';
+import { readDesignTokens } from '../../three/assetLibrary.ts';
 
 interface PdiDistillationStage3DProps {
   graph: PdiConsolidationGraph;
@@ -29,27 +30,25 @@ interface ResolvedStageTokens {
 }
 
 function resolveStageTokens(): ResolvedStageTokens {
+  const base = readDesignTokens();
   const styles = window.getComputedStyle(document.documentElement);
-  const readColor = (varName: string): THREE.Color => {
+  const skills: THREE.Color[] = [];
+  for (let i = 0; i < SKILL_PALETTE_SLOTS; i += 1) {
+    const varName = `--skill-${i}`;
     const raw = styles.getPropertyValue(varName).trim();
     if (!raw) {
       throw new Error(`Missing CSS custom property ${varName} in tokens.css`);
     }
-    return new THREE.Color(raw);
-  };
-
-  const skills: THREE.Color[] = [];
-  for (let i = 0; i < SKILL_PALETTE_SLOTS; i += 1) {
-    skills.push(readColor(`--skill-${i}`));
+    skills.push(new THREE.Color(raw));
   }
 
   return {
-    ground: readColor('--ground'),
-    groundAlt: readColor('--ground-alt'),
-    ink: readColor('--ink'),
-    inkSoft: readColor('--ink-soft'),
-    hairline: readColor('--hairline'),
-    accent: readColor('--accent'),
+    ground: base.ground,
+    groundAlt: base.groundAlt,
+    ink: base.ink,
+    inkSoft: base.inkSoft,
+    hairline: base.hairline,
+    accent: base.accent,
     skills,
   };
 }
@@ -118,29 +117,24 @@ interface PulseDescriptor {
   phaseOffset: number;
   baseSpeed: number;
   activeCount: number;
-  stage: 'in' | 'out';
 }
 
 interface StageDynamicRefs {
   rawEntries: Array<{
-    rawId: string;
     canonicalId: string;
     scopedCount: number;
     mat: THREE.MeshStandardMaterial;
     edgeMat: THREE.LineBasicMaterial;
     baseColor: THREE.Color;
-    anchor: [number, number, number];
   }>;
   coreEntries: Array<{
     canonicalId: string;
     scopedDemos: number;
-    isMerged: boolean;
     mat: THREE.MeshStandardMaterial;
     edgeMat: THREE.LineBasicMaterial;
     collarMat: THREE.MeshStandardMaterial | null;
     baseColor: THREE.Color;
     pos: [number, number, number];
-    anchor: [number, number, number];
   }>;
   inConduits: Array<{
     canonicalId: string;
@@ -157,11 +151,8 @@ interface StageDynamicRefs {
   }>;
   domainEntries: Array<{
     domain: PdiDomainCategory;
-    scopedSlices: number;
-    topCanonicalId: string;
     capMat: THREE.MeshStandardMaterial;
     edgeMat: THREE.LineBasicMaterial;
-    anchor: [number, number, number];
   }>;
   pulses: PulseDescriptor[];
   pulseMesh: THREE.InstancedMesh | null;
@@ -170,9 +161,7 @@ interface StageDynamicRefs {
 
 interface HoverPinState {
   key: string;
-  canonicalId: string;
   text: string;
-  anchor: [number, number, number];
 }
 
 const UNIT_X = new THREE.Vector3(1, 0, 0);
@@ -261,13 +250,19 @@ export function PdiDistillationStage3D({
 
     const canTotal = Math.max(1, graph.canonicalNodes.length);
     const prelimCanZ = graph.canonicalNodes.map((c, j) => {
+      if (c.rawNodes.length === 0) {
+        throw new Error(`Stage3D canonical skill "${c.canonicalId}" has zero rawNodes`);
+      }
       const v = canTotal === 1 ? 0 : (j / (canTotal - 1)) * 2 - 1;
       const linearZ = v * 11.4;
-      const raws = c.rawNodes
-        .map((rn) => rawCoordMap.get(rn.id)?.z)
-        .filter((val): val is number => val !== undefined);
-      const meanRawZ =
-        raws.length > 0 ? raws.reduce((a, b) => a + b, 0) / raws.length : linearZ;
+      const raws = c.rawNodes.map((rn) => {
+        const rc = rawCoordMap.get(rn.id);
+        if (!rc) {
+          throw new Error(`Missing Stage3D raw coordinate for "${rn.id}"`);
+        }
+        return rc.z;
+      });
+      const meanRawZ = raws.reduce((a, b) => a + b, 0) / raws.length;
       return linearZ * 0.64 + meanRawZ * 0.36;
     });
 
@@ -454,6 +449,7 @@ export function PdiDistillationStage3D({
       r.edgeMat.opacity = isFocused ? 0.95 : 0.28;
     }
 
+    let matchedSelectedCore = false;
     for (const c of dynamic.coreEntries) {
       const isSelected = c.canonicalId === selectedCid;
       const isFocused = c.canonicalId === focusCid;
@@ -470,9 +466,12 @@ export function PdiDistillationStage3D({
       }
 
       if (isSelected && dynamic.haloGroup) {
+        matchedSelectedCore = true;
         dynamic.haloGroup.position.set(c.pos[0], 0.06, c.pos[2]);
-        dynamic.haloGroup.visible = true;
       }
+    }
+    if (dynamic.haloGroup) {
+      dynamic.haloGroup.visible = matchedSelectedCore;
     }
 
     for (const ic of dynamic.inConduits) {
@@ -491,8 +490,8 @@ export function PdiDistillationStage3D({
       oc.mat.emissiveIntensity = isFocused ? 0.48 : 0.04;
     }
 
-    const focusSlot = getCanonicalSkillSlot(focusCid);
-    const focusColor = tokens.skills[focusSlot] ?? tokens.accent;
+    const focusSlot = getSkillSlot(focusCid);
+    const focusColor = tokens.skills[focusSlot];
 
     for (const d of dynamic.domainEntries) {
       const isLinked = linkedDomains.has(d.domain);
@@ -507,7 +506,7 @@ export function PdiDistillationStage3D({
       const cTmp = new THREE.Color();
       dynamic.pulses.forEach((p, idx) => {
         const isFocused = p.canonicalId === focusCid;
-        const slotColor = tokens.skills[getCanonicalSkillSlot(p.canonicalId)] ?? tokens.accent;
+        const slotColor = tokens.skills[getSkillSlot(p.canonicalId)];
         if (isFocused) {
           cTmp.copy(tokens.accent).lerp(slotColor, 0.28);
         } else {
@@ -698,9 +697,7 @@ export function PdiDistillationStage3D({
             ? prev
             : {
                 key: hit.label,
-                canonicalId: hit.canonicalId,
                 text: hit.label,
-                anchor: hit.anchor,
               }
         );
         callbacksRef.current.onHoverReadout?.(hit.label);
@@ -967,8 +964,8 @@ export function PdiDistillationStage3D({
 
     // Build 39 Raw Streaming Skill Prisms on Elevated Outer Arc
     for (const rc of spatialLayout.rawCoords) {
-      const slot = getCanonicalSkillSlot(rc.node.canonicalId);
-      const baseColor = (tokens.skills[slot] ?? tokens.accent).clone();
+      const slot = getSkillSlot(rc.node.canonicalId);
+      const baseColor = tokens.skills[slot].clone();
 
       const holder = new THREE.Group();
       holder.position.set(rc.x, 0, rc.z);
@@ -1014,13 +1011,11 @@ export function PdiDistillationStage3D({
       stageGroup.add(holder);
 
       dynamic.rawEntries.push({
-        rawId: rc.node.id,
         canonicalId: rc.node.canonicalId,
         scopedCount: rc.node.scopedCount,
         mat: prismMat,
         edgeMat,
         baseColor,
-        anchor: rc.anchor,
       });
 
       pickables.push({
@@ -1034,8 +1029,8 @@ export function PdiDistillationStage3D({
 
     // Build 22 Central Beveled Canonical Skill Cores
     for (const cc of spatialLayout.coreCoords) {
-      const slot = getCanonicalSkillSlot(cc.node.canonicalId);
-      const baseColor = (tokens.skills[slot] ?? tokens.accent).clone();
+      const slot = getSkillSlot(cc.node.canonicalId);
+      const baseColor = tokens.skills[slot].clone();
       const halfSize = cc.node.isMerged ? 0.31 : 0.25;
       const shape = createChamferedRectShape(halfSize, halfSize, 0.085);
 
@@ -1093,13 +1088,11 @@ export function PdiDistillationStage3D({
       dynamic.coreEntries.push({
         canonicalId: cc.node.canonicalId,
         scopedDemos: cc.node.scopedDemos,
-        isMerged: cc.node.isMerged,
         mat: coreMat,
         edgeMat,
         collarMat,
         baseColor,
         pos: [cc.x, cc.baseY, cc.z],
-        anchor: cc.anchor,
       });
 
       pickables.push({
@@ -1113,7 +1106,9 @@ export function PdiDistillationStage3D({
 
     // Selection Halo Frame beneath Active Canonical Core
     const haloGroup = new THREE.Group();
-    const haloGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.18, 0.04, 1.18));
+    const haloBoxGeo = new THREE.BoxGeometry(1.18, 0.04, 1.18);
+    const haloGeo = new THREE.EdgesGeometry(haloBoxGeo);
+    haloBoxGeo.dispose();
     const haloMat = new THREE.LineBasicMaterial({ color: tokens.accent.clone() });
     haloGroup.add(new THREE.LineSegments(haloGeo, haloMat));
     stageGroup.add(haloGroup);
@@ -1166,11 +1161,8 @@ export function PdiDistillationStage3D({
 
       dynamic.domainEntries.push({
         domain: dc.node.domain,
-        scopedSlices: dc.node.scopedSlices,
-        topCanonicalId: dc.node.topCanonicalId,
         capMat,
         edgeMat,
-        anchor: dc.anchor,
       });
 
       pickables.push({
@@ -1186,9 +1178,11 @@ export function PdiDistillationStage3D({
     // Build 39 Stage 1 -> Stage 2 CatmullRomCurve3 TubeGeometry Conduits
     for (const rc of spatialLayout.rawCoords) {
       const cc = coreCoordMap.get(rc.node.canonicalId);
-      if (!cc) continue;
-      const slot = getCanonicalSkillSlot(cc.node.canonicalId);
-      const baseColor = (tokens.skills[slot] ?? tokens.accent).clone();
+      if (!cc) {
+        throw new Error(`Missing Stage3D core coordinate for "${rc.node.canonicalId}"`);
+      }
+      const slot = getSkillSlot(cc.node.canonicalId);
+      const baseColor = tokens.skills[slot].clone();
 
       const p0 = new THREE.Vector3(rc.x + 0.13, rc.portY, rc.z);
       const p1 = new THREE.Vector3(
@@ -1241,7 +1235,6 @@ export function PdiDistillationStage3D({
           phaseOffset: (dynamic.pulses.length * 0.37) % 1,
           baseSpeed: 0.28,
           activeCount: rc.node.scopedCount,
-          stage: 'in',
         },
         {
           curve,
@@ -1249,7 +1242,6 @@ export function PdiDistillationStage3D({
           phaseOffset: (dynamic.pulses.length * 0.37 + 0.5) % 1,
           baseSpeed: 0.28,
           activeCount: rc.node.scopedCount,
-          stage: 'in',
         }
       );
     }
@@ -1258,10 +1250,12 @@ export function PdiDistillationStage3D({
     graph.domainEdges.forEach((edge, eIdx) => {
       const cc = coreCoordMap.get(edge.canonicalId);
       const dc = domCoordMap.get(edge.domain);
-      if (!cc || !dc) return;
+      if (!cc || !dc) {
+        throw new Error(`Missing Stage3D conduit endpoint for edge "${edge.key}"`);
+      }
 
-      const slot = getCanonicalSkillSlot(cc.node.canonicalId);
-      const baseColor = (tokens.skills[slot] ?? tokens.accent).clone();
+      const slot = getSkillSlot(cc.node.canonicalId);
+      const baseColor = tokens.skills[slot].clone();
       const archLift = 0.25 + (eIdx % 4) * 0.14;
 
       const q0 = new THREE.Vector3(cc.x + 0.34, cc.portY, cc.z);
@@ -1306,7 +1300,6 @@ export function PdiDistillationStage3D({
         phaseOffset: (eIdx * 0.29) % 1,
         baseSpeed: 0.24,
         activeCount: edge.scopedSlices,
-        stage: 'out',
       });
     });
 
@@ -1319,7 +1312,6 @@ export function PdiDistillationStage3D({
       });
       const instMesh = new THREE.InstancedMesh(pulseGeo, pulseMat, dynamic.pulses.length);
       instMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      instMesh.raycast = () => {};
       stageGroup.add(instMesh);
       dynamic.pulseMesh = instMesh;
     }
@@ -1348,9 +1340,8 @@ export function PdiDistillationStage3D({
   function handleViewOverview() {
     setFocusMode(false);
     const container = containerRef.current;
-    const aspect = container
-      ? Math.max(container.clientWidth, 300) / Math.max(container.clientHeight, 300)
-      : 1.7;
+    if (!container) return;
+    const aspect = Math.max(container.clientWidth, 260) / Math.max(container.clientHeight, 260);
     const pose = computeOverviewPose(aspect);
     triggerGlide(pose.pos, pose.target);
   }
@@ -1376,7 +1367,7 @@ export function PdiDistillationStage3D({
       <div className="pdi-stage3d-hud-top">
         <div className="pdi-stage3d-legend">
           <span className="pdi-stage3d-legend-item">
-            <i className="pdi-skill-dot" style={canonicalSkillColorStyle(selectedCanonicalId)} />
+            <i className="mark-sq sm" />
             <span>OUTER ARC: {graph.rawNodes.length} RAW PRISMS</span>
           </span>
           <span>──▶</span>
@@ -1418,7 +1409,7 @@ export function PdiDistillationStage3D({
       <div className="pdi-stage3d-pins">
         {activePins.map((pin) => {
           const pinStyle = {
-            '--pin-c': `var(--skill-${getCanonicalSkillSlot(pin.canonicalId)})`,
+            '--pin-c': getSkillColorVar(pin.canonicalId),
           } as CSSProperties;
 
           return (
@@ -1433,7 +1424,7 @@ export function PdiDistillationStage3D({
               style={pinStyle}
               onClick={() => onSelectCanonical(pin.canonicalId)}
             >
-              <i className="pdi-skill-dot" style={canonicalSkillColorStyle(pin.canonicalId)} />
+              <i className="pdi-skill-dot" style={skillColorStyle(pin.canonicalId)} />
               <span>{pin.title}</span>
               {pin.badge && <span className="pdi-stage3d-pin-badge">{pin.badge}</span>}
               <span className="mono-label soft">{pin.meta}</span>

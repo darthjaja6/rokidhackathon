@@ -41,61 +41,6 @@ function formatClock(seconds: number): string {
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
-function inferCategoryFromFilename(name: string): PdiDomainCategory {
-  const lower = name.toLowerCase();
-  if (
-    lower.includes('drawer') ||
-    lower.includes('cabinet') ||
-    lower.includes('cupboard') ||
-    lower.includes('closet')
-  ) {
-    return 'Drawers & Cabinets';
-  }
-  if (
-    lower.includes('knob') ||
-    lower.includes('dial') ||
-    lower.includes('switch') ||
-    lower.includes('button') ||
-    lower.includes('lid') ||
-    lower.includes('cap') ||
-    lower.includes('zipper') ||
-    lower.includes('latch')
-  ) {
-    return 'Controls & Closures';
-  }
-  if (
-    lower.includes('pour') ||
-    lower.includes('kettle') ||
-    lower.includes('pitcher') ||
-    lower.includes('water') ||
-    lower.includes('liquid') ||
-    lower.includes('container')
-  ) {
-    return 'Containers & Pouring';
-  }
-  if (
-    lower.includes('screw') ||
-    lower.includes('tool') ||
-    lower.includes('drill') ||
-    lower.includes('wrench') ||
-    lower.includes('clamp') ||
-    lower.includes('bench')
-  ) {
-    return 'Workbench & Tooling';
-  }
-  if (
-    lower.includes('stack') ||
-    lower.includes('sort') ||
-    lower.includes('shelf') ||
-    lower.includes('retail') ||
-    lower.includes('box') ||
-    lower.includes('fold')
-  ) {
-    return 'Stacking & Sorting';
-  }
-  return 'Dining & Counter';
-}
-
 export function PdiVideoGridView({
   corpus,
   onSelectEpisode,
@@ -105,6 +50,7 @@ export function PdiVideoGridView({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [scopeFilter, setScopeFilter] = useState<GridScopeFilter>('FEATURED');
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('ALL');
+  const [usbIngestDomain, setUsbIngestDomain] = useState<PdiDomainCategory>(DOMAIN_CATEGORIES[0]);
   const [ingesting, setIngesting] = useState<boolean>(false);
   const [ingestError, setIngestError] = useState<string | null>(null);
 
@@ -120,9 +66,13 @@ export function PdiVideoGridView({
 
   const featuredEpisodes = useMemo<PdiEpisode[]>(
     () =>
-      corpus.featuredIds
-        .map((id) => episodeById.get(id))
-        .filter((ep): ep is PdiEpisode => ep !== undefined),
+      corpus.featuredIds.map((id) => {
+        const ep = episodeById.get(id);
+        if (!ep) {
+          throw new Error(`Featured episode id "${id}" missing from corpus.episodes`);
+        }
+        return ep;
+      }),
     [corpus.featuredIds, episodeById]
   );
 
@@ -165,7 +115,7 @@ export function PdiVideoGridView({
         videoUrl: blobUrl,
         durationS,
         thumbnailUrl: posterDataUrl,
-        category: inferCategoryFromFilename(file.name),
+        category: domainFilter !== 'ALL' ? domainFilter : usbIngestDomain,
       });
     } catch (err) {
       setIngestError(err instanceof Error ? err.message : String(err));
@@ -224,10 +174,14 @@ export function PdiVideoGridView({
             value={domainFilter}
             onChange={(e) => {
               onTapSound();
-              setDomainFilter(e.target.value as DomainFilter);
+              const next = e.target.value as DomainFilter;
+              setDomainFilter(next);
+              if (next !== 'ALL') {
+                setUsbIngestDomain(next);
+              }
             }}
           >
-            <option value="ALL">ALL DOMAINS ({DOMAIN_CATEGORIES.length})</option>
+            <option value="ALL">ALL DOMAINS ({scopeEpisodes.length})</option>
             {DOMAIN_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {cat} ({domainCounts.get(cat) ?? 0})
@@ -241,6 +195,24 @@ export function PdiVideoGridView({
         </div>
 
         <div className="pdi-head-actions">
+          {domainFilter === 'ALL' && (
+            <select
+              id="pdi-ingest-domain-select"
+              aria-label="Target domain for USB video ingest"
+              className="pdi-domain-select"
+              value={usbIngestDomain}
+              onChange={(e) => {
+                onTapSound();
+                setUsbIngestDomain(e.target.value as PdiDomainCategory);
+              }}
+            >
+              {DOMAIN_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          )}
           <input
             ref={fileInputRef}
             id="pdi-ingest-video-input"

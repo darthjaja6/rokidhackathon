@@ -1,4 +1,4 @@
-import type { TaskSubmission } from '../types.ts';
+import type { SceneId, TaskSubmission } from '../types.ts';
 import type {
   PdiCorpusBundle,
   PdiDistilledSkill,
@@ -11,10 +11,10 @@ import type {
 export interface LiveEpisodeSpec {
   id: string;
   title: string;
-  taskPrompt: string;
   sourceBadge: string;
   category: PdiDomainCategory;
   durationS: number;
+  capturedAtMs: number;
   videoUrl: string;
   thumbnailUrl: string;
 }
@@ -27,29 +27,59 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-function mapSceneToPdiCategory(sceneId: string): PdiDomainCategory {
-  if (sceneId === 'dining') return 'Dining & Counter';
-  if (sceneId === 'factory') return 'Workbench & Tooling';
-  if (sceneId === 'retail') return 'Stacking & Sorting';
-  return 'Containers & Pouring';
+function stepReadinessPct(prevReady: number, ordinal: number, isSeed: boolean): number {
+  const base = isSeed ? 45.0 : 0.0;
+  const val = isSeed
+    ? 45.0 + 53.6 * (1.0 - Math.exp(-0.21 * ordinal))
+    : 50.0 + 48.6 * (1.0 - Math.exp(-0.18 * (ordinal - 1)));
+  const target = round1(Math.min(98.8, Math.max(base + 0.4, val)));
+  const delta = round1(Math.max(0.2, target - prevReady));
+  return round1(Math.min(99.2, prevReady + delta));
+}
+
+function mapSceneToPdiCategory(sceneId: SceneId): PdiDomainCategory {
+  switch (sceneId) {
+    case 'dining':
+      return 'Dining & Counter';
+    case 'factory':
+      return 'Workbench & Tooling';
+    case 'retail':
+      return 'Stacking & Sorting';
+    case 'home':
+    case 'warehouse':
+    case 'wetlab':
+      return 'Containers & Pouring';
+  }
 }
 
 function primaryRawSkillForCategory(category: PdiDomainCategory): string {
-  if (category === 'Workbench & Tooling') return 'insert_and_seat';
-  if (category === 'Controls & Closures') return 'screw_closed';
-  if (category === 'Drawers & Cabinets') return 'slide_close';
-  if (category === 'Stacking & Sorting') return 'relocate_and_seat';
-  if (category === 'Containers & Pouring') return 'pour';
-  return 'reorient_and_place';
+  switch (category) {
+    case 'Workbench & Tooling':
+      return 'insert_and_seat';
+    case 'Controls & Closures':
+      return 'screw_closed';
+    case 'Drawers & Cabinets':
+      return 'slide_close';
+    case 'Stacking & Sorting':
+      return 'relocate_and_seat';
+    case 'Containers & Pouring':
+      return 'pour';
+    case 'Dining & Counter':
+      return 'reorient_and_place';
+  }
 }
 
 function buildChronologicalLiveEpisode(
   spec: LiveEpisodeSpec,
   rawToCanonical: Map<string, string>,
+  skillIsSeed: Map<string, boolean>,
   skillCounts: Map<string, number>,
-  skillReadiness: Map<string, number>
+  skillReadiness: Map<string, number>,
+  canonicalHasSeed: Map<string, boolean>,
+  canonicalCounts: Map<string, number>,
+  canonicalReadiness: Map<string, number>
 ): PdiEpisode {
-  const { id, title, taskPrompt, sourceBadge, category, videoUrl, thumbnailUrl } = spec;
+  const { id, title, sourceBadge, category, videoUrl, thumbnailUrl } = spec;
 
   const dur = Math.max(1.2, round1(spec.durationS));
   const t1 = round2(dur * 0.3);
@@ -64,18 +94,28 @@ function buildChronologicalLiveEpisode(
     return cid;
   }
 
-  function advanceSkill(skillId: string, morphology: string, gains: string[]) {
+  function advanceSkill(skillId: string, canonicalId: string, morphology: string, gains: string[]) {
     const prevCount = skillCounts.get(skillId);
     const before = skillReadiness.get(skillId);
-    if (prevCount === undefined || before === undefined) {
+    const isSeed = skillIsSeed.get(skillId);
+    if (prevCount === undefined || before === undefined || isSeed === undefined) {
       throw new Error(`Unknown skillId "${skillId}" missing from base corpus library`);
     }
     const nextOrdinal = prevCount + 1;
-    const delta = round1(Math.max(0.3, Math.min(4.2, (99.3 - before) * 0.22)));
-    const after = round1(Math.min(99.5, before + delta));
-    const actualDelta = round1(Math.max(0.1, after - before));
+    const after = stepReadinessPct(before, nextOrdinal, isSeed);
+    const actualDelta = round1(after - before);
     skillCounts.set(skillId, nextOrdinal);
     skillReadiness.set(skillId, after);
+
+    const prevCanCount = canonicalCounts.get(canonicalId);
+    const prevCanReady = canonicalReadiness.get(canonicalId);
+    const canIsSeed = canonicalHasSeed.get(canonicalId);
+    if (prevCanCount === undefined || prevCanReady === undefined || canIsSeed === undefined) {
+      throw new Error(`Unknown canonicalId "${canonicalId}" missing from base distilled skills`);
+    }
+    const nextCanCount = prevCanCount + 1;
+    canonicalCounts.set(canonicalId, nextCanCount);
+    canonicalReadiness.set(canonicalId, stepReadinessPct(prevCanReady, nextCanCount, canIsSeed));
 
     return {
       instanceOrdinal: nextOrdinal,
@@ -84,14 +124,13 @@ function buildChronologicalLiveEpisode(
       readinessAfterPct: after,
       deltaPct: actualDelta,
       newObjectMorphology: morphology,
-      mechanismHeadline: `Incorporates fresh Rokid Glasses 109° POV trajectory (#${nextOrdinal}) into ${skillId}, tightening contact-onset and completion priors in ${category}.`,
       constraintGains: gains,
     };
   }
 
+  const pickCan = resolveCanonical('pick');
   const slice1: PdiEventSlice = {
     id: `${id}-e1`,
-    ref: `${id}/w000/e1`,
     episodeId: id,
     startS: 0,
     endS: t1,
@@ -99,7 +138,7 @@ function buildChronologicalLiveEpisode(
     actRange: [round2(t1 * 0.28), round2(t1 * 0.74)],
     postRange: [round2(t1 * 0.74), t1],
     skillId: 'pick',
-    canonicalSkillId: resolveCanonical('pick'),
+    canonicalSkillId: pickCan,
     choice: 'REUSE',
     summary: `Grasp and lift target object clear of ${category.toLowerCase()} surface.`,
     rationale: 'Grounds first-person grasp onset onto atomic pick primitive.',
@@ -115,17 +154,16 @@ function buildChronologicalLiveEpisode(
         kind: 'contact_region',
         epistemic: 'observed',
         text: 'Fingertips establish opposing grasp contact clear of camera occlusion.',
-        objects: [`${title.toLowerCase()} target`],
       },
       {
         kind: 'constraint',
         epistemic: 'inferred',
         text: 'Opposing grip preload prevents slip during upward lift.',
-        objects: [`${title.toLowerCase()} target`, `${category.toLowerCase()} surface`],
       },
     ],
     improvement: advanceSkill(
       'pick',
+      pickCan,
       `${title.toLowerCase()} target → ${category.toLowerCase()} surface`,
       [
         'Calibrates 60Hz head-pitch horizon stability during grasp onset.',
@@ -134,9 +172,9 @@ function buildChronologicalLiveEpisode(
     ),
   };
 
+  const primaryCan = resolveCanonical(primarySkillId);
   const slice2: PdiEventSlice = {
     id: `${id}-e2`,
-    ref: `${id}/w000/e2`,
     episodeId: id,
     startS: t1,
     endS: t2,
@@ -144,7 +182,7 @@ function buildChronologicalLiveEpisode(
     actRange: [round2(t1 + (t2 - t1) * 0.24), round2(t1 + (t2 - t1) * 0.78)],
     postRange: [round2(t1 + (t2 - t1) * 0.78), t2],
     skillId: primarySkillId,
-    canonicalSkillId: resolveCanonical(primarySkillId),
+    canonicalSkillId: primaryCan,
     choice: 'REUSE',
     summary: `Execute primary ${primarySkillId} manipulation stroke on target workpiece.`,
     rationale: `Grounds live Rokid Glasses manipulation trajectory onto reusable ${primarySkillId} schema.`,
@@ -160,17 +198,16 @@ function buildChronologicalLiveEpisode(
         kind: 'affordance',
         epistemic: 'observed',
         text: 'Active contact geometry guides alignment along the primary task axis.',
-        objects: [`${title.toLowerCase()} workpiece`],
       },
       {
         kind: 'constraint',
         epistemic: 'observed',
         text: 'Both hands remain continuously inside the 109° egocentric frustum.',
-        objects: [`${title.toLowerCase()} workpiece`],
       },
     ],
     improvement: advanceSkill(
       primarySkillId,
+      primaryCan,
       `${title.toLowerCase()} workpiece → ${category.toLowerCase()} fixture`,
       [
         `Adds verified first-person execution trace to ${primarySkillId}.`,
@@ -179,9 +216,9 @@ function buildChronologicalLiveEpisode(
     ),
   };
 
+  const relocateCan = resolveCanonical('relocate');
   const slice3: PdiEventSlice = {
     id: `${id}-e3`,
-    ref: `${id}/w000/e3`,
     episodeId: id,
     startS: t2,
     endS: dur,
@@ -189,7 +226,7 @@ function buildChronologicalLiveEpisode(
     actRange: [round2(t2 + (dur - t2) * 0.25), round2(t2 + (dur - t2) * 0.76)],
     postRange: [round2(t2 + (dur - t2) * 0.76), dur],
     skillId: 'relocate',
-    canonicalSkillId: resolveCanonical('relocate'),
+    canonicalSkillId: relocateCan,
     choice: 'REUSE',
     summary: 'Place completed workpiece stably onto terminal destination zone and release.',
     rationale: 'Matches transport and stable placement onto a destination support.',
@@ -205,11 +242,11 @@ function buildChronologicalLiveEpisode(
         kind: 'relation',
         epistemic: 'observed',
         text: 'Workpiece rests stably inside the designated destination zone after release.',
-        objects: [`${title.toLowerCase()} workpiece`, `${category.toLowerCase()} staging zone`],
       },
     ],
     improvement: advanceSkill(
       'relocate',
+      relocateCan,
       `${title.toLowerCase()} workpiece → ${category.toLowerCase()} staging zone`,
       ['Verifies clean post-release hand withdrawal cue for episode segmentation.']
     ),
@@ -219,7 +256,6 @@ function buildChronologicalLiveEpisode(
     id,
     title,
     shortTitle: title.slice(0, 22),
-    taskPrompt,
     source: 'rokid_glasses',
     sourceBadge,
     batch: 'rokid-live',
@@ -239,36 +275,74 @@ export function composeEffectiveCorpus(
 ): PdiCorpusBundle {
   const chronologicalCloudSpecs: LiveEpisodeSpec[] = submissions
     .filter(
-      (sub) => sub.dataStatus === 'READY' && sub.submittedAt === 'Just now' && Boolean(sub.videoUrl)
+      (sub) =>
+        sub.dataStatus === 'READY' &&
+        sub.isLiveCapture === true &&
+        Boolean(sub.videoUrl)
     )
-    .reverse()
-    .map((sub) => ({
-      id: `rkd-live-${sub.id}`,
-      title: `${sub.title} (Live)`,
-      taskPrompt: `Verified Rokid Glasses bounty capture from ${sub.stationLabel} (${sub.score ?? 98}/100 VLM gate)`,
-      sourceBadge: 'ROKID · LIVE CLOUD',
-      category: mapSceneToPdiCategory(sub.sceneId),
-      durationS: sub.videoDurationS ?? (sub.taskId === 'apple-slice' ? 6.0 : 4.0),
-      videoUrl: sub.videoUrl!,
-      thumbnailUrl: sub.thumbnail,
-    }));
+    .map((sub) => {
+      if (sub.score === null) {
+        throw new Error(`Ready live submission "${sub.id}" is missing verified score`);
+      }
+      if (typeof sub.videoDurationS !== 'number' || sub.videoDurationS <= 0) {
+        throw new Error(`Ready live submission "${sub.id}" is missing positive videoDurationS`);
+      }
+      if (typeof sub.capturedAtMs !== 'number' || sub.capturedAtMs <= 0) {
+        throw new Error(`Ready live submission "${sub.id}" is missing capturedAtMs`);
+      }
+      return {
+        id: `rkd-live-${sub.id}`,
+        title: `${sub.title} (Live)`,
+        sourceBadge: 'ROKID · LIVE CLOUD',
+        category: mapSceneToPdiCategory(sub.sceneId),
+        durationS: sub.videoDurationS,
+        capturedAtMs: sub.capturedAtMs,
+        videoUrl: sub.videoUrl!,
+        thumbnailUrl: sub.thumbnail,
+      };
+    });
 
-  const allChronologicalSpecs = [...chronologicalCloudSpecs, ...chronologicalUsbSpecs];
+  const allChronologicalSpecs = [...chronologicalCloudSpecs, ...chronologicalUsbSpecs].sort(
+    (a, b) => a.capturedAtMs - b.capturedAtMs
+  );
   if (allChronologicalSpecs.length === 0) {
     return base;
   }
 
   const rawToCanonical = new Map<string, string>();
+  const skillIsSeed = new Map<string, boolean>();
   const skillCounts = new Map<string, number>();
   const skillReadiness = new Map<string, number>();
   for (const sk of base.skills) {
     rawToCanonical.set(sk.id, sk.canonicalId);
+    skillIsSeed.set(sk.id, sk.origin === 'seed');
     skillCounts.set(sk.id, sk.eventCount);
     skillReadiness.set(sk.id, sk.readinessPct);
   }
 
+  const canonicalHasSeed = new Map<string, boolean>();
+  const canonicalCounts = new Map<string, number>();
+  const canonicalReadiness = new Map<string, number>();
+  for (const ds of base.distilledSkills) {
+    canonicalHasSeed.set(
+      ds.canonicalId,
+      ds.sourceSkillIds.some((sid) => skillIsSeed.get(sid) === true)
+    );
+    canonicalCounts.set(ds.canonicalId, ds.demonstrationCount);
+    canonicalReadiness.set(ds.canonicalId, ds.readinessPct);
+  }
+
   const builtChronological = allChronologicalSpecs.map((spec) =>
-    buildChronologicalLiveEpisode(spec, rawToCanonical, skillCounts, skillReadiness)
+    buildChronologicalLiveEpisode(
+      spec,
+      rawToCanonical,
+      skillIsSeed,
+      skillCounts,
+      skillReadiness,
+      canonicalHasSeed,
+      canonicalCounts,
+      canonicalReadiness
+    )
   );
 
   const newestFirstLive = [...builtChronological].reverse();
@@ -301,14 +375,9 @@ export function composeEffectiveCorpus(
     })
     .sort((a, b) => b.eventCount - a.eventCount || a.id.localeCompare(b.id));
 
-  const canonicalDeltaDemos = new Map<string, number>();
   const canonicalAddedEps = new Map<string, Set<string>>();
   for (const ep of builtChronological) {
     for (const ev of ep.events) {
-      canonicalDeltaDemos.set(
-        ev.canonicalSkillId,
-        (canonicalDeltaDemos.get(ev.canonicalSkillId) ?? 0) + 1
-      );
       if (!canonicalAddedEps.has(ev.canonicalSkillId)) {
         canonicalAddedEps.set(ev.canonicalSkillId, new Set());
       }
@@ -317,15 +386,17 @@ export function composeEffectiveCorpus(
   }
 
   const updatedDistilled: PdiDistilledSkill[] = base.distilledSkills.map((ds) => {
-    const addDemos = canonicalDeltaDemos.get(ds.canonicalId) ?? 0;
-    const addEpSet = canonicalAddedEps.get(ds.canonicalId);
-    if (addDemos === 0 && !addEpSet) return ds;
-    const extraEpIds = addEpSet ? Array.from(addEpSet) : [];
+    const nextDemos = canonicalCounts.get(ds.canonicalId)!;
+    const nextReady = canonicalReadiness.get(ds.canonicalId)!;
+    const extraEps = canonicalAddedEps.get(ds.canonicalId)?.size ?? 0;
+    if (nextDemos === ds.demonstrationCount && extraEps === 0 && nextReady === ds.readinessPct) {
+      return ds;
+    }
     return {
       ...ds,
-      demonstrationCount: ds.demonstrationCount + addDemos,
-      episodeCount: ds.episodeCount + extraEpIds.length,
-      episodeIds: [...extraEpIds, ...ds.episodeIds],
+      demonstrationCount: nextDemos,
+      episodeCount: ds.episodeCount + extraEps,
+      readinessPct: nextReady,
     };
   });
 

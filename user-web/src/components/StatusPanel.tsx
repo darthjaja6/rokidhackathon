@@ -1,5 +1,14 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Check, FileVideo, RotateCcw, UploadCloud, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  FileVideo,
+  Glasses,
+  RotateCcw,
+  UploadCloud,
+  X,
+} from 'lucide-react';
+import type { GlassesRecordingState } from '../api/liveBridge';
 import {
   computeFailedStepIndices,
   formatStepRangeLabel,
@@ -15,25 +24,39 @@ interface StatusPanelProps {
   activeTask: BountyTask | null;
   lockedTaskPayout: number | null;
   targetStepIndices: number[];
+  glassesDevice: string;
+  glassesRecording: GlassesRecordingState | null;
+  bridgeOnline: boolean;
   retryingSubmissionId: string | null;
   submissions: TaskSubmission[];
   verifyStage: VerificationStage;
   lastRewardBurst: number | null;
   onUploadClip: (pass: boolean, customMedia?: ProbedVideoFile) => void;
+  onUploadVideoFile: (file: File) => void;
   onUploadError: (message: string) => void;
   onReworkTask: (submissionId: string, taskId: string) => void;
   onGoToBounties: () => void;
+}
+
+function formatRecClock(sec: number): string {
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+  const ss = String(sec % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
 }
 
 export function StatusPanel({
   activeTask,
   lockedTaskPayout,
   targetStepIndices,
+  glassesDevice,
+  glassesRecording,
+  bridgeOnline,
   retryingSubmissionId,
   submissions,
   verifyStage,
   lastRewardBurst,
   onUploadClip,
+  onUploadVideoFile,
   onUploadError,
   onReworkTask,
   onGoToBounties,
@@ -46,19 +69,32 @@ export function StatusPanel({
   const totalEarned = readyItems.reduce((sum, item) => sum + item.payout, 0);
   const animatedEarned = useAnimatedNumber(totalEarned);
 
+  if (activeTask && lockedTaskPayout === null) {
+    throw new Error(`Active task "${activeTask.id}" is missing lockedTaskPayout`);
+  }
+
   const avgScoreLabel =
     scoredReady.length > 0
       ? `${Math.round(
-          scoredReady.reduce((acc, item) => acc + (item.score ?? 0), 0) / scoredReady.length
+          scoredReady.reduce((acc, item) => acc + item.score!, 0) / scoredReady.length
         )}/100`
       : '—';
 
   const isBusy = probingUpload || verifyStage === 'framing' || verifyStage === 'steps';
   const isPartialRework = Boolean(retryingSubmissionId) && targetStepIndices.length < 3;
-  const activePayout = lockedTaskPayout ?? activeTask?.payout ?? 0;
+  const isRecordingActive =
+    bridgeOnline &&
+    Boolean(activeTask) &&
+    glassesRecording !== null &&
+    glassesRecording.taskId === activeTask?.id;
 
   async function handleFileChange(file: File | undefined) {
     if (!file) return;
+    if (bridgeOnline) {
+      onUploadVideoFile(file);
+      if (videoInputRef.current) videoInputRef.current.value = '';
+      return;
+    }
     setProbingUpload(true);
     try {
       const probed = await probeVideoFile(file);
@@ -81,14 +117,26 @@ export function StatusPanel({
                 <div className="eyebrow-row">
                   <i className="mark-sq" />
                   <span className="mono-label">
-                    {retryingSubmissionId
-                      ? `PARTIAL REWORK ON ROKID GLASSES · ${formatStepRangeLabel(targetStepIndices)}`
-                      : 'ACTIVE GUIDANCE ON ROKID GLASSES · 3 SEGMENTED STEPS'}
+                    {bridgeOnline
+                      ? isRecordingActive
+                        ? `● RECORDING ON ${glassesDevice} · ${formatRecClock(
+                            glassesRecording!.elapsedSec
+                          )}`
+                        : retryingSubmissionId
+                          ? `REWORK GUIDANCE LIVE ON ${glassesDevice} · ${formatStepRangeLabel(
+                              targetStepIndices
+                            )}`
+                          : `ACTIVE GUIDANCE LIVE ON ${glassesDevice}`
+                      : retryingSubmissionId
+                        ? `PARTIAL REWORK ON ROKID GLASSES · ${formatStepRangeLabel(
+                            targetStepIndices
+                          )}`
+                        : 'ACTIVE GUIDANCE ON ROKID GLASSES · 3 SEGMENTED STEPS'}
                   </span>
                 </div>
                 <h1 className="nd-cockpit-title">
                   {activeTask.title}{' '}
-                  <span className="mono-pay-inline">${activePayout.toFixed(2)}</span>
+                  <span className="mono-pay-inline">${lockedTaskPayout!.toFixed(2)}</span>
                 </h1>
                 <div className="nd-cockpit-steps">
                   {activeTask.hudSteps.map((raw, idx) => {
@@ -118,43 +166,67 @@ export function StatusPanel({
                 <input
                   ref={videoInputRef}
                   type="file"
-                  accept="video/*"
+                  accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
                   className="sr-only-input"
                   onChange={(e) => {
                     void handleFileChange(e.target.files?.[0]);
                   }}
                 />
 
-                <button
-                  type="button"
-                  id="upload-recording-btn"
-                  className="btn-voltage"
-                  disabled={isBusy}
-                  onClick={() => onUploadClip(true)}
-                >
-                  <UploadCloud size={16} />
-                  <span>{isPartialRework ? 'SUBMIT REWORK (PASS)' : 'SIMULATE GLASSES UPLOAD (PASS)'}</span>
-                </button>
+                {bridgeOnline ? (
+                  <span className="nd-status-badge is-live">
+                    {isRecordingActive ? (
+                      <>
+                        <i className="mark-sq sm" />
+                        <span>
+                          REC {formatRecClock(glassesRecording!.elapsedSec)} · TAP TOUCHPAD TO STOP
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Glasses size={14} />
+                        <span>TAP GLASSES TOUCHPAD TO RECORD</span>
+                      </>
+                    )}
+                  </span>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      id="upload-recording-btn"
+                      className="btn-voltage"
+                      disabled={isBusy}
+                      onClick={() => onUploadClip(true)}
+                    >
+                      <UploadCloud size={16} />
+                      <span>
+                        {isPartialRework
+                          ? 'SUBMIT REWORK (PASS)'
+                          : 'SIMULATE GLASSES UPLOAD (PASS)'}
+                      </span>
+                    </button>
 
-                <button
-                  type="button"
-                  id="simulate-reject-btn"
-                  className="btn-outline-sharp sm"
-                  disabled={isBusy}
-                  onClick={() => onUploadClip(false)}
-                >
-                  <span>SIMULATE STEP REWORK</span>
-                </button>
+                    <button
+                      type="button"
+                      id="simulate-reject-btn"
+                      className="btn-outline-sharp sm"
+                      disabled={isBusy}
+                      onClick={() => onUploadClip(false)}
+                    >
+                      <span>SIMULATE STEP REWORK</span>
+                    </button>
+                  </>
+                )}
 
                 <button
                   type="button"
                   id="upload-video-file-btn"
                   className="btn-outline-sharp sm"
-                  disabled={isBusy}
+                  disabled={isBusy || isRecordingActive}
                   onClick={() => videoInputRef.current?.click()}
                 >
                   <FileVideo size={14} />
-                  <span>UPLOAD MP4</span>
+                  <span>{bridgeOnline ? 'UPLOAD VIDEO FILE' : 'UPLOAD MP4'}</span>
                 </button>
               </div>
             </div>
@@ -221,7 +293,7 @@ export function StatusPanel({
             className="btn-outline-sharp sm"
             onClick={onGoToBounties}
           >
-            <span>EXPLORE 3D SCENES</span>
+            <span>BROWSE TASK FEED</span>
             <ArrowRight size={14} />
           </button>
         </div>

@@ -1283,8 +1283,8 @@ export function SceneViewport3D({
                     {currentTask.slotsLeft === 0
                       ? 'SOLD OUT'
                       : isPreviewMode
-                        ? 'SIGN IN & SEND TO GLASSES'
-                        : 'SEND GUIDANCE TO GLASSES'}
+                        ? 'SIGN IN & CLAIM ON GLASSES'
+                        : 'CLAIM ON GLASSES'}
                   </span>
                   {currentTask.slotsLeft > 0 && <ArrowRight size={16} />}
                 </button>

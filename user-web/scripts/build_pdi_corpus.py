@@ -85,13 +85,15 @@ MERGE_RATIONALES: dict[str, str] = {
 }
 
 
-def compute_readiness_after(ordinal: int, is_seed: bool) -> float:
+def step_readiness_after(prev_ready: float, ordinal: int, is_seed: bool) -> float:
     base = 45.0 if is_seed else 0.0
     if is_seed:
         val = 45.0 + 53.6 * (1.0 - math.exp(-0.21 * ordinal))
     else:
         val = 50.0 + 48.6 * (1.0 - math.exp(-0.18 * (ordinal - 1)))
-    return round(min(98.8, max(base + 0.4, val)), 1)
+    target = round(min(98.8, max(base + 0.4, val)), 1)
+    delta = round(max(0.2, target - prev_ready), 1)
+    return round(min(99.2, prev_ready + delta), 1)
 
 
 def compute_phase_range(
@@ -102,7 +104,7 @@ def compute_phase_range(
 ) -> list[float]:
     ev_ids = claim["evidence_ids"]
     if not ev_ids:
-        return [round(seg_start, 2), round(seg_end, 2)]
+        raise RuntimeError(f"Phase claim is missing evidence_ids: {claim.get('text', '')}")
     ts = [frame_ts[fid] for fid in ev_ids]
     lo = max(seg_start, min(ts))
     hi = min(seg_end, max(ts))
@@ -170,8 +172,9 @@ def build_corpus(repo_root: Path) -> None:
     featured_set = set(FEATURED_IDS)
     local_wake_videos_dir = repo_root / "user-web" / "public" / "videos" / "wake"
 
-    # Build all 31 episodes in catalog order
+    # Build all 31 episodes in catalog order and index events by ref internally
     episodes_out: list[dict] = []
+    event_by_ref: dict[str, tuple[dict, dict]] = {}
     skill_totals: dict[str, int] = defaultdict(int)
     skill_episodes: dict[str, set[str]] = defaultdict(set)
 
@@ -180,14 +183,16 @@ def build_corpus(repo_root: Path) -> None:
             raise RuntimeError(f"Catalog episode '{ep_id}' missing from episodes.jsonl")
         raw_ep = raw_episodes_by_id[ep_id]
         dur_s = round(float(raw_ep["media"]["source_duration_s"]), 2)
-        task_hint = raw_ep["provenance"]["task_hint"]
 
         local_mp4 = local_wake_videos_dir / f"{ep_id}.mp4"
-        video_url = (
-            f"/videos/wake/{ep_id}.mp4"
-            if local_mp4.exists()
-            else f"https://haowen.io/pdi-demo/media/{ep_id}.mp4"
-        )
+        if batch == "wake-7":
+            if not local_mp4.exists():
+                raise FileNotFoundError(f"Missing bundled wake-7 video: {local_mp4}")
+            video_url = f"/videos/wake/{ep_id}.mp4"
+        elif batch == "wake-24":
+            video_url = f"https://haowen.io/pdi-demo/media/{ep_id}.mp4"
+        else:
+            raise RuntimeError(f"Unknown episode batch '{batch}' for '{ep_id}'")
         thumb_url = f"/scenes/wake/{ep_id}.jpg"
 
         frame_ts = {
@@ -209,6 +214,21 @@ def build_corpus(repo_root: Path) -> None:
         )
         if not segments:
             raise RuntimeError(f"Episode '{ep_id}' contains zero segments")
+
+        ep_dict: dict = {
+            "id": ep_id,
+            "title": title,
+            "shortTitle": short_title,
+            "source": "wake_egocentric_10h",
+            "sourceBadge": f"WAKE 10H · {ep_id.upper()}",
+            "batch": batch,
+            "featured": ep_id in featured_set,
+            "category": domain,
+            "durationS": dur_s,
+            "videoUrl": video_url,
+            "thumbnailUrl": thumb_url,
+            "events": [],
+        }
 
         events_out: list[dict] = []
         for seg in segments:
@@ -249,67 +269,43 @@ def build_corpus(repo_root: Path) -> None:
                 claim = p["claim"]
                 if not claim["text"]:
                     raise RuntimeError(f"Empty property claim text in {ep_id}/{seg_id}")
-                obj_names = [obj_labels[oid] for oid in p["object_ids"]]
                 props_out.append(
                     {
                         "kind": p["kind"],
                         "epistemic": claim["epistemic"],
                         "text": claim["text"],
-                        "objects": obj_names,
                     }
                 )
 
             skill_totals[sid] += 1
             skill_episodes[sid].add(ep_id)
 
-            events_out.append(
-                {
-                    "id": seg_id,
-                    "ref": ref,
-                    "episodeId": ep_id,
-                    "startS": start_s,
-                    "endS": end_s,
-                    "preRange": pre_range,
-                    "actRange": act_range,
-                    "postRange": post_range,
-                    "skillId": sid,
-                    "canonicalSkillId": raw_to_canonical[sid],
-                    "choice": choice,
-                    "summary": seg["task"],
-                    "rationale": raw_skills_meta[sid]["description"],
-                    "preStateText": ex["pre_state"]["text"],
-                    "actionText": ex["action"]["text"],
-                    "postStateText": ex["post_state"]["text"],
-                    "bindings": bindings_out,
-                    "properties": props_out,
-                }
-            )
-
-        episodes_out.append(
-            {
-                "id": ep_id,
-                "title": title,
-                "shortTitle": short_title,
-                "taskPrompt": task_hint,
-                "source": "wake_egocentric_10h",
-                "sourceBadge": f"WAKE 10H · {ep_id.upper()}",
-                "batch": batch,
-                "featured": ep_id in featured_set,
-                "category": domain,
-                "durationS": dur_s,
-                "videoUrl": video_url,
-                "thumbnailUrl": thumb_url,
-                "events": events_out,
+            ev_dict = {
+                "id": seg_id,
+                "episodeId": ep_id,
+                "startS": start_s,
+                "endS": end_s,
+                "preRange": pre_range,
+                "actRange": act_range,
+                "postRange": post_range,
+                "skillId": sid,
+                "canonicalSkillId": raw_to_canonical[sid],
+                "choice": choice,
+                "summary": seg["task"],
+                "rationale": raw_skills_meta[sid]["description"],
+                "preStateText": ex["pre_state"]["text"],
+                "actionText": ex["action"]["text"],
+                "postStateText": ex["post_state"]["text"],
+                "bindings": bindings_out,
+                "properties": props_out,
             }
-        )
+            events_out.append(ev_dict)
+            event_by_ref[ref] = (ep_dict, ev_dict)
+
+        ep_dict["events"] = events_out
+        episodes_out.append(ep_dict)
 
     # Accumulate per-slice skill readiness improvements in chronological order (CREATE before REUSE)
-    # Build lookup by ref so supporting_events order drives causal readiness accumulation
-    event_by_ref: dict[str, tuple[dict, dict]] = {}
-    for ep in episodes_out:
-        for ev in ep["events"]:
-            event_by_ref[ev["ref"]] = (ep, ev)
-
     skill_final_readiness: dict[str, float] = {}
     first_sample_for_skill: dict[str, tuple[str, str, float]] = {}
 
@@ -329,32 +325,30 @@ def build_corpus(repo_root: Path) -> None:
             if sid not in first_sample_for_skill:
                 first_sample_for_skill[sid] = (ep["id"], ev["id"], ev["startS"])
 
-            after = compute_readiness_after(idx, is_seed)
-            delta = round(max(0.2, after - prev_ready), 1)
-            after = round(min(99.2, prev_ready + delta), 1)
+            after = step_readiness_after(prev_ready, idx, is_seed)
             delta = round(after - prev_ready, 1)
 
             bindings_by_role: dict[str, str] = {}
             for b in ev["bindings"]:
                 if b["role"] not in bindings_by_role:
                     bindings_by_role[b["role"]] = b["label"]
-            obj_b = (
-                bindings_by_role["object"]
-                if "object" in bindings_by_role
-                else (ev["bindings"][0]["label"] if ev["bindings"] else ep["shortTitle"])
-            )
+            if "object" not in bindings_by_role:
+                raise RuntimeError(f"Event {ref} is missing required 'object' binding")
+            obj_b = bindings_by_role["object"]
             tgt_b = next(
                 (
                     bindings_by_role[r]
-                    for r in ("destination", "instrument", "source", "state")
+                    for r in ("destination", "instrument", "source", "state", "direction", "substance")
                     if r in bindings_by_role and bindings_by_role[r] != obj_b
                 ),
-                ep["category"],
+                None,
             )
+            if not tgt_b:
+                raise RuntimeError(f"Event {ref} is missing distinct secondary target binding")
             morphology = f"{obj_b} → {tgt_b}"
             gains = [p["text"] for p in ev["properties"][:2]]
             if not gains:
-                gains = [ev["postStateText"]]
+                raise RuntimeError(f"Event {ref} has zero physical properties for constraintGains")
 
             ev["improvement"] = {
                 "instanceOrdinal": idx,
@@ -363,7 +357,6 @@ def build_corpus(repo_root: Path) -> None:
                 "readinessAfterPct": after,
                 "deltaPct": delta,
                 "newObjectMorphology": morphology,
-                "mechanismHeadline": f"Grounds {sid} (#{idx}/{len(supp_refs)}) on {morphology}.",
                 "constraintGains": gains,
             }
             prev_ready = after
@@ -374,14 +367,11 @@ def build_corpus(repo_root: Path) -> None:
     for ep in episodes_out:
         for ev in ep["events"]:
             if "improvement" not in ev:
-                raise RuntimeError(f"Unassigned event {ev['ref']} missing from library supporting_events")
+                raise RuntimeError(f"Unassigned event {ep['id']}/{ev['id']} missing from library supporting_events")
 
     skills_out: list[dict] = []
     for sk in library_data["skills"]:
         sid = sk["id"]
-        req_roles = [p["role"] for p in sk["parameters"] if p["required"]]
-        if not req_roles:
-            raise RuntimeError(f"Skill '{sid}' defines zero required parameter roles")
         sample_ep, sample_ev, sample_t = first_sample_for_skill[sid]
         skills_out.append(
             {
@@ -389,9 +379,6 @@ def build_corpus(repo_root: Path) -> None:
                 "canonicalId": raw_to_canonical[sid],
                 "origin": sk["origin"],
                 "description": sk["description"],
-                "precondition": sk["precondition"],
-                "effect": sk["effect"],
-                "requiredRoles": req_roles,
                 "eventCount": skill_totals[sid],
                 "episodeCount": len(skill_episodes[sid]),
                 "readinessPct": skill_final_readiness[sid],
@@ -408,6 +395,12 @@ def build_corpus(repo_root: Path) -> None:
         cid = d["canonical_id"]
         if cid not in MERGE_RATIONALES:
             raise RuntimeError(f"Missing merge rationale for canonical skill '{cid}'")
+        demo_count = int(d["demonstration_count"])
+        has_seed = any(sid in seed_skill_ids for sid in d["source_skill_ids"])
+        distilled_ready = 45.0 if has_seed else 0.0
+        for idx in range(1, demo_count + 1):
+            distilled_ready = step_readiness_after(distilled_ready, idx, has_seed)
+
         distilled_out.append(
             {
                 "canonicalId": cid,
@@ -415,10 +408,9 @@ def build_corpus(repo_root: Path) -> None:
                 "summary": d["summary"],
                 "rationale": MERGE_RATIONALES[cid],
                 "sourceSkillIds": list(d["source_skill_ids"]),
-                "demonstrationCount": int(d["demonstration_count"]),
-                "sampledDemonstrationCount": int(d["sampled_demonstration_count"]),
+                "demonstrationCount": demo_count,
                 "episodeCount": int(d["episode_count"]),
-                "episodeIds": list(d["episode_ids"]),
+                "readinessPct": distilled_ready,
                 "invariants": convert_claims(d["invariants"]),
                 "physicalConstraints": convert_claims(d["physical_constraints"]),
                 "affordancesAndContacts": convert_claims(d["affordances_and_contacts"]),
@@ -444,7 +436,6 @@ def build_corpus(repo_root: Path) -> None:
     )
 
     corpus_bundle = {
-        "generatedAt": "2026-12-12T18:00:00Z",
         "featuredIds": FEATURED_IDS,
         "episodes": episodes_out,
         "skills": skills_out,

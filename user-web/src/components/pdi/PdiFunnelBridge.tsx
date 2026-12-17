@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
-  canonicalSkillColorStyle,
-  getCanonicalSkillColorVar,
+  getSkillColorVar,
+  skillColorStyle,
 } from '../../data/pdiSkillPalette.ts';
 import type {
   PdiConsolidationGraph,
   PdiStatsCanonicalNode,
   PdiStatsRawNode,
-} from './PdiSankeyDiagram.tsx';
+} from '../../data/pdiTypes.ts';
 
 interface PdiFunnelBridgeProps {
   graph: PdiConsolidationGraph;
@@ -322,7 +322,7 @@ export function PdiFunnelBridge({
           viewBox={`0 0 ${funnelLayout.svgW} ${funnelLayout.svgH}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label="Clustered vertical Bezier funnel diagram showing 26 raw skills merging into 9 canonical skills alongside 13 atomic 1:1 primitives"
+          aria-label={`Clustered vertical Bezier funnel diagram showing ${counts.mergedRaw} raw skills merging into ${counts.mergedCan} canonical skills alongside ${counts.atomicCan} atomic 1:1 primitives`}
         >
           {/* Top Structural Divider & Headers */}
           {funnelLayout.dividerX !== null ? (
@@ -343,8 +343,8 @@ export function PdiFunnelBridge({
                 fill="var(--accent)"
                 fontFamily="var(--font-mono)"
                 fontSize="var(--text-2xs)"
-                fontWeight="700"
-                letterSpacing="0.06em"
+                fontWeight="var(--weight-display)"
+                letterSpacing="var(--tracking-label)"
               >
                 ← {counts.mergedCan} MERGED FUNNELS ({counts.mergedRaw} RAW → {counts.mergedCan})
               </text>
@@ -355,8 +355,8 @@ export function PdiFunnelBridge({
                 fill="var(--ink-soft)"
                 fontFamily="var(--font-mono)"
                 fontSize="var(--text-2xs)"
-                fontWeight="600"
-                letterSpacing="0.06em"
+                fontWeight="var(--weight-semibold)"
+                letterSpacing="var(--tracking-label)"
               >
                 {counts.atomicCan} ATOMIC 1:1 PRIMITIVES →
               </text>
@@ -368,8 +368,8 @@ export function PdiFunnelBridge({
               fill="var(--ink-soft)"
               fontFamily="var(--font-mono)"
               fontSize="var(--text-2xs)"
-              fontWeight="700"
-              letterSpacing="0.06em"
+              fontWeight="var(--weight-display)"
+              letterSpacing="var(--tracking-label)"
             >
               TOP: {visibleRawChips.length} RAW STREAMING SLOTS ↓ BOTTOM: {visibleGroups.length}{' '}
               CANONICAL DISTILLED SKILLS
@@ -379,7 +379,7 @@ export function PdiFunnelBridge({
           {/* Clustered Funnel Groups */}
           {funnelLayout.groups.map((grp) => {
             const cid = grp.node.canonicalId;
-            const col = getCanonicalSkillColorVar(cid);
+            const col = getSkillColorVar(cid);
             const isSelected = cid === selectedCanonicalId;
             const isFocused = cid === focusCid;
             const clampedHeaderX = Math.max(
@@ -399,7 +399,7 @@ export function PdiFunnelBridge({
                     fill={col}
                     fontFamily="var(--font-mono)"
                     fontSize="var(--text-2xs)"
-                    fontWeight="700"
+                    fontWeight="var(--weight-display)"
                   >
                     {hoveredRawId && grp.node.rawNodes.some((r) => r.id === hoveredRawId)
                       ? `${hoveredRawId} → ${cid}`
@@ -504,6 +504,7 @@ export function PdiFunnelBridge({
                     className="pdi-sankey-node"
                     onMouseEnter={() => {
                       setHoveredCid(cid);
+                      setHoveredRawId(null);
                       onHoverReadout?.(
                         `${grp.node.mergeCount}→1 MERGE: ${grp.node.rawNodes.map((r) => r.id).join(' + ')} ══▶ ${cid}`
                       );
@@ -526,7 +527,7 @@ export function PdiFunnelBridge({
                       fill={isSelected || isFocused ? 'var(--accent)' : col}
                       fontFamily="var(--font-mono)"
                       fontSize="var(--text-2xs)"
-                      fontWeight="700"
+                      fontWeight="var(--weight-display)"
                     >
                       {grp.node.mergeCount}→1
                     </text>
@@ -560,7 +561,7 @@ export function PdiFunnelBridge({
                       }
                       fontFamily="var(--font-mono)"
                       fontSize="var(--text-2xs)"
-                      fontWeight={isSelected || isFocused ? '700' : '500'}
+                      fontWeight={isSelected || isFocused ? 'var(--weight-display)' : 'var(--weight-medium)'}
                     >
                       {labelPlacement.text}
                     </text>
@@ -581,7 +582,7 @@ export function PdiFunnelBridge({
               key={raw.id}
               type="button"
               className={`pdi-funnel-raw-chip ${isLinked ? 'is-linked' : 'is-dim'}`}
-              style={canonicalSkillColorStyle(raw.canonicalId)}
+              style={skillColorStyle(raw.canonicalId)}
               onMouseEnter={() => {
                 setHoveredCid(raw.canonicalId);
                 setHoveredRawId(raw.id);

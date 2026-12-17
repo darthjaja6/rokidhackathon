@@ -11,7 +11,7 @@
   border-radius: var(--radius);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-sub);
   cursor: pointer;
   transition:
     border-color var(--dur-fast) var(--ease-out),
@@ -32,7 +32,7 @@
   border-color: var(--ink);
   background: var(--ground-alt);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .pdi-hud-tl {
@@ -51,14 +51,14 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 8px;
-  background: color-mix(in srgb, var(--skill-c, var(--ink-soft)) 10%, var(--ground));
-  border: var(--hair) solid color-mix(in srgb, var(--skill-c, var(--hairline)) 42%, var(--hairline));
+  background: color-mix(in srgb, var(--skill-c) 10%, var(--ground));
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c) 42%, var(--hairline));
   border-radius: var(--radius);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: color-mix(in srgb, var(--skill-c, var(--ink)) 82%, var(--ink-soft));
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-sub);
+  color: color-mix(in srgb, var(--skill-c) 82%, var(--ink-soft));
   white-space: nowrap;
 }
 

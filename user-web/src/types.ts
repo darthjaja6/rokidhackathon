@@ -1,8 +1,8 @@
-import type { GlassesConnectionMode, LeRobotEpisodeStatus } from './api/contract.ts';
-
-export type ActiveTab = 'scene3d' | 'list' | 'leaderboard' | 'assets' | 'status';
+export type ActiveTab = 'feed' | 'scene3d' | 'leaderboard' | 'assets' | 'status';
 
 export type AdminTab = 'grid' | 'detail' | 'growth' | 'stats' | 'ops';
+
+export type LeRobotEpisodeStatus = 'HELD' | 'QUEUED' | 'EXTRACTING_3D' | 'EXPORTED';
 
 export type AvailabilityStatus = 'ACTIVE' | 'COMING_SOON';
 
@@ -87,6 +87,7 @@ export interface BountyTask {
   payout: number;
   slotsLeft: number;
   thumbnail: string;
+  previewVideoUrl?: string;
   requiredProps: string[];
   hudSteps: string[];
   evalSpec: StepEvalTemplate;
@@ -107,6 +108,8 @@ export interface TaskSubmission {
   note: string | null;
   thumbnail: string;
   lerobotStatus: LeRobotEpisodeStatus;
+  isLiveCapture?: boolean;
+  capturedAtMs?: number;
   videoUrl?: string;
   videoDurationS?: number;
 }
@@ -143,10 +146,8 @@ export interface AdminDimensionGap {
 export interface UserSession {
   sessionId: string;
   authMode: 'signed_out' | 'preview' | 'signed_in';
-  email: string;
   glassesPaired: boolean;
   glassesDevice: string;
-  connectionMode: GlassesConnectionMode;
   pairingToken: string;
   activeSceneId: SceneId | null;
   activeTaskId: string | null;

@@ -56,8 +56,8 @@
   border: var(--hair) solid transparent;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.07em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink-soft);
   cursor: pointer;
@@ -96,7 +96,7 @@
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
-  letter-spacing: 0.03em;
+  letter-spacing: var(--tracking-sub);
 }
 
 .pdi-stats-kpi-accent {
@@ -128,8 +128,8 @@
   gap: 8px;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -142,9 +142,9 @@
   border: var(--hair) solid color-mix(in srgb, var(--accent) 55%, var(--hairline));
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   color: var(--accent);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-label);
 }
 
 .pdi-stats-stage-readout {
@@ -267,7 +267,7 @@
   border: var(--hair) solid var(--hairline);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink-soft);
   cursor: pointer;
@@ -316,7 +316,7 @@
   padding: 4px 9px;
   background: color-mix(in srgb, var(--ground-alt) 94%, var(--ground));
   border: var(--rule) solid var(--accent);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   z-index: 4;
 }
 
@@ -350,7 +350,7 @@
   border: var(--hair) solid color-mix(in srgb, var(--accent) 60%, var(--hairline));
   color: var(--accent);
   font-size: var(--text-2xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
 }
 
 .pdi-stage3d-hud-foot {
@@ -422,8 +422,8 @@
 
 .pdi-funnel-raw-chip.is-linked {
   opacity: 1;
-  border-color: var(--skill-c, var(--accent));
-  background: color-mix(in srgb, var(--skill-c, var(--ground-alt)) 11%, var(--ground-alt));
+  border-color: var(--skill-c);
+  background: color-mix(in srgb, var(--skill-c) 11%, var(--ground-alt));
 }
 
 .pdi-funnel-raw-top {
@@ -437,7 +437,7 @@
 }
 
 .pdi-funnel-raw-name {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -445,7 +445,7 @@
 }
 
 .pdi-funnel-raw-chip.is-linked .pdi-funnel-raw-name {
-  color: var(--skill-c, var(--ink));
+  color: var(--skill-c);
 }
 
 .pdi-funnel-raw-meta {
@@ -488,7 +488,7 @@
   padding: 12px 14px;
   background: var(--ground-alt);
   border: var(--hair) solid var(--hairline);
-  border-left: 3px solid var(--skill-c, var(--accent));
+  border-left: 3px solid var(--skill-c);
 }
 
 .pdi-lineage-eq-row {
@@ -501,7 +501,7 @@
 .pdi-lineage-label {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   letter-spacing: var(--tracking-wide);
   color: var(--ink-soft);
   margin-right: 4px;
@@ -513,7 +513,7 @@
   gap: 5px;
   padding: 3px 8px;
   background: var(--ground);
-  border: var(--hair) solid color-mix(in srgb, var(--skill-c, var(--hairline)) 55%, var(--hairline));
+  border: var(--hair) solid color-mix(in srgb, var(--skill-c) 55%, var(--hairline));
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -533,14 +533,14 @@
 .pdi-lineage-op {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   color: var(--ink-soft);
 }
 
 .pdi-lineage-arrow {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   color: var(--accent);
   margin: 0 3px;
 }
@@ -550,18 +550,18 @@
   align-items: center;
   gap: 7px;
   padding: 4px 10px;
-  background: color-mix(in srgb, var(--skill-c, var(--ground)) 15%, var(--ground));
-  border: var(--hair) solid var(--skill-c, var(--accent));
+  background: color-mix(in srgb, var(--skill-c) 15%, var(--ground));
+  border: var(--hair) solid var(--skill-c);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
-  color: var(--skill-c, var(--ink));
+  color: var(--skill-c);
 }
 
 .pdi-lineage-target-meta {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .pdi-lineage-merge-tag {
@@ -587,7 +587,7 @@
 .pdi-lineage-rationale-key {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-label);
   color: var(--ink);
   flex: none;
 }
@@ -626,7 +626,7 @@
 
 .pdi-canonical-card.is-selected {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--skill-c, var(--ground-alt)) 10%, var(--ground-alt));
+  background: color-mix(in srgb, var(--skill-c) 10%, var(--ground-alt));
 }
 
 .pdi-canonical-card-top {
@@ -647,7 +647,7 @@
 .pdi-canonical-name {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -655,7 +655,7 @@
 }
 
 .pdi-canonical-card.is-selected .pdi-canonical-name {
-  color: var(--skill-c, var(--ink));
+  color: var(--skill-c);
 }
 
 .pdi-canonical-badge {
@@ -673,7 +673,7 @@
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 52%, var(--hairline));
   background: color-mix(in srgb, var(--accent) 10%, var(--ground));
-  font-weight: 700;
+  font-weight: var(--weight-display);
 }
 
 .pdi-canonical-meta {
@@ -696,12 +696,12 @@
 
 .pdi-canonical-bar-fill {
   height: 100%;
-  background: var(--skill-c, var(--ink));
+  background: var(--skill-c);
 }
 
 /* Right Column: Tabbed Distilled Skill Inspector */
 .pdi-inspector-panel {
-  border-top: 2px solid var(--skill-c, var(--accent));
+  border-top: 2px solid var(--skill-c);
 }
 
 .pdi-inspector-header {
@@ -725,8 +725,8 @@
   gap: 8px;
   font-family: var(--font-mono);
   font-size: var(--text-sub);
-  font-weight: 700;
-  color: var(--skill-c, var(--ink));
+  font-weight: var(--weight-display);
+  color: var(--skill-c);
 }
 
 .pdi-inspector-desc {
@@ -782,8 +782,8 @@
   border: var(--hair) solid transparent;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-sub);
   color: var(--ink-soft);
   cursor: pointer;
   white-space: nowrap;
@@ -835,7 +835,7 @@
 .pdi-rule-variant-name {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   color: var(--prop-affordance);
 }
 
@@ -854,7 +854,7 @@
 .pdi-rule-subkey {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink);
   margin-right: 5px;
