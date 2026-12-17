@@ -445,7 +445,10 @@ def build_corpus(repo_root: Path) -> None:
     out_dir = repo_root / "user-web" / "public" / "pdi"
     out_dir.mkdir(parents=True, exist_ok=True)
     corpus_path = out_dir / "corpus.json"
-    corpus_path.write_text(json.dumps(corpus_bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    corpus_path.write_text(
+        json.dumps(corpus_bundle, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
     total_slices = sum(len(e["events"]) for e in episodes_out)
     total_props = sum(len(ev["properties"]) for e in episodes_out for ev in e["events"])

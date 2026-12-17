@@ -73,8 +73,8 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 180ms;
 
-  /* post-processing (/admin)：多技能分类色板与时序阶段语义色（全部对 --ground / --ground-alt ≥ 6.65:1 AA/AAA）
-     C 端（/）保持单强调色 --accent；仅后台切片→技能可视化（/admin）按技能与阶段编码颜色。 */
+  /* post-processing (/admin) & leaderboard PDI timeline (STYLE-leaderboard.md)：多技能分类色板与时序阶段语义色（全部对 --ground / --ground-alt ≥ 6.65:1 AA/AAA）
+     C 端主界面保持单强调色 --accent；仅后台切片→技能可视化（/admin）与排行榜视频下方技能切片条按技能与阶段编码颜色。 */
   --phase-pre: #38bdf8;
   --phase-act: #fbbf24;
   --phase-post: #34d399;

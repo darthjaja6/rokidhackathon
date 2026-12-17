@@ -17,6 +17,7 @@ Rokid Bounty 是面向 Rokid 智能眼镜用户的众包具身智能数据平台
 | `design/spec/tokens.css` | 锁定 `Night Deck` 后的唯一样式变量源（由 `src/index.css` 直接引用） | 已锁定 |
 | `design/STYLE-admin.md` | 内部后处理与技能索引台（`/admin`）多技能分类色板与低文字密度差异规范 | 已就绪 |
 | `design/STYLE-reel.md` | C 端竖屏滑动任务流（`FEED`）两层渐进披露与低密度差异规范 | 已就绪 |
+| `design/STYLE-leaderboard.md` | C 端场景排行榜（`LEADERS`）与 `/admin` 物理数据索引评估对齐规范 | 已就绪 |
 | `design/spec/spec.html` | `Night Deck` 组件状态与视觉规范定稿页（同步发布至 `public/design/spec/spec.html`） | 已锁定 |
 | `public/design/boards/` | 四方向静态对比评审页归档 | 已生成 |
 
@@ -41,5 +42,5 @@ python3 design/tools/board.py lock design/directions.json --key A -o design/spec
 
 - **2026-12-06**：选定并锁定方向 A `Night Deck`，产出 `design/spec/tokens.css` 与 `design/spec/spec.html`（生成评审图 24 张）。
 - **2026-12-11**：按用户对 `/admin` 后处理台的评审意见，大幅压减页面文字密度，并在 `tokens.css` 与 `design/STYLE-admin.md` 中新增 12 色高对比分类技能色板与三阶段语义色，突出视频下方「视频切片 → 技能」可视化（新增生成图 0 张）。
-- **2026-12-17**：合并真机联调后，针对移动端发帖卡片信息过载反馈，将 C 端任务列表重做为两层渐进披露的短视频竖滑流（`FEED` + 上滑 `TaskDetailSheet`），新增 `design/STYLE-reel.md`（新增生成图 0 张）。
+- **2026-12-17**：合并真机联调后，针对移动端发帖卡片信息过载反馈，将 C 端任务列表重做为两层渐进披露的短视频竖滑流（`FEED` + 上滑 `TaskDetailSheet`），新增 `design/STYLE-reel.md`；并按 `/admin` 真实物理数据索引（PDI）模型评估机制重构 `LEADERS` 排行榜与纯净实拍视频展示，新增 `design/STYLE-leaderboard.md`（新增生成图 0 张）。
 

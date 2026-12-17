@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import { ServerResponse } from 'node:http';
 import { defineConfig, type ProxyOptions } from 'vite';
 
-const STATIC_MEDIA_PREFIXES = ['/scenes/', '/videos/', '/models/'];
+const STATIC_MEDIA_PREFIXES = ['/scenes/', '/videos/', '/models/', '/pdi/'];
 const bridgeTarget = `http://127.0.0.1:${Number(process.env.BRIDGE_PORT || 8787)}`;
 
 const configureBridgeProxy: NonNullable<ProxyOptions['configure']> = (proxy) => {

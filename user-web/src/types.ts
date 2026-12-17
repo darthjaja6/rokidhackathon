@@ -117,8 +117,9 @@ export interface TaskSubmission {
 export interface LeaderboardPerson {
   rank: number;
   handle: string;
-  bestTask: string;
-  avgScore: number;
+  topCanonicalSkills: string[];
+  groundedSlices: number;
+  observedClaims: number;
   clipsCount: number;
   earned: number;
 }
@@ -126,10 +127,7 @@ export interface LeaderboardPerson {
 export interface SceneLeaderboard {
   sceneId: SceneId;
   championHandle: string;
-  championTaskTitle: string;
-  championScore: number;
-  championVideoUrl: string;
-  championPosterUrl: string;
+  championEpisodeId: string;
   leaders: LeaderboardPerson[];
 }
 

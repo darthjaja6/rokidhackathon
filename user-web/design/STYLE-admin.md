@@ -1,6 +1,6 @@
 # `/admin` 后处理与技能索引台 — 视觉规范差异页（`STYLE-admin.md`）
 
-本页只记录内部后处理视图（`/admin`：`01 GRID`、`02 DETAIL`、`03 GROWTH`、`04 STATS`、`05 OPS`）相对于 C 端主视觉系统 `Night Deck`（`design/spec/tokens.css`）的受控差异。C 端采集者界面（`/`）完全保持单强调色（`--accent: #fcee09`）不变。
+本页只记录内部后处理视图（`/admin`：`01 GRID`、`02 DETAIL`、`03 GROWTH`、`04 STATS`、`05 OPS`）相对于 C 端主视觉系统 `Night Deck`（`design/spec/tokens.css`）的受控差异。C 端采集者界面（`/`）主界面保持单强调色（`--accent: #fcee09`），仅排行榜冠军视频下方的时序技能切片条按 `STYLE-leaderboard.md` 复用同一套技能与阶段语义色。
 
 ## 1. 为什么在 `/admin` 解锁多色技能色板
 
