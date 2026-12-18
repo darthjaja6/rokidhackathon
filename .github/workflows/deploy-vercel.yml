@@ -1,0 +1,53 @@
+name: Deploy User Web to Vercel
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+    paths:
+      - 'user-web/**'
+      - '.github/workflows/deploy-vercel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-vercel-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy (${{ github.ref_name }})
+    if: github.ref_name == 'main' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: user-web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: user-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint and production build verification
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Deploy to Vercel (${{ github.ref_name == 'main' && 'Production' || 'Staging' }})
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: team_pBLGZ7MLfwGMbmy5ItVY4T3B
+          VERCEL_PROJECT_NAME: ${{ github.ref_name == 'main' && 'rokid-bounty-board' || 'rokid-bounty-board-staging' }}
+        run: node scripts/deploy_vercel.mjs

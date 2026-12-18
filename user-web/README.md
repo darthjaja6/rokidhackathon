@@ -6,7 +6,7 @@ When running locally with hardware (`npm run bridge` + `rokid-glasses-app/`), Ro
 
 ## Visual System
 
-All surfaces consume [`design/spec/tokens.css`](./design/spec/tokens.css) (`Night Deck`: `#080a0f` ground, `#111621` elevated deck, `#f1f5f9` primary ink, `#94a3b8` secondary slate, `#232d3f` structural hairlines, `#fcee09` high-voltage accent, `Chakra Petch` + `JetBrains Mono`, and `0px` sharp geometry). The contributor swipe feed follows [`design/STYLE-reel.md`](./design/STYLE-reel.md), and the `/admin` console extends `tokens.css` with a 12-color WCAG AA/AAA categorical skill palette documented in [`design/STYLE-admin.md`](./design/STYLE-admin.md).
+All surfaces consume [`design/spec/tokens.css`](./design/spec/tokens.css) (`Night Deck`: `#080a0f` ground, `#111621` elevated deck, `#f1f5f9` primary ink, `#94a3b8` secondary slate, `#232d3f` structural hairlines, `#fcee09` high-voltage accent, `Chakra Petch` + `JetBrains Mono`, and `0px` sharp geometry). The contributor swipe feed follows [`design/STYLE-reel.md`](./design/STYLE-reel.md), the scene leaderboard follows [`design/STYLE-leaderboard.md`](./design/STYLE-leaderboard.md), and the `/admin` console extends `tokens.css` with a 12-color WCAG AA/AAA categorical skill palette documented in [`design/STYLE-admin.md`](./design/STYLE-admin.md).
 
 ## Application Routes
 
@@ -14,7 +14,7 @@ All surfaces consume [`design/spec/tokens.css`](./design/spec/tokens.css) (`Nigh
 Designed around low-density mobile usability and hands-free headset capture:
 - **Short-Video Vertical Task Feed (`FEED`)**: Default full-screen vertical snap-scroll stream (`1` task per viewport) displaying live 109° POV video/imagery, scene filters, compact `$PAYOUT` and prop glimpse, and a tap/button slide-up `TaskDetailSheet` revealing required setup props, `01–03` HUD steps, auto-QC pass gates, and one-tap QR claim.
 - **3D Spatial Scenes & Counter-Photo Matcher (`3D SCENES`)**: Full-viewport Three.js PBR stage (`HDRLoader` studio IBL + `PCFShadowMap` shadows) across 6 Blender CAD scenes (`Home Kitchen`, `Dining & Counter`, `Retail Shop`, `Smart Factory`, plus 2 upcoming sectors) with counter setup prop matching.
-- **Leaderboard & 3D Asset Turntable (`LEADERBOARD` / `ASSETS`)**: Scene-by-scene `#01` POV champion recordings and an 18-assembly CAD inspector.
+- **PDI-Grounded Leaderboard & 3D Asset Turntable (`LEADERBOARD` / `ASSETS`)**: Scene-by-scene `#01` Wake-31 egocentric recordings with synchronized below-video `Slice → Skill` tri-phase timelines, frame-observed physical claims, and contributor rankings alongside an 18-assembly CAD inspector.
 - **Live Status & Step-Level Rework (`MY STATUS`)**: Receives real Rokid Glasses MP4 + 100Hz IMU recordings (or standalone demo simulations), checks segmented steps (`01–03`), settles payouts immediately, and re-dispatches partial rework only for failed steps.
 - **Hidden AR Through-the-Lens Monitor (`Shift+D`)**: Live waveguide HUD + camera preview dock with one-click macOS `arMp4Writer.swift` clip recording when the LAN bridge is running.
 
@@ -53,3 +53,14 @@ npm run build        # Type-check (tsc -b) and build production bundle
 npm run bridge       # Optional: start local Rokid Glasses LAN Wi-Fi bridge (:8787)
 npm run dev          # Start Vite dev server (/ and /admin)
 ```
+
+## Automated Vercel Deployments (`main` & `staging`)
+
+[`../.github/workflows/deploy-vercel.yml`](../.github/workflows/deploy-vercel.yml) runs `npm run lint`, `npm run build`, and [`scripts/deploy_vercel.mjs`](./scripts/deploy_vercel.mjs) whenever changes under `user-web/` are pushed:
+
+| Git Branch | Vercel Project | Live URL |
+| :--- | :--- | :--- |
+| `main` | `rokid-bounty-board` | `https://rokid-bounty-board.vercel.app` (`/admin` for Admin Console) |
+| `staging` | `rokid-bounty-board-staging` | `https://rokid-bounty-board-staging.vercel.app` (`/admin` for Admin Console) |
+
+Requires one GitHub Repository Secret (`Settings → Secrets and variables → Actions → New repository secret`): `VERCEL_TOKEN`.
