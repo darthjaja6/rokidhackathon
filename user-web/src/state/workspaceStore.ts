@@ -61,10 +61,32 @@ function sanitizePersistedMedia(snapshot: WorkspaceSnapshot): WorkspaceSnapshot 
   };
 }
 
+// Task copy and media come from the current build. Only availability and boosts change locally.
+function refreshCatalog(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  const saved = new Map(snapshot.bounties.map((task) => [task.id, task]));
+  return {
+    ...snapshot,
+    bounties: BOUNTY_LIST.map((task) => {
+      const previous = saved.get(task.id);
+      if (!previous) return task;
+      return {
+        ...task,
+        slotsLeft: previous.slotsLeft,
+        payout: snapshot.boostedTaskIds.includes(task.id) ? previous.payout : task.payout,
+      };
+    }),
+    submissions: snapshot.submissions.map((sub) => {
+      // A re-recording takes over the original submission ID.
+      if (sub.isLiveCapture) return sub;
+      return INITIAL_SUBMISSIONS.find((seed) => seed.id === sub.id) ?? sub;
+    }),
+  };
+}
+
 function loadPersistedSnapshot(): WorkspaceSnapshot {
   const raw = window.localStorage.getItem(STORAGE_KEY);
   if (!raw) return createInitialSnapshot();
-  const parsed = JSON.parse(raw) as WorkspaceSnapshot;
+  const parsed = refreshCatalog(JSON.parse(raw) as WorkspaceSnapshot);
   return {
     ...parsed,
     verifyStage: 'idle',
@@ -125,17 +147,18 @@ export function useWorkspaceStore(onRemoteReset?: () => void): {
       }
 
       if (!payload.snapshot) return;
+      const incoming = refreshCatalog(payload.snapshot);
       if (payload.type === 'RESET') {
         onRemoteResetRef.current?.();
-        stateRef.current = payload.snapshot;
-        setWorkspace(payload.snapshot);
+        stateRef.current = incoming;
+        setWorkspace(incoming);
         return;
       }
 
       const localById = new Map(stateRef.current.submissions.map((s) => [s.id, s]));
       const merged: WorkspaceSnapshot = {
-        ...payload.snapshot,
-        submissions: payload.snapshot.submissions.map((sub) => {
+        ...incoming,
+        submissions: incoming.submissions.map((sub) => {
           if (sub.videoUrl) return sub;
           const localSub = localById.get(sub.id);
           if (localSub?.videoUrl?.startsWith('blob:')) {
