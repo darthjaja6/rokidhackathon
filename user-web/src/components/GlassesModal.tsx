@@ -59,7 +59,7 @@ export function GlassesModal({
     error: string | null;
   }>({ payload: '', dataUrl: '', error: null });
 
-  const isPairedSession = user.glassesPaired && activeTask !== null;
+  const isPairedSession = !claimTask && user.glassesPaired && activeTask !== null;
   const isStandaloneDemo = !bridgeOnline;
 
   let payload = '';
@@ -226,33 +226,34 @@ export function GlassesModal({
               )}
             </div>
 
-            <div className="nd-device-card">
-              <div>
-                <span className="mono-label soft">WI-FI BRIDGE</span>
-                <strong className="nd-device-id">
-                  {bridgeOnline
-                    ? serverUrl
-                      ? serverUrl.replace(/^https?:\/\//, '')
-                      : 'No LAN IP'
-                    : 'Web Demo · Local Bridge Offline'}
-                </strong>
+            {bridgeOnline && (
+              <div className="nd-device-card">
+                <div>
+                  <span className="mono-label soft">WI-FI BRIDGE</span>
+                  <strong className="nd-device-id">
+                    {serverUrl ? serverUrl.replace(/^https?:\/\//, '') : 'No LAN IP'}
+                  </strong>
+                </div>
+                <span className={`nd-status-badge ${serverUrl ? 'is-live' : ''}`}>
+                  <Wifi size={12} />
+                  <span>{serverUrl ? 'READY' : 'NO WI-FI'}</span>
+                </span>
               </div>
-              <span className={`nd-status-badge ${bridgeOnline && serverUrl ? 'is-live' : ''}`}>
-                <Wifi size={12} />
-                <span>{!bridgeOnline ? 'WEB DEMO' : !serverUrl ? 'NO WI-FI' : 'READY'}</span>
-              </span>
-            </div>
+            )}
 
             {isStandaloneDemo && (
-              <button
-                type="button"
-                id="simulate-pair-btn"
-                className="btn-voltage full"
-                onClick={onSimulatePair}
-              >
-                <ScanLine size={16} />
-                <span>{claimTask ? 'SIMULATE SCAN & CLAIM TASK' : 'SIMULATE GLASSES QR SCAN'}</span>
-              </button>
+              <details>
+                <summary className="mono-label soft">Web simulation</summary>
+                <button
+                  type="button"
+                  id="simulate-pair-btn"
+                  className="btn-voltage full"
+                  onClick={onSimulatePair}
+                >
+                  <ScanLine size={16} />
+                  <span>{claimTask ? 'SIMULATE SCAN & CLAIM TASK' : 'SIMULATE GLASSES QR SCAN'}</span>
+                </button>
+              </details>
             )}
           </>
         )}
