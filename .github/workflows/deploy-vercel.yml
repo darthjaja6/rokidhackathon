@@ -8,19 +8,26 @@ on:
     paths:
       - 'user-web/**'
       - '.github/workflows/deploy-vercel.yml'
+  pull_request:
+    branches:
+      - main
+      - staging
+    paths:
+      - 'user-web/**'
+      - '.github/workflows/deploy-vercel.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-vercel-${{ github.ref_name }}
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-check-{0}', github.ref) || format('deploy-vercel-{0}', github.ref_name) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
-    name: Build & Deploy (${{ github.ref_name }})
-    if: github.ref_name == 'main' || github.ref_name == 'staging'
+    name: ${{ github.event_name == 'pull_request' && 'Verify Build (PR)' || format('Build & Deploy ({0})', github.ref_name) }}
+    if: github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'staging'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -46,6 +53,7 @@ jobs:
           npm run build
 
       - name: Deploy to Vercel (${{ github.ref_name == 'main' && 'Production' || 'Staging' }})
+        if: github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'staging')
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_TEAM_ID: team_pBLGZ7MLfwGMbmy5ItVY4T3B
