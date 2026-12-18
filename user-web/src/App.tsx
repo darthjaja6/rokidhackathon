@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
-  Boxes,
-  Cuboid,
-  Film,
   Glasses,
-  Trophy,
+  Menu,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -1281,6 +1277,20 @@ export default function App() {
     >
       <header className="nd-topbar">
         <div className="nd-topbar-inner">
+          <label className="nd-mobile-menu">
+            <Menu size={18} aria-hidden="true" />
+            <select
+              aria-label="Navigate"
+              value={activeTab}
+              onChange={(event) => switchTab(event.target.value as ActiveTab)}
+            >
+              <option value="feed">Feed</option>
+              <option value="scene3d">3D Scenes</option>
+              <option value="leaderboard">Leaderboard</option>
+              <option value="assets">Assets</option>
+              <option value="status">My Status</option>
+            </select>
+          </label>
           <button
             type="button"
             className="nd-wordmark"
@@ -1289,7 +1299,7 @@ export default function App() {
               setActiveTab('feed');
             }}
           >
-            ROKID // BOUNTY
+            <span>ROKID // </span>BOUNTY
           </button>
 
           <nav className="nd-tabs" aria-label="Primary Navigation">
@@ -1548,58 +1558,6 @@ export default function App() {
           />
         )}
       </main>
-
-      <nav className="nd-mobile-dock" aria-label="Mobile Navigation">
-        <button
-          type="button"
-          id="mobile-tab-feed"
-          className={`nd-dock-tab ${activeTab === 'feed' ? 'is-on' : ''}`}
-          onClick={() => switchTab('feed')}
-        >
-          <Film size={16} />
-          <span>FEED</span>
-        </button>
-
-        <button
-          type="button"
-          id="mobile-tab-scene3d"
-          className={`nd-dock-tab ${activeTab === 'scene3d' ? 'is-on' : ''}`}
-          onClick={() => switchTab('scene3d')}
-        >
-          <Cuboid size={16} />
-          <span>3D</span>
-        </button>
-
-        <button
-          type="button"
-          id="mobile-tab-leaderboard"
-          className={`nd-dock-tab ${activeTab === 'leaderboard' ? 'is-on' : ''}`}
-          onClick={() => switchTab('leaderboard')}
-        >
-          <Trophy size={16} />
-          <span>LEADERS</span>
-        </button>
-
-        <button
-          type="button"
-          id="mobile-tab-assets"
-          className={`nd-dock-tab ${activeTab === 'assets' ? 'is-on' : ''}`}
-          onClick={() => switchTab('assets')}
-        >
-          <Boxes size={16} />
-          <span>ASSETS</span>
-        </button>
-
-        <button
-          type="button"
-          id="mobile-tab-status"
-          className={`nd-dock-tab ${activeTab === 'status' ? 'is-on' : ''}`}
-          onClick={() => switchTab('status')}
-        >
-          <Activity size={16} />
-          <span>STATUS</span>
-        </button>
-      </nav>
 
       {detailSheetTask && (
         <TaskDetailSheet
