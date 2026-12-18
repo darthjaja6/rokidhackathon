@@ -40,6 +40,8 @@ export function formatStepRangeLabel(indices: number[]): string {
   return `STEPS ${labels.join(', ')}`;
 }
 
+const orangeProps = ['Cutting Board', 'Knife', 'Orange', 'Plate'];
+
 export const SCENE_SECTORS: SceneSector[] = [
   {
     id: 'home',
@@ -49,6 +51,12 @@ export const SCENE_SECTORS: SceneSector[] = [
     featuredDemo: true,
     worldPos: [-8.2, 0, -3.6],
     setupPresets: [
+      {
+        id: 'orange-board',
+        label: 'ORANGE COUNTER',
+        photoUrl: '/scenes/night-deck/orange-setup.jpg',
+        detectedProps: orangeProps,
+      },
       {
         id: 'apple-board',
         label: 'APPLE COUNTER',
@@ -67,7 +75,7 @@ export const SCENE_SECTORS: SceneSector[] = [
         id: 'kitchen-island',
         sceneId: 'home',
         name: 'Kitchen Cutting Island',
-        description: 'Slate prep island with walnut cutting board, chef knife, red apples, and ceramic bowl.',
+        description: 'Slate prep island with a walnut cutting board for slicing fruit and preparing vegetables.',
         status: 'ACTIVE',
         assetKey: 'kitchen_island',
         localPos: [-3.3, 0, -1.7],
@@ -348,27 +356,31 @@ export const BOUNTY_LIST: BountyTask[] = [
     id: 'apple-slice',
     sceneId: 'home',
     stationId: 'kitchen-island',
-    title: 'Slice & Core Apple into Wedges',
+    title: 'Slice an Orange',
     duration: '45s',
     payout: 8.5,
     slotsLeft: 16,
-    thumbnail: '/scenes/night-deck/apple-slice.jpg',
-    previewVideoUrl: '/videos/leader_kitchen_apple.mp4',
-    requiredProps: ['Cutting Board', 'Chef Knife', 'Red Apples', 'Ceramic Bowl'],
+    thumbnail: '/scenes/night-deck/orange-slice.jpg',
+    previewVideoUrl: '/videos/leader_kitchen_orange.mp4',
+    requiredProps: orangeProps,
     hudSteps: [
-      '01 Hold apple steady with left claw grip',
-      '02 Slice downward into four even wedges',
-      '03 Place wedges in ceramic bowl',
+      '01 Place the orange on the cutting board.',
+      '02 Cut the orange into wedges.',
+      '03 Arrange the orange wedges on the plate.',
     ],
     evalSpec: {
-      passChecks: ['01 Claw-grip stabilization', '02 Clean 4-wedge knife cut', '03 Placed wedges into bowl'],
+      passChecks: [
+        '01 Orange placed on the cutting board',
+        '02 Orange cut into wedges',
+        '03 Wedges arranged on the plate',
+      ],
       reworkChecks: [
-        { label: '01 Claw-grip stabilization', passed: true },
-        { label: '02 Clean 4-wedge knife cut', passed: false },
-        { label: '03 Placed wedges into bowl', passed: false },
+        { label: '01 Orange placed on the cutting board', passed: true },
+        { label: '02 Orange cut into wedges', passed: false },
+        { label: '03 Wedges arranged on the plate', passed: false },
       ],
       reworkNote:
-        'Step 02–03 needs rework: left hand blocked the blade path at 00:14 and wedges were left on the board. Re-record with a clear board view and place all wedges into the bowl.',
+        'Re-record steps 02–03. Keep the orange in view as you cut it into wedges, then arrange them on the plate.',
     },
   },
   {
@@ -728,19 +740,19 @@ export const INITIAL_SUBMISSIONS: TaskSubmission[] = [
     taskId: 'apple-slice',
     sceneId: 'home',
     stationLabel: formatStationLabel(SCENE_SECTORS, 'home', 'kitchen-island'),
-    title: 'Slice & Core Apple into Wedges',
+    title: 'Slice an Orange',
     submittedAt: 'Today 21:10',
     lockedPayout: 8.5,
     payout: 0,
     dataStatus: 'NEEDS_REWORK',
     score: 58,
     stepChecks: [
-      { label: '01 Claw-grip stabilization', passed: true },
-      { label: '02 Clean 4-wedge knife cut', passed: false },
-      { label: '03 Placed wedges into bowl', passed: false },
+      { label: '01 Orange placed on the cutting board', passed: true },
+      { label: '02 Orange cut into wedges', passed: false },
+      { label: '03 Wedges arranged on the plate', passed: false },
     ],
-    note: 'Step 02–03 needs rework: left hand blocked the blade path at 00:14 and wedges remained on the board.',
-    thumbnail: '/scenes/night-deck/apple-slice.jpg',
+    note: 'Steps 02–03 need rework. The cut was out of frame and the orange wedges stayed on the board.',
+    thumbnail: '/scenes/night-deck/orange-slice.jpg',
     lerobotStatus: 'HELD',
   },
   {

@@ -58,7 +58,7 @@ import { playTone } from './utils/sfx';
 import { useAnimatedNumber } from './utils/useAnimatedNumber';
 
 const DEMO_CLIP_BY_TASK: Partial<Record<string, { url: string; durationS: number }>> = {
-  'apple-slice': { url: '/videos/leader_kitchen_apple.mp4', durationS: 6.0 },
+  'apple-slice': { url: '/videos/leader_kitchen_orange.mp4', durationS: 6.0 },
   'espresso-pour': { url: '/videos/leader_dining_espresso.mp4', durationS: 4.0 },
   'shelf-restock': { url: '/videos/leader_retail_shelf.mp4', durationS: 4.0 },
   'servo-screw': { url: '/videos/leader_factory_screw.mp4', durationS: 4.0 },
