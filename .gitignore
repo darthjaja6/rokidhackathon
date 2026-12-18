@@ -38,3 +38,6 @@ outputs/
 *.mp4
 *.mov
 *.webm
+
+# Track Hackathon slides demo video
+!slides/assets/demo_10s.mp4

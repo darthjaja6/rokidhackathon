@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rokid Glass — Hackathon Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .wrap { width: min(820px, 100%); }
+    .kicker { font-size: 13px; font-weight: 700; color: #2563eb; margin-bottom: 8px; }
+    h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px; }
+    p.sub { font-size: 15px; color: #64748b; margin-bottom: 28px; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 680px) { .cards { grid-template-columns: 1fr; } }
+    a.card {
+      text-decoration: none;
+      color: inherit;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    a.card:hover {
+      transform: translateY(-3px);
+      border-color: #2563eb;
+      box-shadow: 0 18px 44px rgba(37, 99, 235, 0.12);
+    }
+    .tag {
+      width: fit-content;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #2563eb;
+    }
+    .tag.v2 { background: #0f172a; color: #fcee09; }
+    .title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+    .desc { font-size: 14px; color: #64748b; line-height: 1.5; }
+    .go { font-size: 14px; font-weight: 700; color: #2563eb; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="kicker">ROKID GLASS · HACKATHON PRESENTATION</div>
+    <h1>Choose a Slides Version</h1>
+    <p class="sub">Use arrow keys (← / → / Space) to navigate and F for fullscreen.</p>
+    <div class="cards">
+      <a class="card" href="v1.html">
+        <span class="tag">VERSION 1 · MINIMAL LIGHT</span>
+        <div class="title">Pure Light Keynote</div>
+        <div class="desc">Clean Apple / YC Demo Day aesthetic across Slides 1–13 with a dark Rokid Glass finale.</div>
+        <div class="go">Open Version 1 →</div>
+      </a>
+      <a class="card" href="v2.html">
+        <span class="tag v2">VERSION 2 · LIVE WEB UI</span>
+        <div class="title">Embedded Web App Windows</div>
+        <div class="desc">Light keynote framing floating dark Night Deck browser windows showing the real Rokid web product.</div>
+        <div class="go">Open Version 2 →</div>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
