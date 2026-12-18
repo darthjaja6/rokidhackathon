@@ -1568,7 +1568,7 @@ export default function App() {
             setPendingReworkSubId(null);
             cancelPendingClaimIfNeeded();
           }}
-          onSimulatePair={handleSimulatePairGlasses}
+          onSimulatePair={pendingPairTask && !pendingReworkSubId ? undefined : handleSimulatePairGlasses}
           onUnpair={() => {
             void handleUnpairGlasses();
           }}
