@@ -3,13 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rokid Glass — Uber for Physical AI</title>
+  <title>Rokid Bounty — Uber for Physical AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-deck-version="v1">
+  <!-- Shared Rokid Bounty A1-a Vector Logo Sprite -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <symbol id="rb-lens-icon" viewBox="0 0 48 32">
+        <path stroke="var(--rb-accent)" d="M2 8V4.5C2 3.12 3.12 2 4.5 2H9M46 8V4.5C46 3.12 44.88 2 43.5 2H39M2 24V27.5C2 28.88 3.12 30 4.5 30H9M46 24V27.5C46 28.88 44.88 30 43.5 30H39" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="6.5" y="9" width="14.5" height="14" rx="5.5" stroke="currentColor" stroke-width="2.7"/>
+        <rect x="27" y="9" width="14.5" height="14" rx="5.5" stroke="currentColor" stroke-width="2.7"/>
+        <path d="M21 15.5C22.2 14.2 25.8 14.2 27 15.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="34.25" cy="16" r="3.4" fill="#10B981"/>
+      </symbol>
+      <g id="rb-word-rokid">
+        <path d="M2 20V3H10C13.2 3 15 5 15 7.5C15 10 13.2 12 10 12H2M9.8 12L15.3 20" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="20.5" y="3" width="15" height="17" rx="6.5" stroke-width="2.75"/>
+        <path d="M41.5 3V20M54.5 3L42.8 11.5L55 20" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M61 3V20" stroke-width="2.75" stroke-linecap="round"/>
+        <path d="M67.5 3H74C79.5 3 82.5 6.5 82.5 11.5C82.5 16.5 79.5 20 74 20H67.5V3Z" stroke-width="2.75" stroke-linejoin="round"/>
+      </g>
+      <g id="rb-word-bounty">
+        <path d="M97 3H104.7C107.9 3 109.7 4.7 109.7 7.1C109.7 9.5 107.9 11.2 104.7 11.2H97M97 11.2H105.7C109.1 11.2 111 13 111 15.6C111 18.2 109.1 20 105.7 20H97V3Z" stroke-width="2.75" stroke-linejoin="round"/>
+        <rect x="116.5" y="3" width="15" height="17" rx="6.5" stroke-width="2.75"/>
+        <path d="M137 3V13.5C137 17.5 139.8 20 144.25 20C148.7 20 151.5 17.5 151.5 13.5V3" stroke-width="2.75" stroke-linecap="round"/>
+        <path d="M157.5 20V3L171.5 20V3" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M177 3H191M184 3V20" stroke-width="2.75" stroke-linecap="round"/>
+        <path d="M194.5 3L201.5 11.8L208.5 3M201.5 11.8V20" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </defs>
+  </svg>
   <div class="deck-viewport">
     <div id="stage" class="deck-stage">
 
@@ -17,29 +44,48 @@
       <section class="slide is-active" data-label="Vision">
         <div class="s1-grid">
           <div>
-            <div class="s1-brand reveal">
-              <span class="s1-brand-dot"></span>
-              Rokid Glass · Physical AI Economy
+            <div class="s1-brand-hero reveal" aria-label="Rokid Bounty">
+              <svg class="rb-logo-icon" width="52" height="35" fill="none"><use href="#rb-lens-icon"/></svg>
+              <svg class="rb-logo-word" width="256" height="28" viewBox="0 0 212 23" fill="none">
+                <use href="#rb-word-rokid" stroke="currentColor"/>
+                <use href="#rb-word-bounty" stroke="var(--rb-accent)"/>
+              </svg>
             </div>
             <h1 class="s1-title reveal d1">
               The <span class="accent">Uber</span> for<br />Physical AI.
             </h1>
             <p class="s1-desc reveal d2">
-              Put on Rokid Glass, record everyday real-world tasks, and earn continuous income in the AI era.
+              Wear Rokid Glasses, record everyday tasks, and get paid directly by AI labs hungry for real-world data.
             </p>
 
             <div class="s1-compare reveal d3">
               <div class="s1-box">
-                <div class="s1-box-label">Mobility Era</div>
                 <div class="s1-box-title">Uber</div>
-                <div class="s1-box-copy">Anyone drives their own car and gets paid on demand.</div>
+                <div class="s1-box-copy"><strong>You own a car</strong>, so you can make money by <strong>driving on Uber</strong>.</div>
               </div>
               <div class="s1-arrow">→</div>
               <div class="s1-box highlight">
-                <div class="s1-box-label">Physical AI Era</div>
-                <div class="s1-box-title">Rokid Glass</div>
-                <div class="s1-box-copy">Anyone captures egocentric data and gets paid per task.</div>
+                <div class="s1-box-title">Rokid Glasses</div>
+                <div class="s1-box-copy"><strong>You own Rokid Glasses</strong>, so you can make money by <strong>collecting egocentric data</strong>.</div>
               </div>
+            </div>
+
+            <div class="s1-hack-credit reveal d3">
+              <span class="s1-hack-label mono">TEAM</span>
+              <span class="s1-hack-badge">
+                <svg class="s1-hack-mark" width="18" height="14" viewBox="0 0 22 16" fill="none" aria-hidden="true">
+                  <path d="M2 14C2 7.5 6 2.5 11 2.5C16 2.5 20 7.5 20 14" stroke="url(#pc-arch)" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M6.5 14C6.5 10.2 8.5 7.5 11 7.5C13.5 7.5 15.5 10.2 15.5 14" stroke="url(#pc-arch)" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+                  <circle cx="11" cy="12.6" r="1.8" fill="#10B981"/>
+                  <defs>
+                    <linearGradient id="pc-arch" x1="2" y1="14" x2="20" y2="2.5" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#6366F1"/>
+                      <stop offset="1" stop-color="#2563EB"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span class="s1-hack-name">psychocave</span>
+              </span>
             </div>
           </div>
 
@@ -56,12 +102,154 @@
         </div>
       </section>
 
-      <!-- SLIDE 02: FEED TAB & CLAIM ON GLASSES -->
+      <!-- SLIDE 02: BUSINESS MODEL & THE PHYSICAL AI DATA GAP -->
+      <section class="slide" data-label="Business Model">
+        <div class="slide-head s1b-head">
+          <div>
+            <div class="slide-kicker">Market Opportunity · Business Model</div>
+            <h2 class="slide-h2 s1b-h2">AI labs spend billions buying daily-chore videos.<br /><span class="muted">We connect Rokid users to this market.</span></h2>
+          </div>
+        </div>
+
+        <div class="s1b-bar reveal">
+          <div class="s1b-seg hero">
+            <div class="s1b-bar-big mono blue">$3,000,000,000+</div>
+            <div class="s1b-bar-cap">AI lab spend on daily-chore video</div>
+          </div>
+
+          <div class="s1b-seg">
+            <div class="s1b-bar-nums">
+              <span class="s1b-bar-num mono">10M+</span>
+              <span class="s1b-bar-sep">vs</span>
+              <span class="s1b-bar-num mono rose">&lt;100K</span>
+              <span class="s1b-bar-unit">hrs</span>
+            </div>
+            <div class="s1b-bar-cap">Demand vs. vendor supply · <strong class="rose">100× gap</strong></div>
+          </div>
+
+          <div class="s1b-seg">
+            <div class="s1b-bar-nums">
+              <span class="s1b-bar-num mono rose">$72–150</span>
+              <span class="s1b-bar-sep arrow">→</span>
+              <span class="s1b-bar-num mono emerald">$15–35</span>
+              <span class="s1b-bar-unit">/hr</span>
+            </div>
+            <div class="s1b-bar-cap">Data vendors vs. Rokid · <strong class="emerald">4–5× lower</strong></div>
+          </div>
+        </div>
+
+        <!-- Commercial Closed-Loop Diagram -->
+        <div class="s1b-loop-card reveal d2">
+          <div class="s1b-loop-head">
+            <span class="s1b-loop-kicker mono">HOW ROKID GLASS FILLS THE GAP · CLOSED-LOOP MARKETPLACE</span>
+            <div class="s1b-loop-legend">
+              <span><i style="background:var(--blue)"></i>Egocentric Data Supply</span>
+              <span><i style="background:var(--emerald)"></i>AI Lab Spend → User Payouts</span>
+            </div>
+          </div>
+
+          <div class="s1b-flow-grid">
+            <!-- Left Node: Rokid Users -->
+            <div class="s1b-node">
+              <div class="s1b-node-top">
+                <div class="s1b-icon-box blue">
+                  <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="9.5" width="9.5" height="7" rx="3" />
+                    <rect x="16" y="9.5" width="9.5" height="7" rx="3" />
+                    <path d="M12 12.5h4" />
+                    <path d="M2.5 12H1" />
+                    <path d="M27 12h-1.5" />
+                  </svg>
+                </div>
+                <span class="s1b-node-role">SUPPLY · EVERYDAY PEOPLE</span>
+              </div>
+              <div class="s1b-node-title">Rokid Glass Users</div>
+              <div class="s1b-node-desc">Wear glasses to record real chores in kitchens, homes &amp; workplaces.</div>
+              <div class="s1b-outcome emerald">Earn Money in the AI Era</div>
+            </div>
+
+            <!-- Connector 1: Users <-> Platform -->
+            <div class="s1b-conn">
+              <div class="s1b-lane">
+                <span class="s1b-lane-pill blue">Daily POV Video</span>
+                <svg class="s1b-arrow-svg" viewBox="0 0 132 18" preserveAspectRatio="none">
+                  <line class="s1b-dash fwd" x1="4" y1="9" x2="118" y2="9" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="6 5" stroke-linecap="round" />
+                  <path d="M114 4 L126 9 L114 14" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="s1b-lane">
+                <svg class="s1b-arrow-svg" viewBox="0 0 132 18" preserveAspectRatio="none">
+                  <line class="s1b-dash rev" x1="14" y1="9" x2="128" y2="9" stroke="#059669" stroke-width="2.4" stroke-dasharray="6 5" stroke-linecap="round" />
+                  <path d="M18 4 L6 9 L18 14" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="s1b-lane-pill emerald">Instant Cash Payout</span>
+              </div>
+            </div>
+
+            <!-- Center Hub: Our Platform -->
+            <div class="s1b-node hub">
+              <div class="s1b-hub-badge">ROKID DATA BRIDGE</div>
+              <div class="s1b-node-title" style="margin-top:8px;">Bounty &amp; Data Engine</div>
+              <div class="s1b-node-desc">Turns everyday glasses into a scalable, structured robotics data network.</div>
+              <div class="s1b-hub-chips">
+                <span>Bounty Tasks</span>
+                <span>Auto-QC</span>
+                <span>3D + Skills</span>
+              </div>
+            </div>
+
+            <!-- Connector 2: Platform <-> AI Labs -->
+            <div class="s1b-conn">
+              <div class="s1b-lane">
+                <span class="s1b-lane-pill blue">Curated Data at Scale</span>
+                <svg class="s1b-arrow-svg" viewBox="0 0 132 18" preserveAspectRatio="none">
+                  <line class="s1b-dash fwd" x1="4" y1="9" x2="118" y2="9" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="6 5" stroke-linecap="round" />
+                  <path d="M114 4 L126 9 L114 14" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="s1b-lane">
+                <svg class="s1b-arrow-svg" viewBox="0 0 132 18" preserveAspectRatio="none">
+                  <line class="s1b-dash rev" x1="14" y1="9" x2="128" y2="9" stroke="#059669" stroke-width="2.4" stroke-dasharray="6 5" stroke-linecap="round" />
+                  <path d="M18 4 L6 9 L18 14" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="s1b-lane-pill emerald">Billions in Data Spend</span>
+              </div>
+            </div>
+
+            <!-- Right Node: AI & Robotics Labs -->
+            <div class="s1b-node">
+              <div class="s1b-node-top">
+                <div class="s1b-icon-box slate">
+                  <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="7" width="16" height="14" rx="4" />
+                    <path d="M14 3v4" />
+                    <circle cx="11" cy="14" r="1.4" fill="currentColor" stroke="none" />
+                    <circle cx="17" cy="14" r="1.4" fill="currentColor" stroke="none" />
+                    <path d="M3 13v2M25 13v2M10 21v3M18 21v3" />
+                  </svg>
+                </div>
+                <span class="s1b-node-role">DEMAND · B2B BUYERS</span>
+              </div>
+              <div class="s1b-node-title">AI &amp; Robotics Labs</div>
+              <div class="s1b-node-desc">Train foundation models so robots execute real factory &amp; home tasks.</div>
+              <div class="s1b-outcome blue">Advance Physical Robotics</div>
+            </div>
+          </div>
+
+          <div class="s1b-loop-foot">
+            <span><b style="color:var(--blue)">Solves Volume:</b> Crowdsourced across millions of real homes &amp; workplaces</span>
+            <span><b style="color:var(--emerald)">Solves Cost:</b> Zero lab rigs — 4–5× cheaper per usable hour</span>
+            <span><b style="color:var(--ink)">Shared Upside:</b> Everyday people profit while accelerating robotics</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: FEED TAB & CLAIM ON GLASSES -->
       <section class="slide" data-label="Feed & Claim">
         <div class="slide-head">
           <div>
             <div class="slide-kicker">Consumer Web · Feed Tab</div>
-            <h2 class="slide-h2">Pick a bounty and <span class="muted">claim on glasses.</span></h2>
+            <h2 class="slide-h2">Claim a bounty and <span class="muted">scan with glasses.</span></h2>
           </div>
           <button id="s2-toggle-modal" class="btn-ghost">Toggle QR</button>
         </div>
@@ -104,7 +292,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 03: ON-GLASSES ANIMATED WORKFLOW -->
+      <!-- SLIDE 04: ON-GLASSES ANIMATED WORKFLOW -->
       <section class="slide" data-label="On-Glasses Flow">
         <div class="slide-head">
           <div>
@@ -120,13 +308,13 @@
             <div class="s3-step-btn" data-step="0"><div class="s3-circle">1</div><div class="s3-step-name">Scan QR</div></div>
             <div class="s3-step-btn" data-step="1"><div class="s3-circle">2</div><div class="s3-step-name">View Steps</div></div>
             <div class="s3-step-btn" data-step="2"><div class="s3-circle">3</div><div class="s3-step-name">Record POV</div></div>
-            <div class="s3-step-btn" data-step="3"><div class="s3-circle">4</div><div class="s3-step-name">Upload</div></div>
-            <div class="s3-step-btn" data-step="4"><div class="s3-circle">5</div><div class="s3-step-name">Paid +$8.50</div></div>
+            <div class="s3-step-btn" data-step="3"><div class="s3-circle">4</div><div class="s3-step-name">Upload &amp; QC</div></div>
+            <div class="s3-step-btn" data-step="4"><div class="s3-circle">5</div><div class="s3-step-name">Paid +$9.35</div></div>
           </div>
 
           <div class="s3-cards">
             <div class="s3-card" data-step="0">
-              <div class="s3-photo"><img src="assets/glasses/step1_scan_qr.jpg" alt="Scan QR" /></div>
+              <div class="s3-photo"><img src="assets/glasses_v1/step1_scan_qr.jpg" alt="Scan QR" /></div>
               <div class="s3-caption">
                 <div class="s3-caption-title">Scan QR</div>
                 <div class="s3-caption-sub">Lock task in lens</div>
@@ -134,15 +322,15 @@
             </div>
 
             <div class="s3-card" data-step="1">
-              <div class="s3-photo"><img src="assets/glasses/step2_hud_steps.jpg" alt="AR Steps" /></div>
+              <div class="s3-photo"><img src="assets/glasses_v1/step2_hud_steps.jpg" alt="AR Steps" /></div>
               <div class="s3-caption">
                 <div class="s3-caption-title">Guided HUD</div>
-                <div class="s3-caption-sub">Tap temple to start</div>
+                <div class="s3-caption-sub">Swipe steps · tap to start</div>
               </div>
             </div>
 
             <div class="s3-card" data-step="2">
-              <div class="s3-photo"><img src="assets/glasses/step3_recording.jpg" alt="Recording" /></div>
+              <div class="s3-photo"><img src="assets/glasses_v1/step3_recording.jpg" alt="Recording" /></div>
               <div class="s3-caption">
                 <div class="s3-caption-title">Hands-Free POV</div>
                 <div class="s3-caption-sub">Natural manipulation</div>
@@ -150,28 +338,27 @@
             </div>
 
             <div class="s3-card" data-step="3">
-              <div class="s3-photo"><img src="assets/glasses/step4_uploading.jpg" alt="Uploading" /></div>
+              <div class="s3-photo"><img src="assets/glasses_v1/step4_uploading.jpg" alt="Uploading and Verifying" /></div>
               <div class="s3-caption">
-                <div class="s3-caption-title">Auto Upload</div>
-                <div class="s3-caption-sub">Instant cloud check</div>
+                <div class="s3-caption-title">Upload &amp; Verify</div>
+                <div class="s3-caption-sub">Auto quality &amp; step check</div>
               </div>
             </div>
 
             <div class="s3-card" data-step="4">
               <div class="s3-photo">
-                <img src="assets/glasses/step5_payout.jpg" alt="Paid" />
-                <div class="s3-payout-badge mono">✓ +$8.50</div>
+                <img src="assets/glasses_v1/step5_payout.jpg" alt="Paid +$9.35" />
               </div>
               <div class="s3-caption">
                 <div class="s3-caption-title">Cash Arrives</div>
-                <div class="s3-caption-sub">Confirmed in view</div>
+                <div class="s3-caption-sub">$8.50 + 10% Gold bonus</div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 04: MY STATUS — MOBILE APP WALLET + COMPLETED TASKS -->
+      <!-- SLIDE 05: MY STATUS — MOBILE APP WALLET + COMPLETED TASKS -->
       <section class="slide" data-label="My Status">
         <div class="slide-head">
           <div>
@@ -293,7 +480,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 05: CORRECTED LEADERBOARD TAB -->
+      <!-- SLIDE 06: CORRECTED LEADERBOARD TAB -->
       <section class="slide" data-label="Leaderboard">
         <div class="slide-head">
           <div>
@@ -315,7 +502,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 06: 32X SPEEDUP DEMO VIDEO + OUR DATA PROCESSING PIPELINE -->
+      <!-- SLIDE 07: 32X SPEEDUP DEMO VIDEO + OUR DATA PROCESSING PIPELINE -->
       <section class="slide" data-label="32x Glasses Video">
         <div class="slide-head">
           <div>
@@ -386,24 +573,24 @@
 
             <div class="s6-prog-wrap">
               <div class="s6-prog-track"><div id="s6-prog-fill" class="s6-prog-fill"></div></div>
-              <button class="btn-primary" data-goto="6">Open in Admin 01 Grid →</button>
+              <button class="btn-primary" data-goto="7">Open in Admin 01 Grid →</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 07: ADMIN 01 GRID -->
+      <!-- SLIDE 08: ADMIN 01 GRID -->
       <section class="slide" data-label="Admin 01 Grid">
         <div class="slide-head">
           <div>
             <div class="slide-kicker">B2B Admin · 01 Grid</div>
             <h2 class="slide-h2">Indexed into one <span class="muted">searchable video corpus.</span></h2>
           </div>
-          <button class="btn-ghost" data-goto="7">Inspect 02 Detail →</button>
+          <button class="btn-ghost" data-goto="8">Inspect 02 Detail →</button>
         </div>
 
         <div class="s7-grid">
-          <div class="grid-card featured" data-goto="7">
+          <div class="grid-card featured" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/demo_poster.jpg" alt="ROKID-001" />
               <span class="grid-badge">ROKID-001</span>
@@ -420,7 +607,7 @@
             </div>
           </div>
 
-          <div class="grid-card" data-goto="7">
+          <div class="grid-card" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/wake-152.jpg" alt="ROKID-152" />
               <span class="grid-badge">ROKID-152</span>
@@ -436,7 +623,7 @@
             </div>
           </div>
 
-          <div class="grid-card" data-goto="7">
+          <div class="grid-card" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/wake-148.jpg" alt="ROKID-148" />
               <span class="grid-badge">ROKID-148</span>
@@ -451,7 +638,7 @@
             </div>
           </div>
 
-          <div class="grid-card" data-goto="7">
+          <div class="grid-card" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/wake-142.jpg" alt="ROKID-142" />
               <span class="grid-badge">ROKID-142</span>
@@ -467,7 +654,7 @@
             </div>
           </div>
 
-          <div class="grid-card" data-goto="7">
+          <div class="grid-card" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/wake-179.jpg" alt="ROKID-179" />
               <span class="grid-badge">ROKID-179</span>
@@ -482,7 +669,7 @@
             </div>
           </div>
 
-          <div class="grid-card" data-goto="7">
+          <div class="grid-card" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/wake-206.jpg" alt="ROKID-206" />
               <span class="grid-badge">ROKID-206</span>
@@ -497,7 +684,7 @@
             </div>
           </div>
 
-          <div class="grid-card" data-goto="7">
+          <div class="grid-card" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/wake-147.jpg" alt="ROKID-147" />
               <span class="grid-badge">ROKID-147</span>
@@ -512,7 +699,7 @@
             </div>
           </div>
 
-          <div class="grid-card" data-goto="7">
+          <div class="grid-card" data-goto="8">
             <div class="grid-thumb">
               <img src="assets/thumbs/wake-177.jpg" alt="ROKID-177" />
               <span class="grid-badge">ROKID-177</span>
@@ -529,14 +716,14 @@
         </div>
       </section>
 
-      <!-- SLIDE 08: ADMIN 02 DETAIL (SKILL EXTRACTION) -->
+      <!-- SLIDE 09: ADMIN 02 DETAIL (SKILL EXTRACTION) -->
       <section class="slide" data-label="Admin 02 Detail">
         <div class="slide-head">
           <div>
             <div class="slide-kicker">B2B Admin · 02 Detail</div>
             <h2 class="slide-h2">Structured skills extracted <span class="muted">from raw video.</span></h2>
           </div>
-          <button class="btn-ghost" data-goto="8">Next: 04 Consolidation →</button>
+          <button class="btn-ghost" data-goto="9">Next: 04 Consolidation →</button>
         </div>
 
         <div class="s8-stage">
@@ -609,7 +796,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 09: ADMIN 04 CONSOLIDATION & DISTILLATION -->
+      <!-- SLIDE 10: ADMIN 04 CONSOLIDATION & DISTILLATION -->
       <section class="slide" data-label="Admin 04 Distillation">
         <div class="slide-head">
           <div>
@@ -640,7 +827,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 10: B2B DATA MARKETPLACE — AI LABS BUY DATA FROM US -->
+      <!-- SLIDE 11: B2B DATA MARKETPLACE — AI LABS BUY DATA FROM US -->
       <section class="slide" data-label="B2B Data Marketplace">
         <div class="slide-head">
           <div>
@@ -654,7 +841,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 11: DYNAMIC TRAINING CURVE (STRICTLY FROM EPOCH DOWNWARD) -->
+      <!-- SLIDE 12: DYNAMIC TRAINING CURVE (STRICTLY FROM EPOCH DOWNWARD) -->
       <section class="slide" data-label="Training Curve">
         <div class="s11-card">
           <div class="s11-toolbar">
@@ -677,7 +864,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 12: BENCHMARK IMPACT — 3 ANIMATED ROBOCASA CHARTS -->
+      <!-- SLIDE 13: BENCHMARK IMPACT — 3 ANIMATED ROBOCASA CHARTS -->
       <section class="slide" data-label="RoboCasa Impact">
         <div class="slide-head">
           <div>
@@ -752,7 +939,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 13: GLOBAL CLOSED-LOOP FLYWHEEL (LIGHT 3D GLOBE) -->
+      <!-- SLIDE 14: GLOBAL CLOSED-LOOP FLYWHEEL (LIGHT 3D GLOBE) -->
       <section class="slide" data-label="Global Flywheel">
         <div class="slide-head">
           <div>
@@ -796,7 +983,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 14: GRAND FINALE — GIANT ROKID GLASS -->
+      <!-- SLIDE 15: GRAND FINALE — GIANT ROKID GLASS -->
       <section class="slide full-bleed dark-finale" data-label="Rokid Glass" data-theme="dark">
         <img class="s14-img" src="assets/rokid_glass_hero.jpg" alt="Rokid Glass" />
         <div class="s14-scrim"></div>
@@ -812,11 +999,52 @@
         </div>
       </section>
 
+      <!-- SLIDE-OVER COMMENTS DRAWER -->
+      <aside id="comments-drawer" class="comments-drawer" aria-label="Slide Comments">
+        <div class="cd-head">
+          <div class="cd-head-row">
+            <div id="cd-title" class="cd-title">Slide 01 · Comments</div>
+            <div style="display:flex;gap:6px;">
+              <button id="cd-refresh" class="cd-icon-btn" title="Refresh comments">↻</button>
+              <button id="cd-close" class="cd-icon-btn" title="Close (Esc)">×</button>
+            </div>
+          </div>
+          <div class="seg-group" style="width:100%;">
+            <button id="cd-filter-slide" class="seg-btn active" style="flex:1;">This Slide (0)</button>
+            <button id="cd-filter-all" class="seg-btn" style="flex:1;">All Slides (0)</button>
+          </div>
+        </div>
+
+        <div id="cd-list" class="cd-list">
+          <div class="cd-empty">Loading comments…</div>
+        </div>
+
+        <form id="cd-form" class="cd-form">
+          <input id="cd-author" class="cd-input" type="text" maxlength="40" placeholder="Your name" required />
+          <textarea id="cd-text" class="cd-textarea" rows="3" maxlength="1000" placeholder="Leave feedback on this slide…" required></textarea>
+          <div class="cd-form-foot">
+            <span class="cd-hint">⌘/Ctrl + Enter to post</span>
+            <button id="cd-submit" class="btn-primary cd-submit" type="submit">Post Comment</button>
+          </div>
+        </form>
+      </aside>
+
       <!-- MINIMAL DECK CHROME -->
       <footer class="deck-chrome">
-        <span id="chrome-counter" class="chrome-count">01 / 14</span>
+        <div class="chrome-left">
+          <span class="chrome-brand" aria-label="Rokid Bounty">
+            <svg class="rb-logo-icon" width="22" height="15" fill="none"><use href="#rb-lens-icon"/></svg>
+            <svg class="rb-logo-word" width="114" height="12.5" viewBox="0 0 212 23" fill="none">
+              <use href="#rb-word-rokid" stroke="currentColor"/>
+              <use href="#rb-word-bounty" stroke="var(--rb-accent)"/>
+            </svg>
+          </span>
+          <span class="chrome-sep" aria-hidden="true">·</span>
+          <span id="chrome-counter" class="chrome-count">01 / 15</span>
+        </div>
         <div id="chrome-dots" class="chrome-dots"></div>
         <div class="chrome-actions">
+          <button id="btn-comments" class="chrome-btn comments-btn">Comments <span id="comment-badge" class="comment-badge"></span></button>
           <button id="btn-prev" class="chrome-btn">← Prev</button>
           <button id="btn-next" class="chrome-btn">Next →</button>
           <button id="btn-fs" class="chrome-btn">Fullscreen</button>

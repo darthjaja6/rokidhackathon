@@ -16,11 +16,15 @@
   let current = 0;
   const cleanups = new Map();
 
+  function findSlideIndex(label) {
+    return slides.findIndex(s => s.dataset.label === label);
+  }
+
   /* ---------- 1. Responsive 16:9 Scaling & HiDPI Canvas Helper ---------- */
   function fitStage() {
     const scale = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
     stage.style.transform = `scale(${scale})`;
-    if (current === 10) drawS11();
+    if (slides[current].dataset.label === "Training Curve") drawS11();
   }
   window.addEventListener("resize", fitStage);
   fitStage();
@@ -73,11 +77,13 @@
     });
     dotEls.forEach((d, i) => d.classList.toggle("active", i === current));
     stage.classList.toggle("on-dark", slides[current].dataset.theme === "dark");
+    stage.classList.toggle("on-slide-1", current === 0);
 
     chromeCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
     history.replaceState(null, "", `#slide-${current + 1}`);
+    syncCommentsForSlide();
 
-    const enterFn = slideControllers[current];
+    const enterFn = slideControllers[slides[current].dataset.label];
     if (enterFn) {
       const cleanup = enterFn();
       if (typeof cleanup === "function") cleanups.set(current, cleanup);
@@ -100,6 +106,10 @@
   }
 
   window.addEventListener("keydown", e => {
+    if (e.target && e.target.closest("input, textarea")) {
+      if (e.key === "Escape") closeCommentsDrawer();
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
       e.preventDefault();
@@ -115,6 +125,10 @@
       toggleFullscreen();
     } else if (e.key === "r" || e.key === "R") {
       goTo(current, true);
+    } else if (e.key === "c" || e.key === "C") {
+      toggleCommentsDrawer();
+    } else if (e.key === "Escape") {
+      closeCommentsDrawer();
     }
   });
 
@@ -209,7 +223,7 @@
     if (s3Timer) clearInterval(s3Timer);
     setS3Step(Number(c.dataset.step));
   }));
-  document.getElementById("s3-replay").addEventListener("click", () => goTo(2, true));
+  document.getElementById("s3-replay").addEventListener("click", () => goTo(findSlideIndex("On-Glasses Flow"), true));
 
   /* =========================================================
      SLIDE 05: CORRECTED LEADERBOARD (LOCAL TOP 10 & GLOBAL TOP 10)
@@ -573,15 +587,13 @@
 
   function renderS9(key) {
     const sk = DISTILLED[key];
-    const isDark = document.body.dataset.webTheme === "dark";
-    const darkRuleColors = { "#2563eb": "#38bdf8", "#e11d48": "#fb7185", "#059669": "#34d399" };
     document.querySelectorAll("#s9-tabs button").forEach(b => b.classList.toggle("active", b.dataset.skill === key));
     document.getElementById("s9-badge").textContent = sk.badge;
     document.getElementById("s9-name").textContent = key;
     document.getElementById("s9-summary").textContent = sk.summary;
     document.getElementById("s9-rules").innerHTML = sk.rules.map(r => `
       <div class="s9-rule">
-        <div class="s9-rule-label" style="color:${isDark ? darkRuleColors[r.color] : r.color}">${r.label}</div>
+        <div class="s9-rule-label" style="color:${r.color}">${r.label}</div>
         <div class="s9-rule-text">${r.text}</div>
       </div>
     `).join("");
@@ -613,14 +625,14 @@
 
     const cMap = Object.fromEntries(canon.map(c => [c.id, c]));
     const dMap = Object.fromEntries(doms.map(d => [d.id, d]));
-    const hiStroke = isDark ? "#fcee09" : "#2563eb";
-    const outStroke = isDark ? "#34d399" : "#10b981";
-    const nodeFill = isDark ? "#111621" : "#ffffff";
-    const nodeHiFill = isDark ? "#192234" : "#eff6ff";
-    const nodeBorder = isDark ? "#232d3f" : "#cbd5e1";
-    const textInk = isDark ? "#f1f5f9" : "#0f172a";
-    const textMuted = isDark ? "#94a3b8" : "#64748b";
-    const textHi = isDark ? "#fcee09" : "#1d4ed8";
+    const hiStroke = "#2563eb";
+    const outStroke = "#10b981";
+    const nodeFill = "#ffffff";
+    const nodeHiFill = "#eff6ff";
+    const nodeBorder = "#cbd5e1";
+    const textInk = "#0f172a";
+    const textMuted = "#64748b";
+    const textHi = "#1d4ed8";
 
     let out = `
       <text x="14" y="18" fill="${textMuted}" font-family="Plus Jakarta Sans" font-size="11.5" font-weight="700">Raw Skills</text>
@@ -650,18 +662,18 @@
 
     raw.forEach(r => {
       const hi = r.to === key;
-      out += `<rect x="12" y="${r.y}" width="156" height="26" rx="${isDark ? 0 : 7}" fill="${nodeFill}" stroke="${hi ? hiStroke : nodeBorder}" stroke-width="${hi ? 1.6 : 1}"/>`;
+      out += `<rect x="12" y="${r.y}" width="156" height="26" rx="7" fill="${nodeFill}" stroke="${hi ? hiStroke : nodeBorder}" stroke-width="${hi ? 1.6 : 1}"/>`;
       out += `<text x="22" y="${r.y + 17}" fill="${hi ? textInk : textMuted}" font-family="JetBrains Mono" font-size="10.5" font-weight="${hi ? 700 : 500}">${r.label}</text>`;
     });
 
     canon.forEach(c => {
       const hi = c.id === key;
-      out += `<rect x="256" y="${c.y}" width="178" height="${c.h}" rx="${isDark ? 0 : 10}" fill="${hi ? nodeHiFill : nodeFill}" stroke="${hi ? hiStroke : nodeBorder}" stroke-width="${hi ? 2 : 1}"/>`;
+      out += `<rect x="256" y="${c.y}" width="178" height="${c.h}" rx="10" fill="${hi ? nodeHiFill : nodeFill}" stroke="${hi ? hiStroke : nodeBorder}" stroke-width="${hi ? 2 : 1}"/>`;
       out += `<text x="270" y="${c.y + c.h / 2 + 4}" fill="${hi ? textHi : textInk}" font-family="JetBrains Mono" font-size="11.5" font-weight="700">${c.label}</text>`;
     });
 
     doms.forEach(dm => {
-      out += `<rect x="514" y="${dm.y}" width="154" height="${dm.h}" rx="${isDark ? 0 : 10}" fill="${nodeFill}" stroke="${nodeBorder}" stroke-width="1"/>`;
+      out += `<rect x="514" y="${dm.y}" width="154" height="${dm.h}" rx="10" fill="${nodeFill}" stroke="${nodeBorder}" stroke-width="1"/>`;
       out += `<text x="528" y="${dm.y + dm.h / 2 + 4}" fill="${textInk}" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="700">${dm.label}</text>`;
     });
 
@@ -1076,9 +1088,9 @@
     if (!btn) return;
     s11Mode = btn.dataset.mode;
     document.querySelectorAll("#s11-tabs button").forEach(b => b.classList.toggle("active", b === btn));
-    goTo(10, true);
+    goTo(findSlideIndex("Training Curve"), true);
   });
-  document.getElementById("s11-replay").addEventListener("click", () => goTo(10, true));
+  document.getElementById("s11-replay").addEventListener("click", () => goTo(findSlideIndex("Training Curve"), true));
 
   /* =========================================================
      SLIDE 12: BENCHMARK IMPACT BAR CHARTS + ANIMATED DASHED COST LINE
@@ -1211,7 +1223,7 @@
       cancels.forEach(fn => fn());
     };
   }
-  document.getElementById("s12-replay").addEventListener("click", () => goTo(11, true));
+  document.getElementById("s12-replay").addEventListener("click", () => goTo(findSlideIndex("RoboCasa Impact"), true));
 
   /* =========================================================
      SLIDE 13: LIGHT-MODE INTERACTIVE 3D GLOBE
@@ -1470,28 +1482,28 @@
   }
 
   /* =========================================================
-     PER-SLIDE CONTROLLERS
+     PER-SLIDE CONTROLLERS (KEYED BY data-label)
      ========================================================= */
   const slideControllers = {
-    1: () => {
+    "Feed & Claim": () => {
       s2Modal.classList.remove("open");
       const timer = setTimeout(() => s2Modal.classList.add("open"), 800);
       return () => clearTimeout(timer);
     },
-    2: () => {
+    "On-Glasses Flow": () => {
       startS3Loop();
       return () => { if (s3Timer) clearInterval(s3Timer); };
     },
-    3: () => {
+    "My Status": () => {
       const c1 = animateNumber(document.getElementById("s4-kpi-earned"), 0, 27.60, 1000, x => `$${x.toFixed(2)}`);
       const c2 = animateNumber(document.getElementById("s4-kpi-clips"), 0, 4, 800, x => `${Math.round(x)}`);
       const c3 = animateNumber(document.getElementById("s4-kpi-score"), 0, 95, 950, x => `${Math.round(x)}%`);
       return () => { c1(); c2(); c3(); };
     },
-    4: () => {
+    "Leaderboard": () => {
       renderLeaderboard(lbMode);
     },
-    5: () => {
+    "32x Glasses Video": () => {
       s6Video.currentTime = 0;
       safePlay(s6Video);
       syncS6();
@@ -1501,7 +1513,7 @@
         stopRecon();
       };
     },
-    7: () => {
+    "Admin 02 Detail": () => {
       s8Video.currentTime = 0;
       s8Playhead.style.left = "0%";
       s8ActiveIdx = -1;
@@ -1509,19 +1521,282 @@
       safePlay(s8Video);
       return () => s8Video.pause();
     },
-    8: () => {
+    "Admin 04 Distillation": () => {
       renderS9("relocate");
       return () => { document.getElementById("s9-sankey").innerHTML = ""; };
     },
-    9: () => startS10(),
-    10: () => animateS11Sweep(),
-    11: () => animateS12(),
-    12: () => startS13Globe()
+    "B2B Data Marketplace": () => startS10(),
+    "Training Curve": () => animateS11Sweep(),
+    "RoboCasa Impact": () => animateS12(),
+    "Global Flywheel": () => startS13Globe()
   };
+
+  /* =========================================================
+     SLIDE-OVER TEAM COMMENTS DRAWER (/api/comments)
+     ========================================================= */
+  const deckVersion = document.body.dataset.deckVersion;
+  const cdDrawer = document.getElementById("comments-drawer");
+  const cdBtn = document.getElementById("btn-comments");
+  const cdBadge = document.getElementById("comment-badge");
+  const cdTitle = document.getElementById("cd-title");
+  const cdFilterSlide = document.getElementById("cd-filter-slide");
+  const cdFilterAll = document.getElementById("cd-filter-all");
+  const cdList = document.getElementById("cd-list");
+  const cdForm = document.getElementById("cd-form");
+  const cdAuthor = document.getElementById("cd-author");
+  const cdText = document.getElementById("cd-text");
+  const cdSubmit = document.getElementById("cd-submit");
+
+  let allComments = [];
+  let cdScope = "slide";
+  let cdError = "";
+  let cdLoaded = false;
+  let loadSeq = 0;
+
+  const savedAuthor = localStorage.getItem("rokid_slides_author");
+  if (savedAuthor) cdAuthor.value = savedAuthor;
+
+  function openCommentsDrawer() {
+    cdDrawer.classList.add("open");
+    cdBtn.classList.add("open");
+    loadComments();
+  }
+
+  function closeCommentsDrawer() {
+    if (document.activeElement && cdDrawer.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    cdDrawer.classList.remove("open");
+    cdBtn.classList.remove("open");
+  }
+
+  function toggleCommentsDrawer() {
+    if (cdDrawer.classList.contains("open")) closeCommentsDrawer();
+    else openCommentsDrawer();
+  }
+
+  function formatRelTime(iso) {
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (diffSec < 45) return "Just now";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return `${Math.floor(diffSec / 86400)}d ago`;
+  }
+
+  function syncCommentsForSlide(clearTransientError = true) {
+    if (clearTransientError && cdLoaded && allComments.length > 0) cdError = "";
+    const slideNum = current + 1;
+    const label = slides[current].dataset.label;
+    const slideComments = allComments.filter(c => c.slide === slideNum);
+
+    cdTitle.textContent = `Slide ${String(slideNum).padStart(2, "0")} · ${label}`;
+    cdFilterSlide.textContent = `This Slide (${slideComments.length})`;
+    cdFilterAll.textContent = `All Slides (${allComments.length})`;
+    cdBadge.textContent = slideComments.length > 0 ? String(slideComments.length) : "";
+    cdText.placeholder = `Leave feedback on Slide ${String(slideNum).padStart(2, "0")}…`;
+
+    const slidesWithComments = new Set(allComments.map(c => c.slide));
+    dotEls.forEach((d, i) => d.classList.toggle("has-comments", slidesWithComments.has(i + 1)));
+
+    renderCommentsList();
+  }
+
+  function renderCommentsList() {
+    cdList.textContent = "";
+    if (cdError) {
+      const errEl = document.createElement("div");
+      errEl.className = "cd-error";
+      errEl.textContent = cdError;
+      cdList.appendChild(errEl);
+    }
+    if (!cdLoaded) {
+      const empty = document.createElement("div");
+      empty.className = "cd-empty";
+      empty.textContent = "Loading comments…";
+      cdList.appendChild(empty);
+      return;
+    }
+
+    const slideNum = current + 1;
+    const items = cdScope === "slide" ? allComments.filter(c => c.slide === slideNum) : allComments;
+    if (items.length === 0) {
+      if (cdError) return;
+      const empty = document.createElement("div");
+      empty.className = "cd-empty";
+      empty.textContent = cdScope === "slide"
+        ? `No comments on Slide ${String(slideNum).padStart(2, "0")} yet. Leave feedback for the team below.`
+        : "No comments yet. Pick any slide and leave the first note below.";
+      cdList.appendChild(empty);
+      return;
+    }
+
+    items.forEach(c => {
+      const card = document.createElement("div");
+      card.className = "cd-item";
+
+      const top = document.createElement("div");
+      top.className = "cd-item-top";
+
+      const authorWrap = document.createElement("div");
+      authorWrap.className = "cd-author-wrap";
+
+      const avatar = document.createElement("span");
+      avatar.className = "cd-avatar";
+      avatar.textContent = c.author.trim().slice(0, 1).toUpperCase();
+
+      const author = document.createElement("span");
+      author.className = "cd-author";
+      author.textContent = c.author;
+
+      authorWrap.append(avatar, author);
+
+      const meta = document.createElement("div");
+      meta.className = "cd-meta";
+
+      if (cdScope === "all") {
+        const jump = document.createElement("button");
+        jump.type = "button";
+        jump.className = "cd-slide-jump";
+        jump.textContent = `S${String(c.slide).padStart(2, "0")}`;
+        jump.addEventListener("click", () => goTo(c.slide - 1));
+        meta.appendChild(jump);
+      }
+
+      const ver = document.createElement("span");
+      ver.textContent = `${c.version.toUpperCase()} · ${formatRelTime(c.createdAt)}`;
+      meta.appendChild(ver);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "cd-del";
+      delBtn.title = "Delete comment";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", () => deleteComment(c.pathname, delBtn));
+      meta.appendChild(delBtn);
+
+      top.append(authorWrap, meta);
+
+      const body = document.createElement("div");
+      body.className = "cd-body";
+      body.textContent = c.text;
+
+      card.append(top, body);
+      cdList.appendChild(card);
+    });
+  }
+
+  async function loadComments() {
+    const seq = ++loadSeq;
+    try {
+      const res = await fetch(`/api/comments?version=${encodeURIComponent(deckVersion)}`, { cache: "no-store" });
+      if (!res.ok) {
+        if (res.status === 404) {
+          throw new Error("Live comments require the Vercel deployment (/api/comments returned 404).");
+        }
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (seq !== loadSeq) return;
+      allComments = data.comments;
+      cdError = "";
+      cdLoaded = true;
+    } catch (err) {
+      if (seq !== loadSeq) return;
+      console.error("Failed to load comments:", err);
+      cdError = `Could not load comments: ${err.message}`;
+      cdLoaded = true;
+    }
+    syncCommentsForSlide(false);
+  }
+
+  async function deleteComment(pathname, btn) {
+    btn.disabled = true;
+    loadSeq += 1;
+    try {
+      const res = await fetch(`/api/comments?pathname=${encodeURIComponent(pathname)}`, { method: "DELETE" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP ${res.status}`);
+      }
+      allComments = allComments.filter(c => c.pathname !== pathname);
+      cdError = "";
+      syncCommentsForSlide(false);
+    } catch (err) {
+      console.error("Failed to delete comment:", err);
+      cdError = `Could not delete comment: ${err.message}`;
+      renderCommentsList();
+    }
+  }
+
+  cdBtn.addEventListener("click", toggleCommentsDrawer);
+  document.getElementById("cd-close").addEventListener("click", closeCommentsDrawer);
+  document.getElementById("cd-refresh").addEventListener("click", loadComments);
+
+  cdFilterSlide.addEventListener("click", () => {
+    cdScope = "slide";
+    cdError = "";
+    cdFilterSlide.classList.add("active");
+    cdFilterAll.classList.remove("active");
+    renderCommentsList();
+  });
+  cdFilterAll.addEventListener("click", () => {
+    cdScope = "all";
+    cdError = "";
+    cdFilterAll.classList.add("active");
+    cdFilterSlide.classList.remove("active");
+    renderCommentsList();
+  });
+
+  cdText.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      cdForm.requestSubmit(cdSubmit);
+    }
+  });
+
+  cdForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (cdSubmit.disabled) return;
+    const author = cdAuthor.value.trim();
+    const text = cdText.value.trim();
+    if (!author || !text) return;
+
+    localStorage.setItem("rokid_slides_author", author);
+    loadSeq += 1;
+    cdSubmit.disabled = true;
+    cdSubmit.textContent = "Posting…";
+    try {
+      const res = await fetch("/api/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ version: deckVersion, slide: current + 1, author, text })
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP ${res.status}`);
+      }
+      const { comment } = await res.json();
+      allComments.push(comment);
+      cdText.value = "";
+      cdError = "";
+      cdLoaded = true;
+      syncCommentsForSlide(false);
+      cdList.scrollTop = cdList.scrollHeight;
+    } catch (err) {
+      console.error("Failed to post comment:", err);
+      cdError = `Failed to post comment: ${err.message}`;
+      renderCommentsList();
+    } finally {
+      cdSubmit.disabled = false;
+      cdSubmit.textContent = "Post Comment";
+    }
+  });
 
   /* ---------- Init ---------- */
   const hashMatch = location.hash.match(/^#slide-(\d+)$/);
   const startIdx = hashMatch ? Math.max(0, Math.min(slides.length - 1, Number(hashMatch[1]) - 1)) : 0;
   current = -1;
   goTo(startIdx, true);
+  loadComments();
 })();
