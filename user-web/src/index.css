@@ -4585,7 +4585,8 @@ img {
   }
 
   .nd-qr-img {
-    width: min(212px, 58vw);
+    width: min(80vw, 54dvh, 100%);
+    image-rendering: pixelated;
   }
 
   .stage-3d-full {
