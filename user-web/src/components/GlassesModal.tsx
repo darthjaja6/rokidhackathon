@@ -12,7 +12,7 @@ interface GlassesModalProps {
   claimTask: BountyTask | null;
   activeTask: BountyTask | null;
   onClose: () => void;
-  onSimulatePair: () => void;
+  onSimulatePair?: () => void;
   onUnpair: () => void;
 }
 
@@ -59,7 +59,7 @@ export function GlassesModal({
     error: string | null;
   }>({ payload: '', dataUrl: '', error: null });
 
-  const isPairedSession = user.glassesPaired && activeTask !== null;
+  const isPairedSession = !claimTask && user.glassesPaired && activeTask !== null;
   const isStandaloneDemo = !bridgeOnline;
 
   let payload = '';
@@ -69,6 +69,9 @@ export function GlassesModal({
     try {
       if (bridgeOnline && claimTask !== null && serverUrl.trim() && claimToken.trim()) {
         payload = encodePairingPayload(serverUrl, claimToken);
+      } else if (isStandaloneDemo && claimTask) {
+        // Dev recognizes the QR locally. A short task ID keeps the modules large on phones.
+        payload = claimTask.id.toUpperCase();
       } else if (isStandaloneDemo) {
         const rawToken = (claimToken || user.pairingToken).trim().toUpperCase();
         if (!rawToken) {
@@ -95,9 +98,11 @@ export function GlassesModal({
     const { groundCss, inkCss } = readDesignTokens();
     QRCode.toDataURL(payload, {
       width: 360,
-      margin: 2,
+      margin: 4,
       errorCorrectionLevel: 'L',
-      color: { dark: groundCss, light: inkCss },
+      color: isStandaloneDemo
+        ? { dark: '#000000', light: '#ffffff' }
+        : { dark: groundCss, light: inkCss },
     })
       .then((url) => {
         if (active) {
@@ -116,7 +121,7 @@ export function GlassesModal({
     return () => {
       active = false;
     };
-  }, [payload]);
+  }, [payload, isStandaloneDemo]);
 
   const qrError = payloadError ?? (renderedQr.payload === payload ? renderedQr.error : null);
   const qrUrl = !qrError && renderedQr.payload === payload ? renderedQr.dataUrl : '';
@@ -194,7 +199,7 @@ export function GlassesModal({
           <>
             <p className="nd-modal-note">
               {claimTask
-                ? `Scan with Rokid Bounty on your glasses to claim ($${claimTask.payout.toFixed(2)} · ${claimTask.duration}) and start recording.`
+                ? `Put on your Rokid glasses, open Rokid Bounty and scan this code to claim the task.`
                 : 'Select any bounty task from the feed or 3D scenes, then scan the QR code with Rokid Glasses.'}
             </p>
 
@@ -226,33 +231,34 @@ export function GlassesModal({
               )}
             </div>
 
-            <div className="nd-device-card">
-              <div>
-                <span className="mono-label soft">WI-FI BRIDGE</span>
-                <strong className="nd-device-id">
-                  {bridgeOnline
-                    ? serverUrl
-                      ? serverUrl.replace(/^https?:\/\//, '')
-                      : 'No LAN IP'
-                    : 'Web Demo · Local Bridge Offline'}
-                </strong>
+            {bridgeOnline && (
+              <div className="nd-device-card">
+                <div>
+                  <span className="mono-label soft">WI-FI BRIDGE</span>
+                  <strong className="nd-device-id">
+                    {serverUrl ? serverUrl.replace(/^https?:\/\//, '') : 'No LAN IP'}
+                  </strong>
+                </div>
+                <span className={`nd-status-badge ${serverUrl ? 'is-live' : ''}`}>
+                  <Wifi size={12} />
+                  <span>{serverUrl ? 'READY' : 'NO WI-FI'}</span>
+                </span>
               </div>
-              <span className={`nd-status-badge ${bridgeOnline && serverUrl ? 'is-live' : ''}`}>
-                <Wifi size={12} />
-                <span>{!bridgeOnline ? 'WEB DEMO' : !serverUrl ? 'NO WI-FI' : 'READY'}</span>
-              </span>
-            </div>
+            )}
 
-            {isStandaloneDemo && (
-              <button
-                type="button"
-                id="simulate-pair-btn"
-                className="btn-voltage full"
-                onClick={onSimulatePair}
-              >
-                <ScanLine size={16} />
-                <span>{claimTask ? 'SIMULATE SCAN & CLAIM TASK' : 'SIMULATE GLASSES QR SCAN'}</span>
-              </button>
+            {isStandaloneDemo && onSimulatePair && (
+              <details>
+                <summary className="mono-label soft">Web simulation</summary>
+                <button
+                  type="button"
+                  id="simulate-pair-btn"
+                  className="btn-voltage full"
+                  onClick={onSimulatePair}
+                >
+                  <ScanLine size={16} />
+                  <span>{claimTask ? 'SIMULATE SCAN & CLAIM TASK' : 'SIMULATE GLASSES QR SCAN'}</span>
+                </button>
+              </details>
             )}
           </>
         )}

@@ -815,30 +815,6 @@ export default function App() {
           showToast(err instanceof Error ? err.message : String(err));
         });
 
-      if (user.glassesPaired && reworkSubmissionId === null) {
-        let lockedPayout = task.payout;
-        updateWorkspace((prev) => {
-          const latestTask = prev.bounties.find((b) => b.id === task.id) ?? task;
-          lockedPayout = latestTask.payout;
-          return {
-            ...prev,
-            retryingSubId: null,
-            user: {
-              ...prev.user,
-              authMode: 'signed_in',
-              activeSceneId: latestTask.sceneId,
-              activeTaskId: latestTask.id,
-              lockedTaskPayout: lockedPayout,
-              targetStepIndices: [0, 1, 2],
-            },
-          };
-        });
-        playTone('claim', soundOn);
-        setActiveTab('status');
-        showToast(`Sent "${task.title}" ($${lockedPayout.toFixed(2)} locked) to Rokid Glasses`);
-        return;
-      }
-
       playTone('tap', soundOn);
       updateWorkspace((prev) => ({
         ...prev,
@@ -1264,6 +1240,8 @@ export default function App() {
       ? bounties.find((b) => b.id === user.activeTaskId) ?? null
       : null;
 
+  // Only a live bridge can confirm a task is already running on the glasses.
+  const liveTaskId = bridgeOnline ? activeTask?.id ?? null : null;
   const isReelTab = activeTab === 'feed';
   const isFullViewportStage =
     activeTab === 'feed' || activeTab === 'scene3d' || activeTab === 'assets';
@@ -1467,7 +1445,7 @@ export default function App() {
             sectors={SCENE_SECTORS}
             bounties={bounties}
             boostedTaskIds={boostedSet}
-            activeTaskId={activeTask?.id ?? null}
+            activeTaskId={liveTaskId}
             isModalOpen={isModalOrSheetOpen}
             onOpenDetails={(task) => {
               playTone('tap', soundOn);
@@ -1488,7 +1466,7 @@ export default function App() {
             bounties={bounties}
             sceneSetups={sceneSetups}
             onUpdateSceneSetups={handleUpdateSceneSetups}
-            activeTaskId={activeTask?.id ?? null}
+            activeTaskId={liveTaskId}
             isPreviewMode={isPreview}
             isModalOpen={isModalOrSheetOpen}
             selectedSceneId={selectedSceneId}
@@ -1522,7 +1500,7 @@ export default function App() {
           <AssetVaultPanel
             sectors={SCENE_SECTORS}
             bounties={bounties}
-            activeTaskId={activeTask?.id ?? null}
+            activeTaskId={liveTaskId}
             onOpenInScene={handleOpenAssetInScene}
             onClaimTask={(task) => {
               playTone('tap', soundOn);
@@ -1568,7 +1546,7 @@ export default function App() {
             detailSheetTask.stationId
           )}
           isPreviewMode={isPreview}
-          isClaimed={activeTask?.id === detailSheetTask.id}
+          isClaimed={liveTaskId === detailSheetTask.id}
           onClose={() => setDetailSheetTaskId(null)}
           onDispatch={handleDispatchTask}
           onGoToStatus={() => switchTab('status')}
@@ -1590,7 +1568,7 @@ export default function App() {
             setPendingReworkSubId(null);
             cancelPendingClaimIfNeeded();
           }}
-          onSimulatePair={handleSimulatePairGlasses}
+          onSimulatePair={pendingPairTask && !pendingReworkSubId ? undefined : handleSimulatePairGlasses}
           onUnpair={() => {
             void handleUnpairGlasses();
           }}
