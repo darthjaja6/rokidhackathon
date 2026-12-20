@@ -85,8 +85,7 @@ export function StatusPanel({
         )}%`
       : '—';
 
-  const latestPaidItem = readyItems[0] ?? null;
-  const livePillAmount = lastRewardBurst ?? latestPaidItem?.payout ?? null;
+  const livePillAmount = lastRewardBurst ?? readyItems[0]?.payout ?? null;
 
   const weekBars = [
     ...PRIOR_WEEK_DAILY_EARNINGS.map((d) => ({ label: d.day, amount: d.amount, isNow: false })),
@@ -209,17 +208,6 @@ export function StatusPanel({
           })}
         </div>
       </div>
-
-      {/* Latest verified payout banner */}
-      {latestPaidItem && (
-        <div className="cs-verified-banner" role="status">
-          <span className="cs-verified-left">
-            <Check size={15} className="cs-verified-check" />
-            <span>Latest clip verified</span>
-          </span>
-          <b className="cs-verified-amt">+${latestPaidItem.payout.toFixed(2)}</b>
-        </div>
-      )}
 
       {/* Active task on glasses / live checking card */}
       {(activeTask || verifyStage !== 'idle') && (

@@ -53,13 +53,14 @@ export function BountyReelFeed({
   );
 
   const visibleBounties = useMemo(() => {
+    const open = bounties.filter((b) => b.slotsLeft > 0 || b.id === activeTaskId);
     const filtered =
-      sceneFilter === 'all' ? bounties : bounties.filter((b) => b.sceneId === sceneFilter);
+      sceneFilter === 'all' ? open : open.filter((b) => b.sceneId === sceneFilter);
     return [...filtered].sort((a, b) => {
       if (b.payout !== a.payout) return b.payout - a.payout;
       return parseInt(a.duration, 10) - parseInt(b.duration, 10);
     });
-  }, [bounties, sceneFilter]);
+  }, [activeTaskId, bounties, sceneFilter]);
 
   const safeActiveIndex =
     visibleBounties.length === 0 ? 0 : Math.min(activeIndex, visibleBounties.length - 1);
@@ -239,11 +240,7 @@ export function BountyReelFeed({
                         }
                       }}
                     >
-                      <div className="cs-reel-pay-row">
-                        <b className="cs-reel-pay">${task.payout.toFixed(2)}</b>
-                        <span className="cs-reel-slots">{task.slotsLeft} spots left</span>
-                      </div>
-
+                      <b className="cs-reel-pay">${task.payout.toFixed(2)}</b>
                       <h2 className="cs-reel-title">{task.title}</h2>
                       <p className="cs-reel-props">{propsLine}</p>
                     </div>

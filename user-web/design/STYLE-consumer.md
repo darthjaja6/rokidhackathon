@@ -14,8 +14,8 @@ Rokid Bounty has two distinct visual surfaces defined in [tokens.css](./spec/tok
 ## Core Surfaces
 
 1. **Login**: Minimal centered light card with a single button: `Login Sample User`.
-2. **Feed**: Vertical snap-scroll task cards with rounded corners, frosted pill badges, price in emerald, and bottom `Steps` / `Claim on Glasses` actions.
-3. **Status**: Dark slate-to-emerald `Total Earned` wallet hero card with `Cash Out`, two-up `Paid Clips` and `Avg Quality` percentage cards, `This Week` 7-bar earnings chart (`M`–`S`–`Now`), soft emerald verification banner, active glasses task card, and compact clip payout rows.
+2. **Feed**: Vertical snap-scroll task cards with rounded corners, frosted pill badges, price in emerald, and bottom `Steps` / `Claim on Glasses` actions; `Steps` opens a bottom sheet with everyday item chips, 3 simple steps, and `How quality is checked` checkpoints.
+3. **Status**: Dark slate-to-emerald `Total Earned` wallet hero card with `Cash Out`, two-up `Paid Clips` and `Avg Quality` percentage cards, `This Week` 7-bar earnings chart (`M`–`S`–`Now`), active glasses task card, and compact clip payout rows.
 4. **Ranks**: Clean example video clip alongside weekly top earners with progress bars.
 5. **Scenes**: Interactive 3D rooms and equipment switcher with properly lit CAD models using `--studio-key` and `--studio-rim` instead of text ink color.
 

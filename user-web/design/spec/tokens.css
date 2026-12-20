@@ -20,7 +20,7 @@
   /* semantic money & status defaults */
   --money: #34d399;  /* Accessible positive earnings text and badges */
   --money-bright: #10b981;  /* Graphical chart bars and active status dots */
-  --money-soft: rgba(16, 185, 129, 0.14);  /* Soft emerald pill/banner background */
+  --money-soft: rgba(16, 185, 129, 0.14);  /* Soft emerald pill and quality-check fill */
   --money-border: rgba(52, 211, 153, 0.35);  /* Emerald tint border */
   --money-on-dark: #34d399;  /* Emerald text over dark wallet or video scrims */
   --on-money: #ffffff;  /* Text on solid --money action buttons */
@@ -154,8 +154,8 @@
 
   --money: #047857;  /* Accessible emerald money text and Cash Out button fill */
   --money-bright: #10b981;  /* Bright emerald bar fill for Now and live dot */
-  --money-soft: #ecfdf5;  /* Soft emerald verified banner and linked pill fill */
-  --money-border: #a7f3d0;  /* Soft emerald banner border */
+  --money-soft: #ecfdf5;  /* Soft emerald quality-check and linked pill fill */
+  --money-border: #a7f3d0;  /* Soft emerald card and pill border */
   --money-on-dark: #34d399;  /* Emerald text over dark wallet and video overlays */
   --on-money: #ffffff;  /* White text on --money buttons */
   --warn: #b45309;  /* Accessible amber text for redo status */
