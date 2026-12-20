@@ -6,7 +6,6 @@ import type { BountyTask, SceneId } from '../types';
 interface TaskDetailSheetProps {
   task: BountyTask;
   stationLabel: string;
-  isPreviewMode: boolean;
   isClaimed: boolean;
   onClose: () => void;
   onDispatch: (task: BountyTask) => void;
@@ -17,7 +16,6 @@ interface TaskDetailSheetProps {
 export function TaskDetailSheet({
   task,
   stationLabel,
-  isPreviewMode,
   isClaimed,
   onClose,
   onDispatch,
@@ -33,22 +31,22 @@ export function TaskDetailSheet({
   }, [onClose]);
 
   return (
-    <div className="nd-sheet-backdrop" onClick={onClose}>
+    <div className="cs-sheet-backdrop" onClick={onClose}>
       <div
-        className="nd-sheet"
+        className="cs-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="detail-sheet-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="nd-sheet-grab" aria-hidden="true" />
+        <div className="cs-sheet-grab" aria-hidden="true" />
 
-        <div className="nd-modal-top">
+        <div className="cs-modal-top">
           <div>
-            <span className="mono-label soft">
-              {stationLabel} · {task.duration} · {task.slotsLeft} SLOTS
+            <span className="cs-meta-text">
+              {stationLabel} · {task.duration} · {task.slotsLeft} spots left
             </span>
-            <h2 id="detail-sheet-title" className="nd-modal-title">
+            <h2 id="detail-sheet-title" className="cs-modal-title">
               {task.title}
             </h2>
           </div>
@@ -56,100 +54,83 @@ export function TaskDetailSheet({
           <button
             type="button"
             id="close-detail-sheet-btn"
-            className="icon-sq-btn sm"
+            className="cs-icon-btn"
             onClick={onClose}
             aria-label="Close details"
           >
-            <X size={15} />
+            <X size={16} />
           </button>
         </div>
 
-        <div className="nd-sheet-body">
-          <div className="nd-sheet-payout-bar">
-            <div>
-              <span className="mono-label soft">LOCKED PAYOUT</span>
-              <b className="nd-sheet-payout-val">${task.payout.toFixed(2)}</b>
-            </div>
-            <span className="mono-label soft">109° POV · HANDS IN FRAME · 100HZ IMU</span>
+        <div className="cs-sheet-body">
+          <div className="cs-sheet-pay-row">
+            <span className="cs-meta-text">You earn</span>
+            <b className="cs-sheet-pay-val">${task.payout.toFixed(2)}</b>
           </div>
 
-          <div className="nd-sheet-section">
-            <span className="mono-label soft">REQUIRED SETUP PROPS</span>
-            <div className="setup-props-wrap">
+          <div className="cs-sheet-section">
+            <h3 className="cs-section-label">What you need</h3>
+            <div className="cs-chip-row">
               {task.requiredProps.map((prop) => (
-                <span key={prop} className="setup-prop-chip">
+                <span key={prop} className="cs-soft-pill">
                   {prop}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="nd-sheet-section">
-            <span className="mono-label soft">ROKID GLASSES HUD STEPS</span>
-            <div className="drawer-steps">
+          <div className="cs-sheet-section">
+            <h3 className="cs-section-label">3 simple steps</h3>
+            <div className="cs-step-list">
               {task.hudSteps.map((raw) => {
                 const { num, text } = splitHudStep(raw);
                 return (
-                  <div key={raw} className="drawer-step-row">
-                    <span className="nd-idx is-accent">{num}</span>
+                  <div key={raw} className="cs-step-row">
+                    <span className="cs-step-num">{Number(num)}</span>
                     <span>{text}</span>
                   </div>
                 );
               })}
             </div>
           </div>
-
-          <div className="nd-sheet-section">
-            <span className="mono-label soft">AUTO-QC PASS GATES</span>
-            <div className="nd-sheet-checks">
-              {task.evalSpec.passChecks.map((label) => (
-                <div key={label} className="nd-sheet-check-row">
-                  <Check size={13} />
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
-        <div className="nd-sheet-actions">
+        <div className="cs-sheet-actions">
           <button
             type="button"
             id="sheet-jump-scene3d-btn"
-            className="btn-outline-sharp"
+            className="cs-btn-secondary"
             onClick={() => onJumpToScene(task.sceneId, task.stationId, task.id)}
           >
             <Cuboid size={15} />
-            <span>3D SCENE</span>
+            <span>3D Room</span>
           </button>
 
           {isClaimed ? (
             <button
               type="button"
               id="confirm-send-glasses-btn"
-              className="btn-outline-sharp nd-sheet-primary"
+              className="cs-btn-secondary cs-sheet-primary"
               onClick={() => {
                 onClose();
                 onGoToStatus();
               }}
             >
               <Check size={15} />
-              <span>ON GLASSES</span>
+              <span>On Glasses</span>
             </button>
           ) : (
             <button
               type="button"
               id="confirm-send-glasses-btn"
-              className="btn-voltage nd-sheet-primary"
+              className="cs-btn-primary cs-sheet-primary"
               disabled={task.slotsLeft === 0}
               onClick={() => onDispatch(task)}
             >
               <span>
                 {task.slotsLeft === 0
-                  ? 'SOLD OUT'
-                  : isPreviewMode
-                    ? 'SIGN IN & CLAIM'
-                    : `CLAIM · $${task.payout.toFixed(2)}`}
+                  ? 'Full'
+                  : `Claim · $${task.payout.toFixed(2)}`}
               </span>
               {task.slotsLeft > 0 && <ArrowRight size={16} />}
             </button>

@@ -1,23 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUpRight,
+  ArrowRight,
   Check,
   ChevronDown,
   ChevronUp,
-  Cuboid,
-  Layers,
 } from 'lucide-react';
 import { lookupStation } from '../data/mockData';
 import type { BountyTask, SceneId, SceneSector } from '../types';
 
 const SHORT_SECTOR_LABELS: Record<SceneId, string> = {
-  home: 'KITCHEN',
-  dining: 'DINING',
-  retail: 'RETAIL',
-  factory: 'FACTORY',
-  warehouse: 'WAREHOUSE',
-  wetlab: 'WETLAB',
+  home: 'Kitchen',
+  dining: 'Dining',
+  retail: 'Retail',
+  factory: 'Factory',
+  warehouse: 'Warehouse',
+  wetlab: 'Wet Lab',
 };
 
 interface BountyReelFeedProps {
@@ -28,7 +25,6 @@ interface BountyReelFeedProps {
   isModalOpen: boolean;
   onOpenDetails: (task: BountyTask) => void;
   onQuickClaim: (task: BountyTask) => void;
-  onJumpToScene: (sceneId: SceneId, stationId: string, taskId: string) => void;
   onGoToStatus: () => void;
   onTapSound: () => void;
 }
@@ -41,7 +37,6 @@ export function BountyReelFeed({
   isModalOpen,
   onOpenDetails,
   onQuickClaim,
-  onJumpToScene,
   onGoToStatus,
   onTapSound,
 }: BountyReelFeedProps) {
@@ -150,262 +145,181 @@ export function BountyReelFeed({
   }
 
   return (
-    <section className="nd-reel-stage" aria-label="Short-Video Task Feed">
-      <div className="nd-reel-hud-top">
-        <div className="nd-reel-filters" role="tablist" aria-label="Filter Bounties by Scene">
+    <section className="cs-reel-stage" aria-label="Task Feed">
+      <div className="cs-reel-filters" role="tablist" aria-label="Filter tasks by room">
+        <button
+          type="button"
+          role="tab"
+          id="reel-scene-all"
+          aria-selected={sceneFilter === 'all'}
+          className={`cs-filter-pill ${sceneFilter === 'all' ? 'is-on' : ''}`}
+          onClick={() => handleChangeFilter('all')}
+        >
+          All
+        </button>
+
+        {activeSectors.map((sec) => (
           <button
+            key={sec.id}
             type="button"
             role="tab"
-            id="reel-scene-all"
-            aria-selected={sceneFilter === 'all'}
-            className={`nd-reel-filter-pill ${sceneFilter === 'all' ? 'is-on' : ''}`}
-            onClick={() => handleChangeFilter('all')}
+            id={`reel-scene-${sec.id}`}
+            aria-selected={sceneFilter === sec.id}
+            className={`cs-filter-pill ${sceneFilter === sec.id ? 'is-on' : ''}`}
+            onClick={() => handleChangeFilter(sec.id)}
           >
-            ALL
+            {SHORT_SECTOR_LABELS[sec.id]}
           </button>
+        ))}
+      </div>
 
-          {activeSectors.map((sec) => {
-            const label = SHORT_SECTOR_LABELS[sec.id];
+      <div className="cs-reel-body">
+        <div ref={trackRef} className="cs-reel-track" tabIndex={0} aria-label="Vertical task feed">
+          {visibleBounties.map((task, idx) => {
+            const isActive = idx === safeActiveIndex;
+            const isClaimed = task.id === activeTaskId;
+            const isBoosted = boostedTaskIds.has(task.id);
+            const { sector } = lookupStation(sectors, task.sceneId, task.stationId);
+            const propsLine = task.requiredProps.slice(0, 3).join(' · ');
+
             return (
-              <button
-                key={sec.id}
-                type="button"
-                role="tab"
-                id={`reel-scene-${sec.id}`}
-                aria-selected={sceneFilter === sec.id}
-                className={`nd-reel-filter-pill ${sceneFilter === sec.id ? 'is-on' : ''}`}
-                onClick={() => handleChangeFilter(sec.id)}
+              <article
+                key={task.id}
+                ref={(el) => {
+                  slideRefs.current[idx] = el;
+                }}
+                data-slide-index={idx}
+                id={`bounty-slide-${task.id}`}
+                className={`cs-reel-slide ${isActive ? 'is-active' : ''}`}
               >
-                {label}
-              </button>
+                <div className="cs-reel-card">
+                  {task.previewVideoUrl ? (
+                    <video
+                      ref={(el) => {
+                        videoRefs.current[idx] = el;
+                      }}
+                      src={task.previewVideoUrl}
+                      poster={task.thumbnail}
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="cs-reel-media"
+                    />
+                  ) : (
+                    <img
+                      src={task.thumbnail}
+                      alt={task.title}
+                      loading={idx <= 2 ? 'eager' : 'lazy'}
+                      className="cs-reel-media"
+                    />
+                  )}
+
+                  <div className="cs-reel-scrim" aria-hidden="true" />
+
+                  <div className="cs-reel-top-pills">
+                    <span className="cs-frosted-pill">{sector.name}</span>
+                    <div className="cs-reel-top-right">
+                      {isBoosted && <span className="cs-frosted-pill is-money">Bonus</span>}
+                      <span className="cs-frosted-pill">{task.duration}</span>
+                    </div>
+                  </div>
+
+                  <div className="cs-reel-overlay">
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      id={`reel-expand-area-${task.id}`}
+                      className="cs-reel-summary"
+                      onClick={() => onOpenDetails(task)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onOpenDetails(task);
+                        }
+                      }}
+                    >
+                      <div className="cs-reel-pay-row">
+                        <b className="cs-reel-pay">${task.payout.toFixed(2)}</b>
+                        <span className="cs-reel-slots">{task.slotsLeft} spots left</span>
+                      </div>
+
+                      <h2 className="cs-reel-title">{task.title}</h2>
+                      <p className="cs-reel-props">{propsLine}</p>
+                    </div>
+
+                    <div className="cs-reel-cta-row">
+                      <button
+                        type="button"
+                        id={`reel-details-btn-${task.id}`}
+                        className="cs-frosted-btn"
+                        onClick={() => onOpenDetails(task)}
+                      >
+                        Steps
+                      </button>
+
+                      {isClaimed ? (
+                        <button
+                          type="button"
+                          id={`active-bounty-btn-${task.id}`}
+                          className="cs-btn-money cs-reel-claim-btn"
+                          onClick={onGoToStatus}
+                        >
+                          <Check size={15} />
+                          <span>On Glasses</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          id={`claim-bounty-btn-${task.id}`}
+                          className="cs-btn-primary cs-reel-claim-btn"
+                          disabled={task.slotsLeft === 0}
+                          onClick={() => onQuickClaim(task)}
+                        >
+                          <span>{task.slotsLeft === 0 ? 'Full' : 'Claim on Glasses'}</span>
+                          {task.slotsLeft > 0 && <ArrowRight size={15} />}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
             );
           })}
         </div>
 
-        <div className="nd-reel-counter" aria-live="polite">
-          <span>{String(safeActiveIndex + 1).padStart(2, '0')}</span>
-          <span className="nd-reel-counter-sep">/</span>
-          <span>{String(visibleBounties.length).padStart(2, '0')}</span>
-        </div>
-      </div>
-
-      <div ref={trackRef} className="nd-reel-track" tabIndex={0} aria-label="Vertical Task Stream">
-        {visibleBounties.map((task, idx) => {
-          const isActive = idx === safeActiveIndex;
-          const isClaimed = task.id === activeTaskId;
-          const isBoosted = boostedTaskIds.has(task.id);
-          const { sector } = lookupStation(sectors, task.sceneId, task.stationId);
-          const shortSector = SHORT_SECTOR_LABELS[sector.id];
-          const previewProps = task.requiredProps.slice(0, 2);
-          const remainingPropsCount = Math.max(0, task.requiredProps.length - previewProps.length);
-
-          return (
-            <article
-              key={task.id}
-              ref={(el) => {
-                slideRefs.current[idx] = el;
+        {visibleBounties.length > 1 && (
+          <aside className="cs-reel-desktop-nav" aria-label="Task navigation">
+            <button
+              type="button"
+              id="reel-prev-btn"
+              className="cs-icon-btn"
+              disabled={safeActiveIndex === 0}
+              onClick={() => {
+                onTapSound();
+                scrollToSlide(Math.max(0, safeActiveIndex - 1));
               }}
-              data-slide-index={idx}
-              id={`bounty-slide-${task.id}`}
-              className={`nd-reel-slide ${isActive ? 'is-active' : ''}`}
+              aria-label="Previous task"
             >
-              <div className="nd-reel-card">
-                {task.previewVideoUrl ? (
-                  <video
-                    ref={(el) => {
-                      videoRefs.current[idx] = el;
-                    }}
-                    src={task.previewVideoUrl}
-                    poster={task.thumbnail}
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    className="nd-reel-media"
-                  />
-                ) : (
-                  <img
-                    src={task.thumbnail}
-                    alt={task.title}
-                    loading={idx <= 2 ? 'eager' : 'lazy'}
-                    className="nd-reel-media"
-                  />
-                )}
+              <ChevronUp size={18} />
+            </button>
 
-                <div className="nd-reel-scrim" aria-hidden="true" />
-                <div className="nd-reel-ticks" aria-hidden="true">
-                  <span className="rt tl" />
-                  <span className="rt tr" />
-                  <span className="rt bl" />
-                  <span className="rt br" />
-                </div>
-
-                <div className="nd-reel-rail">
-                  <button
-                    type="button"
-                    id={`rail-details-btn-${task.id}`}
-                    className="nd-reel-rail-btn"
-                    onClick={() => onOpenDetails(task)}
-                    aria-label={`Inspect details and steps for ${task.title}`}
-                  >
-                    <Layers size={16} />
-                    <span>STEPS</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    id={`rail-scene3d-btn-${task.id}`}
-                    className="nd-reel-rail-btn"
-                    onClick={() => onJumpToScene(task.sceneId, task.stationId, task.id)}
-                    aria-label={`Open ${task.title} in 3D Scene`}
-                  >
-                    <Cuboid size={16} />
-                    <span>3D</span>
-                  </button>
-                </div>
-
-                <div className="nd-reel-overlay">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    id={`reel-expand-area-${task.id}`}
-                    className="nd-reel-summary"
-                    onClick={() => onOpenDetails(task)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onOpenDetails(task);
-                      }
-                    }}
-                  >
-                    <div className="nd-reel-meta-row">
-                      <div className="nd-reel-badge-pair">
-                        <span className="nd-reel-scene-tag">
-                          <i className="mark-sq sm" />
-                          <span>
-                            {shortSector} · {task.duration.toUpperCase()}
-                          </span>
-                        </span>
-                        {isBoosted && <span className="nd-reel-boost-tag">BOOSTED</span>}
-                        {isClaimed && <span className="nd-reel-claimed-tag">ON GLASSES</span>}
-                      </div>
-
-                      <b className="nd-reel-payout">${task.payout.toFixed(2)}</b>
-                    </div>
-
-                    <h2 className="nd-reel-title">{task.title}</h2>
-
-                    <div className="nd-reel-glimpse">
-                      <div className="nd-reel-props-inline">
-                        {previewProps.map((prop) => (
-                          <span key={prop} className="nd-reel-prop-pill">
-                            {prop}
-                          </span>
-                        ))}
-                        {remainingPropsCount > 0 && (
-                          <span className="nd-reel-prop-pill">+{remainingPropsCount}</span>
-                        )}
-                      </div>
-
-                      <span className="nd-reel-detail-cue">
-                        <span>{task.slotsLeft} SLOTS · DETAILS</span>
-                        <ArrowUpRight size={12} />
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="nd-reel-cta-row">
-                    <button
-                      type="button"
-                      id={`reel-details-btn-${task.id}`}
-                      className="btn-outline-sharp nd-reel-details-btn"
-                      onClick={() => onOpenDetails(task)}
-                    >
-                      DETAILS
-                    </button>
-
-                    {isClaimed ? (
-                      <button
-                        type="button"
-                        id={`active-bounty-btn-${task.id}`}
-                        className="btn-outline-sharp nd-reel-claim-btn"
-                        onClick={onGoToStatus}
-                      >
-                        <Check size={15} />
-                        <span>ON GLASSES</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        id={`claim-bounty-btn-${task.id}`}
-                        className="btn-voltage nd-reel-claim-btn"
-                        disabled={task.slotsLeft === 0}
-                        onClick={() => onQuickClaim(task)}
-                      >
-                        {task.slotsLeft === 0 ? 'SOLD OUT' : 'CLAIM ON GLASSES'}
-                      </button>
-                    )}
-                  </div>
-
-                  {idx === 0 && visibleBounties.length > 1 && (
-                    <div className="nd-reel-swipe-hint">
-                      <ArrowDown size={11} />
-                      <span>SWIPE FOR NEXT TASK</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </article>
-          );
-        })}
+            <button
+              type="button"
+              id="reel-next-btn"
+              className="cs-icon-btn"
+              disabled={safeActiveIndex >= visibleBounties.length - 1}
+              onClick={() => {
+                onTapSound();
+                scrollToSlide(Math.min(visibleBounties.length - 1, safeActiveIndex + 1));
+              }}
+              aria-label="Next task"
+            >
+              <ChevronDown size={18} />
+            </button>
+          </aside>
+        )}
       </div>
-
-      {visibleBounties.length > 1 && (
-        <aside className="nd-reel-desktop-nav" aria-label="Slide Navigation">
-          <button
-            type="button"
-            id="reel-prev-btn"
-            className="icon-sq-btn sm"
-            disabled={safeActiveIndex === 0}
-            onClick={() => {
-              onTapSound();
-              scrollToSlide(Math.max(0, safeActiveIndex - 1));
-            }}
-            aria-label="Previous task"
-          >
-            <ChevronUp size={15} />
-          </button>
-
-          <div className="nd-reel-dots" role="tablist" aria-label="Task position">
-            {visibleBounties.map((task, idx) => (
-              <button
-                key={task.id}
-                type="button"
-                className={`nd-reel-dot ${idx === safeActiveIndex ? 'is-on' : ''}`}
-                onClick={() => {
-                  onTapSound();
-                  scrollToSlide(idx);
-                }}
-                aria-label={`Jump to ${task.title}`}
-              />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            id="reel-next-btn"
-            className="icon-sq-btn sm"
-            disabled={safeActiveIndex >= visibleBounties.length - 1}
-            onClick={() => {
-              onTapSound();
-              scrollToSlide(Math.min(visibleBounties.length - 1, safeActiveIndex + 1));
-            }}
-            aria-label="Next task"
-          >
-            <ChevronDown size={15} />
-          </button>
-        </aside>
-      )}
     </section>
   );
 }
