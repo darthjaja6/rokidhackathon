@@ -2,12 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Box,
-  Glasses,
   LogOut,
   PlaySquare,
   Trophy,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import {
   cancelTaskClaimOnBridge,
@@ -1294,25 +1291,23 @@ export default function App() {
           </nav>
 
           <div className="cs-topbar-right">
-            <button
-              type="button"
-              id="header-glasses-btn"
-              className={`cs-glass-pill ${user.glassesPaired ? 'is-linked' : ''}`}
-              onClick={() => {
-                playTone('tap', soundOn);
-                setPendingPairTaskId(null);
-                setPendingReworkSubId(null);
-                setGlassesModalOpen(true);
-              }}
-              title="Link Rokid Glasses"
-            >
-              {user.glassesPaired ? (
+            {activeTask !== null && (
+              <button
+                type="button"
+                id="header-glasses-btn"
+                className="cs-glass-pill"
+                onClick={() => {
+                  playTone('tap', soundOn);
+                  setPendingPairTaskId(null);
+                  setPendingReworkSubId(null);
+                  setGlassesModalOpen(true);
+                }}
+                title="Active task on Rokid Glasses"
+              >
                 <i className="cs-live-dot" />
-              ) : (
-                <Glasses size={14} aria-hidden="true" />
-              )}
-              <span>{user.glassesPaired ? 'Glass Linked' : 'Link Glasses'}</span>
-            </button>
+                <span>Glass Linked</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -1322,16 +1317,6 @@ export default function App() {
               title="View earnings"
             >
               ${rollingHeaderBalance.toFixed(2)}
-            </button>
-
-            <button
-              type="button"
-              id="toggle-sound-btn"
-              className="cs-icon-btn sm"
-              onClick={() => setSoundOn((prev) => !prev)}
-              aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-            >
-              {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
             </button>
 
             <button

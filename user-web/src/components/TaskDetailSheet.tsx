@@ -44,7 +44,7 @@ export function TaskDetailSheet({
         <div className="cs-modal-top">
           <div>
             <span className="cs-meta-text">
-              {stationLabel} · {task.duration} · {task.slotsLeft} spots left
+              {stationLabel} · {task.duration}
             </span>
             <h2 id="detail-sheet-title" className="cs-modal-title">
               {task.title}
@@ -91,6 +91,22 @@ export function TaskDetailSheet({
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          <div className="cs-sheet-section">
+            <h3 className="cs-section-label">How quality is checked</h3>
+            <div className="cs-quality-list">
+              <div className="cs-quality-row">
+                <Check size={14} className="cs-quality-icon" aria-hidden="true" />
+                <span>Keep both hands and items clearly inside the camera view</span>
+              </div>
+              {task.evalSpec.passChecks.map((raw) => (
+                <div key={raw} className="cs-quality-row">
+                  <Check size={14} className="cs-quality-icon" aria-hidden="true" />
+                  <span>{splitHudStep(raw).text}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

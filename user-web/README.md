@@ -14,8 +14,8 @@ When running locally with hardware (`npm run bridge` + `rokid-glasses-app/`), Ro
 
 ### 1. Contributor App (`/`)
 Minimal light mobile-first interface built around a single `Login Sample User` entry screen and 4 primary tabs (`feed`, `status`, `leaderboard`, `scene3d`):
-- **Task Feed (`Feed`)**: Vertical snap-scroll task stream (`1` task per viewport) with rounded media cards, room filter pills, emerald payout display, slide-up `Steps` sheet, and one-tap Rokid Glasses QR claim.
-- **Earnings & Active Task (`Status`)**: Dark slate-to-emerald `Total Earned` wallet hero card with `Cash Out` button, 2-up `Paid Clips` and `Avg Quality` cards, `This Week` 7-bar earnings chart, verified clip banner, active glasses session card, and step-level partial redo.
+- **Task Feed (`Feed`)**: Vertical snap-scroll task stream (`1` task per viewport) with rounded media cards, room filter pills, emerald payout display, slide-up `Steps` sheet (with required items, 3 plain-English steps, and `How quality is checked` criteria), and one-tap Rokid Glasses QR claim.
+- **Earnings & Active Task (`Status`)**: Dark slate-to-emerald `Total Earned` wallet hero card with `Cash Out` button, 2-up `Paid Clips` and `Avg Quality` cards, `This Week` 7-bar earnings chart, active glasses session card, and step-level partial redo.
 - **Weekly Ranks (`Ranks`)**: Room-filtered top example clip video alongside top weekly earners and progress bars.
 - **3D Rooms & Equipment (`Scenes`)**: Toggle between `3D Rooms` (interactive Three.js PBR rooms with counter-photo prop matching) and `Equipment` (3D CAD turntable inspector).
 - **Hidden AR Through-the-Lens Monitor (`Shift+D`)**: Live waveguide HUD + camera preview dock with one-click macOS `arMp4Writer.swift` clip recording when the LAN bridge is running.
