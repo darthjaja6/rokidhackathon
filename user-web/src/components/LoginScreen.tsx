@@ -1,81 +1,42 @@
 import { ArrowRight } from 'lucide-react';
 
 interface LoginScreenProps {
-  bountyCount: number;
-  sceneCount: number;
   onSignIn: () => void;
-  onPreview: () => void;
 }
 
-export function LoginScreen({
-  bountyCount,
-  sceneCount,
-  onSignIn,
-  onPreview,
-}: LoginScreenProps) {
+export function LoginScreen({ onSignIn }: LoginScreenProps) {
   return (
-    <main className="nd-login-screen">
-      <div className="nd-login-bg" aria-hidden="true">
-        <img src="/scenes/night-deck/hero.jpg" alt="" />
-        <div className="nd-login-scrim" />
-      </div>
-
-      <header className="nd-login-top">
-        <div className="nd-wordmark">ROKID // BOUNTY</div>
-      </header>
-
-      <section className="nd-login-left" aria-labelledby="nd-login-heading">
-        <div className="eyebrow-row">
-          <i className="mark-sq" />
-          <span className="mono-label">
-            {sceneCount} ACTIVE SCENES · {bountyCount} OPEN BOUNTIES
-          </span>
+    <main className="cs-login-page">
+      <div className="cs-login-card" aria-labelledby="cs-login-heading">
+        <div className="cs-brand-mark" aria-hidden="true">
+          R
         </div>
+        <div className="cs-login-brand">Rokid Bounty</div>
 
-        <h1 id="nd-login-heading" className="nd-login-headline">
-          Turn everyday tasks into robot data.
+        <h1 id="cs-login-heading" className="cs-login-title">
+          Earn daily cash with simple tasks
         </h1>
 
-        <p className="nd-login-sub">
-          Pick a 3D workstation, follow three hands-free prompts on Rokid Glasses, and earn instant
-          payouts per clip.
+        <p className="cs-login-sub">
+          Record short clips with Rokid Glasses. Get paid the same day.
         </p>
 
-        <div className="nd-login-flow" aria-label="How it works">
-          <span>
-            <b className="nd-idx is-accent">01</b> PICK SCENE
-          </span>
-          <span className="nd-flow-sep">→</span>
-          <span>
-            <b className="nd-idx">02</b> RECORD POV
-          </span>
-          <span className="nd-flow-sep">→</span>
-          <span>
-            <b className="nd-idx">03</b> GET PAID
-          </span>
+        <div className="cs-login-pills" aria-label="Highlights">
+          <span className="cs-login-pill">$4.60–$8.50 / clip</span>
+          <span className="cs-login-pill">30–60 sec</span>
+          <span className="cs-login-pill is-money">Same-day pay</span>
         </div>
 
-        <div className="nd-login-actions">
-          <button
-            type="button"
-            id="login-google-btn"
-            className="btn-voltage lg"
-            onClick={onSignIn}
-          >
-            <span>CONTINUE WITH GOOGLE</span>
-          </button>
-
-          <button
-            type="button"
-            id="login-preview-btn"
-            className="nd-text-cta"
-            onClick={onPreview}
-          >
-            <span>Preview {bountyCount} open bounties</span>
-            <ArrowRight size={16} />
-          </button>
-        </div>
-      </section>
+        <button
+          type="button"
+          id="login-sample-user-btn"
+          className="cs-btn-primary cs-btn-lg full"
+          onClick={onSignIn}
+        >
+          <span>Login Sample User</span>
+          <ArrowRight size={18} />
+        </button>
+      </div>
     </main>
   );
 }

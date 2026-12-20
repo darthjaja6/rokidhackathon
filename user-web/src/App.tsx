@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
+  Box,
   Glasses,
-  Menu,
+  LogOut,
+  PlaySquare,
+  Trophy,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -103,6 +107,7 @@ export default function App() {
     isAdminPath(window.location.pathname)
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>('feed');
+  const [scenesSubView, setScenesSubView] = useState<'rooms' | 'equipment'>('rooms');
   const [selectedSceneId, setSelectedSceneId] = useState<SceneId | null>(null);
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -124,7 +129,14 @@ export default function App() {
 
   const [soundOn, setSoundOn] = useState<boolean>(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [cashedOutTotal, setCashedOutTotal] = useState<number>(0);
   const [resetNonce, setResetNonce] = useState<number>(0);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.surface = isAdminRoute ? 'admin' : 'consumer';
+    const ground = window.getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+    document.querySelector('meta[name="theme-color"]')!.setAttribute('content', ground);
+  }, [isAdminRoute]);
 
   function resetLocalUiAndTimers() {
     verifyTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -140,6 +152,7 @@ export default function App() {
     videoBlobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     videoBlobUrlsRef.current.length = 0;
     setLastRewardBurst(null);
+    setCashedOutTotal(0);
     setDetailSheetTaskId(null);
     setGlassesModalOpen(false);
     setPendingPairTaskId(null);
@@ -149,6 +162,7 @@ export default function App() {
     setSelectedStationId(null);
     setSelectedTaskId(null);
     setSceneDrawerOpen(true);
+    setScenesSubView('rooms');
     setActiveTab('feed');
     setResetNonce((n) => n + 1);
   }
@@ -307,7 +321,7 @@ export default function App() {
           setPreparedClaimToken('');
           pendingClaimRef.current = { taskId: null, reworkSubmissionId: null };
 
-          let pairedTitle = 'Task claimed on Rokid Glasses';
+          let pairedTitle = 'Task sent to Rokid Glasses';
           updateWorkspace((prev) => {
             const activeItem = prev.bounties.find((b) => b.id === ev.activeTaskId) ?? null;
             const reworkSub = ev.reworkSubmissionId
@@ -323,15 +337,14 @@ export default function App() {
                 : null;
             if (activeItem) {
               pairedTitle = ev.reworkSubmissionId
-                ? `Rework (${formatStepRangeLabel(targetSteps)}) sent to ${ev.deviceLabel}`
-                : `Claimed "${activeItem.title}" on ${ev.deviceLabel}`;
+                ? `Redo (${formatStepRangeLabel(targetSteps)}) sent to ${ev.deviceLabel}`
+                : `Sent "${activeItem.title}" to ${ev.deviceLabel}`;
             }
             return {
               ...prev,
               retryingSubId: ev.reworkSubmissionId,
               user: {
                 ...prev.user,
-                authMode: prev.user.authMode === 'signed_out' ? 'signed_out' : 'signed_in',
                 glassesPaired: true,
                 glassesDevice: ev.deviceLabel,
                 activeSceneId: activeItem?.sceneId ?? prev.user.activeSceneId,
@@ -416,21 +429,16 @@ export default function App() {
                     (item) => item.id !== ev.replacedReworkId && item.id !== ev.submissionId
                   ),
                 ],
-                user:
-                  prev.user.authMode === 'preview'
-                    ? { ...prev.user, authMode: 'signed_in' }
-                    : prev.user,
               };
             }
             if (ev.stage === 'steps') {
-              const stepNote = ev.hasImuStream
-                ? 'Evaluating task action steps & 100Hz IMU telemetry…'
-                : 'Evaluating task action steps…';
               return {
                 ...prev,
                 verifyStage: 'steps',
                 submissions: prev.submissions.map((item) =>
-                  item.id === ev.submissionId ? { ...item, note: stepNote } : item
+                  item.id === ev.submissionId
+                    ? { ...item, note: 'Checking action steps…' }
+                    : item
                 ),
               };
             }
@@ -485,14 +493,10 @@ export default function App() {
           if (ev.verdict.passed) {
             playTone('reward', soundOnRef.current);
             setLastRewardBurst(ev.verdict.payout);
-            showToast(
-              `${ev.verdict.score}/100 · Task paid! +$${ev.verdict.payout.toFixed(2)} settled`
-            );
+            showToast(`Verified! +$${ev.verdict.payout.toFixed(2)} added to wallet`);
           } else {
             playTone('error', soundOnRef.current);
-            showToast(
-              `${ev.verdict.score}/100 · Needs rework — tap touchpad on glasses to retry`
-            );
+            showToast('Almost there — tap glasses to redo the missed steps');
           }
 
           if (stageResetTimerRef.current !== null) {
@@ -615,7 +619,6 @@ export default function App() {
     .filter((s) => s.dataStatus === 'READY')
     .reduce((sum, item) => sum + item.payout, 0);
   const rollingHeaderBalance = useAnimatedNumber(totalEarned);
-  const activeSceneCount = SCENE_SECTORS.filter((s) => s.status === 'ACTIVE').length;
 
   async function handleToggleBoostTask(taskId: string) {
     const target = bounties.find((b) => b.id === taskId);
@@ -712,11 +715,6 @@ export default function App() {
   }
 
   function switchTab(next: ActiveTab) {
-    if (user.authMode === 'preview' && next === 'status') {
-      playTone('tap', soundOn);
-      showToast('Sign in with Google to view your task status');
-      return;
-    }
     playTone('tap', soundOn);
     setActiveTab(next);
   }
@@ -747,6 +745,7 @@ export default function App() {
     lookupStation(SCENE_SECTORS, sceneId, stationId);
     playTone('tap', soundOn);
     setDetailSheetTaskId(null);
+    setScenesSubView('rooms');
     setActiveTab('scene3d');
     setSelectedSceneId(sceneId);
     setSelectedStationId(stationId);
@@ -760,6 +759,7 @@ export default function App() {
 
   function handleJumpToSceneRoot(sceneId: SceneId) {
     playTone('tap', soundOn);
+    setScenesSubView('rooms');
     setActiveTab('scene3d');
     setSelectedSceneId(sceneId);
     setSelectedStationId(null);
@@ -773,6 +773,7 @@ export default function App() {
 
   function handleOpenAssetInScene(sceneId: SceneId, stationId: string | null) {
     playTone('tap', soundOn);
+    setScenesSubView('rooms');
     setActiveTab('scene3d');
     setSelectedTaskId(null);
     setSceneDrawerOpen(true);
@@ -806,7 +807,6 @@ export default function App() {
     resetVerifyPipeline();
 
     if (!bridgeOnline) {
-      // Standalone web demo path (and re-probe once in case `npm run bridge` started mid-session)
       void probeBridgeOnline()
         .then((onlineNow) => {
           if (onlineNow) setBridgeReconnectNonce((n) => n + 1);
@@ -867,7 +867,7 @@ export default function App() {
       setPendingReworkSubId(null);
       setPreparedClaimToken('');
       playTone('error', soundOn);
-      showToast(err instanceof Error ? err.message : 'Failed to prepare task claim QR');
+      showToast(err instanceof Error ? err.message : 'Could not prepare QR code');
     }
   }
 
@@ -885,7 +885,7 @@ export default function App() {
 
     if (queuedTaskId) {
       resetVerifyPipeline();
-      let toastMsg = 'Rokid Glasses linked · RKD-884A';
+      let toastMsg = 'Glasses linked · RKD-884A';
       updateWorkspace((prev) => {
         const latestTask = prev.bounties.find((b) => b.id === queuedTaskId);
         if (!latestTask) {
@@ -894,7 +894,7 @@ export default function App() {
             user: {
               ...prev.user,
               glassesPaired: true,
-              glassesDevice: 'RKD-884A · 94%',
+              glassesDevice: 'RKD-884A',
             },
           };
         }
@@ -904,8 +904,8 @@ export default function App() {
         const targetSteps = reworkSub ? computeFailedStepIndices(reworkSub.stepChecks) : [0, 1, 2];
         const lockedPayout = reworkSub ? reworkSub.lockedPayout : latestTask.payout;
         toastMsg = queuedReworkSubId
-          ? `Glasses linked — partial rework (${formatStepRangeLabel(targetSteps)}) sent`
-          : `Glasses linked — sent "${latestTask.title}"`;
+          ? `Ready to redo ${formatStepRangeLabel(targetSteps)}`
+          : `Sent "${latestTask.title}" to glasses`;
         return {
           ...prev,
           retryingSubId: queuedReworkSubId,
@@ -913,7 +913,7 @@ export default function App() {
             ...prev.user,
             authMode: 'signed_in',
             glassesPaired: true,
-            glassesDevice: 'RKD-884A · 94%',
+            glassesDevice: 'RKD-884A',
             activeSceneId: latestTask.sceneId,
             activeTaskId: latestTask.id,
             lockedTaskPayout: lockedPayout,
@@ -929,10 +929,10 @@ export default function App() {
         user: {
           ...prev.user,
           glassesPaired: true,
-          glassesDevice: 'RKD-884A · 94%',
+          glassesDevice: 'RKD-884A',
         },
       }));
-      showToast('Rokid Glasses linked · RKD-884A');
+      showToast('Glasses linked · RKD-884A');
     }
   }
 
@@ -946,10 +946,10 @@ export default function App() {
         setPreparedClaimToken('');
         pendingClaimRef.current = { taskId: null, reworkSubmissionId: null };
         setGlassesModalOpen(false);
-        showToast('Task canceled on Rokid Glasses');
+        showToast('Task canceled on glasses');
       } catch (err) {
         playTone('error', soundOn);
-        showToast(err instanceof Error ? err.message : 'Failed to cancel task on glasses');
+        showToast(err instanceof Error ? err.message : 'Failed to cancel task');
       }
       return;
     }
@@ -971,7 +971,7 @@ export default function App() {
         targetStepIndices: [0, 1, 2],
       },
     }));
-    showToast('Rokid Glasses disconnected');
+    showToast('Glasses disconnected');
   }
 
   async function handleUploadVideoFileToBridge(file: File) {
@@ -1034,7 +1034,7 @@ export default function App() {
       dataStatus: 'CHECKING',
       score: null,
       stepChecks: replacedItem ? replacedItem.stepChecks.filter((c) => c.passed) : [],
-      note: 'Checking 100Hz IMU counter pitch & hand framing…',
+      note: 'Checking camera view…',
       thumbnail: customMedia?.posterDataUrl ?? currentTask.thumbnail,
       lerobotStatus: 'HELD',
       isLiveCapture: true,
@@ -1065,7 +1065,7 @@ export default function App() {
         ...prev,
         verifyStage: 'steps',
         submissions: prev.submissions.map((item) =>
-          item.id === subId ? { ...item, note: 'Evaluating segmented action steps…' } : item
+          item.id === subId ? { ...item, note: 'Checking action steps…' } : item
         ),
       }));
     }, 560);
@@ -1092,9 +1092,7 @@ export default function App() {
               : item
           ),
         }));
-        showToast(
-          `58/100 · Partial rework needed (${formatStepRangeLabel(failedSteps)}) — passed steps kept`
-        );
+        showToast(`Almost there — please redo ${formatStepRangeLabel(failedSteps)}`);
 
         const tReset = window.setTimeout(() => {
           updateWorkspace((prev) => ({ ...prev, verifyStage: 'idle' }));
@@ -1141,7 +1139,7 @@ export default function App() {
           dimensions: deriveDimensionsFromSubmissions(nextSubmissions),
         };
       });
-      showToast(`98/100 · Task paid! +$${lockedPayout.toFixed(2)} added`);
+      showToast(`Verified! +$${lockedPayout.toFixed(2)} added to wallet`);
 
       const tStageReset = window.setTimeout(() => {
         setLastRewardBurst(null);
@@ -1194,30 +1192,27 @@ export default function App() {
         targetStepIndices: failedSteps,
       },
     }));
-    showToast(
-      `Partial rework (${formatStepRangeLabel(failedSteps)}) sent to Rokid Glasses — passed steps kept`
-    );
+    showToast(`Ready to redo ${formatStepRangeLabel(failedSteps)}`);
+  }
+
+  const availableCashOut = Math.max(0, Number((totalEarned - cashedOutTotal).toFixed(2)));
+
+  function handleCashOut(amount: number) {
+    if (amount <= 0) return;
+    setCashedOutTotal(totalEarned);
+    playTone('reward', soundOn);
+    showToast(`Payout of $${amount.toFixed(2)} sent to your bank card`);
   }
 
   if (user.authMode === 'signed_out') {
     return (
       <>
         <LoginScreen
-          bountyCount={bounties.length}
-          sceneCount={activeSceneCount}
           onSignIn={() => {
             playTone('claim', soundOn);
             updateWorkspace((prev) => ({
               ...prev,
               user: { ...prev.user, authMode: 'signed_in' },
-            }));
-            setActiveTab('feed');
-          }}
-          onPreview={() => {
-            playTone('tap', soundOn);
-            updateWorkspace((prev) => ({
-              ...prev,
-              user: { ...prev.user, authMode: 'preview' },
             }));
             setActiveTab('feed');
           }}
@@ -1234,185 +1229,115 @@ export default function App() {
     );
   }
 
-  const isPreview = user.authMode === 'preview';
   const activeTask =
-    !isPreview && user.glassesPaired && user.activeTaskId
+    user.glassesPaired && user.activeTaskId
       ? bounties.find((b) => b.id === user.activeTaskId) ?? null
       : null;
 
   // Only a live bridge can confirm a task is already running on the glasses.
   const liveTaskId = bridgeOnline ? activeTask?.id ?? null : null;
-  const isReelTab = activeTab === 'feed';
-  const isFullViewportStage =
-    activeTab === 'feed' || activeTab === 'scene3d' || activeTab === 'assets';
+  const isFullViewportStage = activeTab === 'feed' || activeTab === 'scene3d';
   const isModalOrSheetOpen = Boolean(detailSheetTask) || glassesModalOpen;
 
   return (
-    <div
-      className={`nd-app-shell ${isFullViewportStage ? 'is-viewport-locked' : ''} ${
-        isReelTab ? 'is-reel-locked' : ''
-      }`}
-    >
-      <header className="nd-topbar">
-        <div className="nd-topbar-inner">
-          <label className="nd-mobile-menu">
-            <Menu size={18} aria-hidden="true" />
-            <select
-              aria-label="Navigate"
-              value={activeTab}
-              onChange={(event) => switchTab(event.target.value as ActiveTab)}
-            >
-              <option value="feed">Feed</option>
-              <option value="scene3d">3D Scenes</option>
-              <option value="leaderboard">Leaderboard</option>
-              <option value="assets">Assets</option>
-              <option value="status">My Status</option>
-            </select>
-          </label>
+    <div className={`cs-app-shell ${isFullViewportStage ? 'is-viewport-locked' : ''}`}>
+      <header className="cs-topbar">
+        <div className="cs-topbar-inner">
           <button
             type="button"
-            className="nd-wordmark"
+            className="cs-wordmark"
             onClick={() => {
               playTone('tap', soundOn);
               setActiveTab('feed');
             }}
           >
-            <span>ROKID // </span>BOUNTY
+            <span className="cs-brand-mark sm" aria-hidden="true">
+              R
+            </span>
+            <span>Rokid Bounty</span>
           </button>
 
-          <nav className="nd-tabs" aria-label="Primary Navigation">
+          <nav className="cs-top-tabs" aria-label="Primary navigation">
             <button
               type="button"
               id="tab-feed"
-              className={`nd-tab ${activeTab === 'feed' ? 'is-on' : ''}`}
+              className={`cs-top-tab ${activeTab === 'feed' ? 'is-on' : ''}`}
               onClick={() => switchTab('feed')}
             >
-              {activeTab === 'feed' && <i className="mark-sq sm" />}
-              <span>FEED</span>
+              Feed
             </button>
-
-            <button
-              type="button"
-              id="tab-scene3d"
-              className={`nd-tab ${activeTab === 'scene3d' ? 'is-on' : ''}`}
-              onClick={() => switchTab('scene3d')}
-            >
-              {activeTab === 'scene3d' && <i className="mark-sq sm" />}
-              <span>3D SCENES</span>
-            </button>
-
-            <button
-              type="button"
-              id="tab-leaderboard"
-              className={`nd-tab ${activeTab === 'leaderboard' ? 'is-on' : ''}`}
-              onClick={() => switchTab('leaderboard')}
-            >
-              {activeTab === 'leaderboard' && <i className="mark-sq sm" />}
-              <span>LEADERBOARD</span>
-            </button>
-
-            <button
-              type="button"
-              id="tab-assets"
-              className={`nd-tab ${activeTab === 'assets' ? 'is-on' : ''}`}
-              onClick={() => switchTab('assets')}
-            >
-              {activeTab === 'assets' && <i className="mark-sq sm" />}
-              <span>ASSETS</span>
-            </button>
-
             <button
               type="button"
               id="tab-status"
-              className={`nd-tab ${activeTab === 'status' ? 'is-on' : ''}`}
+              className={`cs-top-tab ${activeTab === 'status' ? 'is-on' : ''}`}
               onClick={() => switchTab('status')}
             >
-              {activeTab === 'status' && <i className="mark-sq sm" />}
-              <span>MY STATUS</span>
-              {activeTask && activeTab !== 'status' && <i className="mark-sq sm" />}
+              <span>Status</span>
+              {activeTask && activeTab !== 'status' && <i className="cs-live-dot" />}
+            </button>
+            <button
+              type="button"
+              id="tab-leaderboard"
+              className={`cs-top-tab ${activeTab === 'leaderboard' ? 'is-on' : ''}`}
+              onClick={() => switchTab('leaderboard')}
+            >
+              Ranks
+            </button>
+            <button
+              type="button"
+              id="tab-scene3d"
+              className={`cs-top-tab ${activeTab === 'scene3d' ? 'is-on' : ''}`}
+              onClick={() => switchTab('scene3d')}
+            >
+              Scenes
             </button>
           </nav>
 
-          <div className="nd-topbar-right">
-            {activeTask && activeTab !== 'status' && (
-              <button
-                type="button"
-                id="header-active-task-btn"
-                className="nd-active-chip"
-                onClick={() => switchTab('status')}
-                title="View active glasses session"
-              >
-                <i className="mark-sq sm" />
-                <span>ON GLASSES · STATUS</span>
-              </button>
-            )}
+          <div className="cs-topbar-right">
+            <button
+              type="button"
+              id="header-glasses-btn"
+              className={`cs-glass-pill ${user.glassesPaired ? 'is-linked' : ''}`}
+              onClick={() => {
+                playTone('tap', soundOn);
+                setPendingPairTaskId(null);
+                setPendingReworkSubId(null);
+                setGlassesModalOpen(true);
+              }}
+              title="Link Rokid Glasses"
+            >
+              {user.glassesPaired ? (
+                <i className="cs-live-dot" />
+              ) : (
+                <Glasses size={14} aria-hidden="true" />
+              )}
+              <span>{user.glassesPaired ? 'Glass Linked' : 'Link Glasses'}</span>
+            </button>
 
-            {isPreview ? (
-              <button
-                type="button"
-                id="header-signin-btn"
-                className="btn-voltage sm"
-                onClick={() => {
-                  playTone('claim', soundOn);
-                  updateWorkspace((prev) => ({
-                    ...prev,
-                    user: { ...prev.user, authMode: 'signed_in' },
-                  }));
-                }}
-              >
-                SIGN IN
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  id="header-glasses-btn"
-                  className={`nd-dev-pill ${user.glassesPaired ? 'is-paired' : ''}`}
-                  onClick={() => {
-                    playTone('tap', soundOn);
-                    setPendingPairTaskId(null);
-                    setPendingReworkSubId(null);
-                    setGlassesModalOpen(true);
-                  }}
-                  title="Rokid Glasses pairing & LAN bridge"
-                >
-                  <Glasses size={14} />
-                  <span className="nd-dev-device-desktop">
-                    {user.glassesPaired
-                      ? user.glassesDevice
-                      : bridgeOnline
-                        ? 'BRIDGE READY'
-                        : 'PAIR GLASSES'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  id="header-wallet-btn"
-                  className="nd-dev-pill"
-                  onClick={() => switchTab('status')}
-                  title="View settled balance"
-                >
-                  <span className="mono-pay-inline">${rollingHeaderBalance.toFixed(2)}</span>
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              id="header-wallet-btn"
+              className="cs-wallet-pill"
+              onClick={() => switchTab('status')}
+              title="View earnings"
+            >
+              ${rollingHeaderBalance.toFixed(2)}
+            </button>
 
             <button
               type="button"
               id="toggle-sound-btn"
-              className="icon-sq-btn sm"
+              className="cs-icon-btn sm"
               onClick={() => setSoundOn((prev) => !prev)}
-              aria-label={soundOn ? 'Mute UI sound effects' : 'Enable UI sound effects'}
-              title={soundOn ? 'Sound FX: On' : 'Sound FX: Muted'}
+              aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
             >
-              {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
             </button>
 
             <button
               type="button"
               id="signout-btn"
-              className="nd-exit-btn"
+              className="cs-icon-btn sm"
               onClick={() => {
                 resetVerifyPipeline();
                 setDetailSheetTaskId(null);
@@ -1432,14 +1357,16 @@ export default function App() {
                   },
                 }));
               }}
+              aria-label="Log out"
+              title="Log out"
             >
-              EXIT
+              <LogOut size={15} />
             </button>
           </div>
         </div>
       </header>
 
-      <main className={`nd-main ${isFullViewportStage ? 'is-full-bleed' : ''}`}>
+      <main className={`cs-main ${isFullViewportStage ? 'is-full-bleed' : ''}`}>
         {activeTab === 'feed' && (
           <BountyReelFeed
             sectors={SCENE_SECTORS}
@@ -1453,58 +1380,6 @@ export default function App() {
             }}
             onQuickClaim={(task) => {
               handleDispatchTask(task);
-            }}
-            onJumpToScene={handleJumpToSceneStation}
-            onGoToStatus={() => switchTab('status')}
-            onTapSound={() => playTone('tap', soundOn)}
-          />
-        )}
-
-        {activeTab === 'scene3d' && (
-          <SceneViewport3D
-            sectors={SCENE_SECTORS}
-            bounties={bounties}
-            sceneSetups={sceneSetups}
-            onUpdateSceneSetups={handleUpdateSceneSetups}
-            activeTaskId={liveTaskId}
-            isPreviewMode={isPreview}
-            isModalOpen={isModalOrSheetOpen}
-            selectedSceneId={selectedSceneId}
-            selectedStationId={selectedStationId}
-            selectedTaskId={selectedTaskId}
-            drawerOpen={sceneDrawerOpen}
-            onSetDrawerOpen={setSceneDrawerOpen}
-            onSelectScene={handleSelectScene}
-            onSelectStation={handleSelectStation}
-            onSelectTask={setSelectedTaskId}
-            onDispatchTask={handleDispatchTask}
-            onGoToStatus={() => switchTab('status')}
-            onTapSound={() => playTone('tap', soundOn)}
-            onLockedNotice={(label) => {
-              playTone('tap', soundOn);
-              showToast(label);
-            }}
-          />
-        )}
-
-        {activeTab === 'leaderboard' && (
-          <LeaderboardPanel
-            sectors={SCENE_SECTORS}
-            leaderboards={SCENE_LEADERBOARDS}
-            onJumpToScene={handleJumpToSceneRoot}
-            onTapSound={() => playTone('tap', soundOn)}
-          />
-        )}
-
-        {activeTab === 'assets' && (
-          <AssetVaultPanel
-            sectors={SCENE_SECTORS}
-            bounties={bounties}
-            activeTaskId={liveTaskId}
-            onOpenInScene={handleOpenAssetInScene}
-            onClaimTask={(task) => {
-              playTone('tap', soundOn);
-              setDetailSheetTaskId(task.id);
             }}
             onGoToStatus={() => switchTab('status')}
             onTapSound={() => playTone('tap', soundOn)}
@@ -1532,10 +1407,136 @@ export default function App() {
               showToast(msg);
             }}
             onReworkTask={handleReworkTask}
+            availableCashOut={availableCashOut}
+            onCashOut={handleCashOut}
             onGoToBounties={() => switchTab('feed')}
           />
         )}
+
+        {activeTab === 'leaderboard' && (
+          <LeaderboardPanel
+            sectors={SCENE_SECTORS}
+            leaderboards={SCENE_LEADERBOARDS}
+            onJumpToScene={handleJumpToSceneRoot}
+            onTapSound={() => playTone('tap', soundOn)}
+          />
+        )}
+
+        {activeTab === 'scene3d' && (
+          <div className="cs-scenes-wrap">
+            <div className="cs-scenes-switch" role="tablist" aria-label="Scene view mode">
+              <button
+                type="button"
+                role="tab"
+                id="scenes-mode-rooms"
+                aria-selected={scenesSubView === 'rooms'}
+                className={`cs-switch-pill ${scenesSubView === 'rooms' ? 'is-on' : ''}`}
+                onClick={() => {
+                  playTone('tap', soundOn);
+                  setScenesSubView('rooms');
+                }}
+              >
+                3D Rooms
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="scenes-mode-equipment"
+                aria-selected={scenesSubView === 'equipment'}
+                className={`cs-switch-pill ${scenesSubView === 'equipment' ? 'is-on' : ''}`}
+                onClick={() => {
+                  playTone('tap', soundOn);
+                  setScenesSubView('equipment');
+                }}
+              >
+                Equipment
+              </button>
+            </div>
+
+            {scenesSubView === 'rooms' ? (
+              <SceneViewport3D
+                sectors={SCENE_SECTORS}
+                bounties={bounties}
+                sceneSetups={sceneSetups}
+                onUpdateSceneSetups={handleUpdateSceneSetups}
+                activeTaskId={liveTaskId}
+                isModalOpen={isModalOrSheetOpen}
+                selectedSceneId={selectedSceneId}
+                selectedStationId={selectedStationId}
+                selectedTaskId={selectedTaskId}
+                drawerOpen={sceneDrawerOpen}
+                onSetDrawerOpen={setSceneDrawerOpen}
+                onSelectScene={handleSelectScene}
+                onSelectStation={handleSelectStation}
+                onSelectTask={setSelectedTaskId}
+                onDispatchTask={handleDispatchTask}
+                onGoToStatus={() => switchTab('status')}
+                onTapSound={() => playTone('tap', soundOn)}
+                onLockedNotice={(label) => {
+                  playTone('tap', soundOn);
+                  showToast(label);
+                }}
+              />
+            ) : (
+              <AssetVaultPanel
+                sectors={SCENE_SECTORS}
+                bounties={bounties}
+                activeTaskId={liveTaskId}
+                onOpenInScene={handleOpenAssetInScene}
+                onClaimTask={(task) => {
+                  playTone('tap', soundOn);
+                  setDetailSheetTaskId(task.id);
+                }}
+                onGoToStatus={() => switchTab('status')}
+                onTapSound={() => playTone('tap', soundOn)}
+              />
+            )}
+          </div>
+        )}
       </main>
+
+      {/* Non-fixed flex child bottom tab bar on mobile: physically impossible to overlap main content */}
+      <nav className="cs-bottom-nav" aria-label="Mobile navigation">
+        <button
+          type="button"
+          id="mob-tab-feed"
+          className={`cs-bottom-tab ${activeTab === 'feed' ? 'is-on' : ''}`}
+          onClick={() => switchTab('feed')}
+        >
+          <PlaySquare size={18} />
+          <span>Feed</span>
+        </button>
+
+        <button
+          type="button"
+          id="mob-tab-status"
+          className={`cs-bottom-tab ${activeTab === 'status' ? 'is-on' : ''}`}
+          onClick={() => switchTab('status')}
+        >
+          <Activity size={18} />
+          <span>Status</span>
+        </button>
+
+        <button
+          type="button"
+          id="mob-tab-leaderboard"
+          className={`cs-bottom-tab ${activeTab === 'leaderboard' ? 'is-on' : ''}`}
+          onClick={() => switchTab('leaderboard')}
+        >
+          <Trophy size={18} />
+          <span>Ranks</span>
+        </button>
+
+        <button
+          type="button"
+          id="mob-tab-scene3d"
+          className={`cs-bottom-tab ${activeTab === 'scene3d' ? 'is-on' : ''}`}
+          onClick={() => switchTab('scene3d')}
+        >
+          <Box size={18} />
+          <span>Scenes</span>
+        </button>
+      </nav>
 
       {detailSheetTask && (
         <TaskDetailSheet
@@ -1545,7 +1546,6 @@ export default function App() {
             detailSheetTask.sceneId,
             detailSheetTask.stationId
           )}
-          isPreviewMode={isPreview}
           isClaimed={liveTaskId === detailSheetTask.id}
           onClose={() => setDetailSheetTaskId(null)}
           onDispatch={handleDispatchTask}
@@ -1585,8 +1585,7 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="nd-toast" role="status" aria-live="polite">
-          <i className="mark-sq sm" />
+        <div className="cs-toast" role="status" aria-live="polite">
           <span>{toast}</span>
         </div>
       )}

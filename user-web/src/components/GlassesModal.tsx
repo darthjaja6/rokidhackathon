@@ -95,14 +95,12 @@ export function GlassesModal({
   useEffect(() => {
     if (!payload) return;
     let active = true;
-    const { groundCss, inkCss } = readDesignTokens();
+    const { qrDarkCss, qrLightCss } = readDesignTokens();
     QRCode.toDataURL(payload, {
       width: 360,
       margin: 4,
       errorCorrectionLevel: 'L',
-      color: isStandaloneDemo
-        ? { dark: '#000000', light: '#ffffff' }
-        : { dark: groundCss, light: inkCss },
+      color: { dark: qrDarkCss, light: qrLightCss },
     })
       .then((url) => {
         if (active) {
@@ -121,40 +119,38 @@ export function GlassesModal({
     return () => {
       active = false;
     };
-  }, [payload, isStandaloneDemo]);
+  }, [payload]);
 
   const qrError = payloadError ?? (renderedQr.payload === payload ? renderedQr.error : null);
   const qrUrl = !qrError && renderedQr.payload === payload ? renderedQr.dataUrl : '';
 
-  const headerEyebrow = isPairedSession
-    ? 'TASK ACTIVE ON GLASSES'
-    : claimTask
-      ? 'CLAIM TASK ON GLASSES'
-      : 'ROKID GLASSES LINK';
   const headerTitle = isPairedSession
     ? activeTask.title
     : claimTask
       ? claimTask.title
       : user.glassesPaired
-        ? 'Rokid Glasses Linked'
-        : 'Connect Rokid Glasses';
+        ? 'Glass Linked'
+        : 'Link Rokid Glasses';
+
+  const headerEyebrow = isPairedSession
+    ? 'Active on glasses'
+    : claimTask
+      ? `Scan to earn $${claimTask.payout.toFixed(2)}`
+      : 'Rokid Glasses';
 
   return (
-    <div className="nd-modal-backdrop" onClick={onClose}>
+    <div className="cs-modal-backdrop" onClick={onClose}>
       <div
-        className="nd-modal"
+        className="cs-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="glasses-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="nd-modal-top">
+        <div className="cs-modal-top">
           <div>
-            <div className="eyebrow-row">
-              <i className="mark-sq sm" />
-              <span className="mono-label">{headerEyebrow}</span>
-            </div>
-            <h2 id="glasses-modal-title" className="nd-modal-title">
+            <span className="cs-modal-eyebrow">{headerEyebrow}</span>
+            <h2 id="glasses-modal-title" className="cs-modal-title">
               {headerTitle}
             </h2>
           </div>
@@ -162,101 +158,101 @@ export function GlassesModal({
           <button
             type="button"
             id="close-glasses-modal-btn"
-            className="icon-sq-btn sm"
+            className="cs-icon-btn"
             onClick={onClose}
             aria-label="Close"
           >
-            <X size={15} />
+            <X size={16} />
           </button>
         </div>
 
         {isPairedSession ? (
           <>
-            <div className="nd-device-card">
+            <div className="cs-device-card">
               <div>
-                <span className="mono-label soft">ACTIVE HEADSET</span>
-                <strong className="nd-device-id">{user.glassesDevice}</strong>
+                <span className="cs-meta-text">Connected headset</span>
+                <strong className="cs-device-id">{user.glassesDevice}</strong>
               </div>
-              <span className="nd-status-badge is-ready">CLAIMED</span>
+              <span className="cs-clip-badge is-paid">Claimed</span>
             </div>
 
-            <p className="nd-modal-note">
-              This task is currently loaded on your Rokid Glasses display. Tap the temple touchpad
-              to start and stop recording, or release it below to claim a different task.
+            <p className="cs-modal-note">
+              Tap the side of your glasses to start and stop recording. Cancel below to pick a
+              different task.
             </p>
 
             <button
               type="button"
               id="unpair-glasses-btn"
-              className="btn-outline-sharp full"
+              className="cs-btn-secondary full"
               onClick={onUnpair}
             >
               <Unplug size={15} />
-              <span>CANCEL TASK ON GLASSES</span>
+              <span>Cancel task on glasses</span>
             </button>
           </>
         ) : (
           <>
-            <p className="nd-modal-note">
+            <p className="cs-modal-note">
               {claimTask
-                ? `Put on your Rokid glasses, open Rokid Bounty and scan this code to claim the task.`
-                : 'Select any bounty task from the feed or 3D scenes, then scan the QR code with Rokid Glasses.'}
+                ? 'Put on your Rokid Glasses, open Rokid Bounty, and look at this code to start.'
+                : 'Pick any task in Feed, then scan its code with your Rokid Glasses.'}
             </p>
 
-            <div className="nd-qr-frame has-ticks nd-qr-box">
+            <div className="cs-qr-box">
               {bridgeOnline && !claimTask ? (
-                <span className="mono-label" role="status">
-                  SELECT A TASK IN FEED OR 3D TO GENERATE CLAIM QR
+                <span className="cs-meta-text" role="status">
+                  Pick a task in Feed to show its QR code
                 </span>
               ) : bridgeOnline && !serverUrl ? (
-                <span className="mono-label" role="alert">
-                  NO LAN WI-FI DETECTED ON HOST
+                <span className="cs-meta-text" role="alert">
+                  No Wi-Fi address detected on host
                 </span>
               ) : bridgeOnline && !claimToken ? (
-                <span className="mono-label" role="status">
-                  PREPARING TASK CLAIM QR…
+                <span className="cs-meta-text" role="status">
+                  Preparing QR code…
                 </span>
               ) : qrError ? (
-                <span className="mono-label" role="alert">
-                  QR ERROR: {qrError}
+                <span className="cs-meta-text" role="alert">
+                  QR error: {qrError}
                 </span>
               ) : (
                 qrUrl && (
                   <img
                     src={qrUrl}
                     alt="Rokid Glasses task claim QR code"
-                    className="nd-qr-img"
+                    className="cs-qr-img"
                   />
                 )
               )}
             </div>
 
             {bridgeOnline && (
-              <div className="nd-device-card">
+              <div className="cs-device-card">
                 <div>
-                  <span className="mono-label soft">WI-FI BRIDGE</span>
-                  <strong className="nd-device-id">
-                    {serverUrl ? serverUrl.replace(/^https?:\/\//, '') : 'No LAN IP'}
+                  <span className="cs-meta-text">Wi-Fi bridge</span>
+                  <strong className="cs-device-id">
+                    {serverUrl ? serverUrl.replace(/^https?:\/\//, '') : 'No Wi-Fi'}
                   </strong>
                 </div>
-                <span className={`nd-status-badge ${serverUrl ? 'is-live' : ''}`}>
+                <span className={`cs-clip-badge ${serverUrl ? 'is-paid' : ''}`}>
                   <Wifi size={12} />
-                  <span>{serverUrl ? 'READY' : 'NO WI-FI'}</span>
+                  <span>{serverUrl ? 'Ready' : 'Offline'}</span>
                 </span>
               </div>
             )}
 
             {isStandaloneDemo && onSimulatePair && (
-              <details>
-                <summary className="mono-label soft">Web simulation</summary>
+              <details className="cs-sim-details">
+                <summary className="cs-sim-summary">Web simulation</summary>
                 <button
                   type="button"
                   id="simulate-pair-btn"
-                  className="btn-voltage full"
+                  className="cs-btn-primary full"
                   onClick={onSimulatePair}
                 >
                   <ScanLine size={16} />
-                  <span>{claimTask ? 'SIMULATE SCAN & CLAIM TASK' : 'SIMULATE GLASSES QR SCAN'}</span>
+                  <span>{claimTask ? 'Simulate scan & claim task' : 'Simulate glasses scan'}</span>
                 </button>
               </details>
             )}

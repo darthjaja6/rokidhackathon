@@ -18,18 +18,21 @@ interface DesignTokenPalette {
   inkSoftCss: string;
   hairlineCss: string;
   accentCss: string;
+  studioKeyCss: string;
+  studioRimCss: string;
+  qrDarkCss: string;
+  qrLightCss: string;
   ground: THREE.Color;
   groundAlt: THREE.Color;
   ink: THREE.Color;
   inkSoft: THREE.Color;
   hairline: THREE.Color;
   accent: THREE.Color;
+  studioKey: THREE.Color;
+  studioRim: THREE.Color;
 }
 
-let cachedTokenPalette: DesignTokenPalette | null = null;
-
 export function readDesignTokens(): DesignTokenPalette {
-  if (cachedTokenPalette) return cachedTokenPalette;
   const styles = window.getComputedStyle(document.documentElement);
   const readVar = (name: string): string => {
     const val = styles.getPropertyValue(name).trim();
@@ -42,22 +45,31 @@ export function readDesignTokens(): DesignTokenPalette {
   const inkSoftCss = readVar('--ink-soft');
   const hairlineCss = readVar('--hairline');
   const accentCss = readVar('--accent');
+  const studioKeyCss = readVar('--studio-key');
+  const studioRimCss = readVar('--studio-rim');
+  const qrDarkCss = readVar('--qr-dark');
+  const qrLightCss = readVar('--qr-light');
 
-  cachedTokenPalette = {
+  return {
     groundCss,
     groundAltCss,
     inkCss,
     inkSoftCss,
     hairlineCss,
     accentCss,
+    studioKeyCss,
+    studioRimCss,
+    qrDarkCss,
+    qrLightCss,
     ground: new THREE.Color(groundCss),
     groundAlt: new THREE.Color(groundAltCss),
     ink: new THREE.Color(inkCss),
     inkSoft: new THREE.Color(inkSoftCss),
     hairline: new THREE.Color(hairlineCss),
     accent: new THREE.Color(accentCss),
+    studioKey: new THREE.Color(studioKeyCss),
+    studioRim: new THREE.Color(studioRimCss),
   };
-  return cachedTokenPalette;
 }
 
 export interface AssetCatalogEntry {
@@ -205,10 +217,10 @@ export function setupStudioLighting(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  const hemi = new THREE.HemisphereLight(tokens.ink, tokens.groundAlt, 0.65);
+  const hemi = new THREE.HemisphereLight(tokens.studioKey, tokens.groundAlt, 0.72);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(tokens.ink, 2.35);
+  const keyLight = new THREE.DirectionalLight(tokens.studioKey, 2.35);
   keyLight.position.set(11, 20, 13);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -225,7 +237,7 @@ export function setupStudioLighting(
   keyLight.shadow.camera.updateProjectionMatrix();
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(tokens.inkSoft, 0.95);
+  const rimLight = new THREE.DirectionalLight(tokens.studioRim, 0.95);
   rimLight.position.set(-13, 11, -11);
   scene.add(rimLight);
 

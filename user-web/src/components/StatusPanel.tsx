@@ -12,6 +12,7 @@ import type { GlassesRecordingState } from '../api/liveBridge';
 import {
   computeFailedStepIndices,
   formatStepRangeLabel,
+  PRIOR_WEEK_DAILY_EARNINGS,
   splitHudStep,
 } from '../data/mockData';
 import type { BountyTask, TaskSubmission } from '../types';
@@ -35,6 +36,8 @@ interface StatusPanelProps {
   onUploadVideoFile: (file: File) => void;
   onUploadError: (message: string) => void;
   onReworkTask: (submissionId: string, taskId: string) => void;
+  availableCashOut: number;
+  onCashOut: (amount: number) => void;
   onGoToBounties: () => void;
 }
 
@@ -59,6 +62,8 @@ export function StatusPanel({
   onUploadVideoFile,
   onUploadError,
   onReworkTask,
+  availableCashOut,
+  onCashOut,
   onGoToBounties,
 }: StatusPanelProps) {
   const videoInputRef = useRef<HTMLInputElement | null>(null);
@@ -73,12 +78,22 @@ export function StatusPanel({
     throw new Error(`Active task "${activeTask.id}" is missing lockedTaskPayout`);
   }
 
-  const avgScoreLabel =
+  const avgQualityLabel =
     scoredReady.length > 0
       ? `${Math.round(
           scoredReady.reduce((acc, item) => acc + item.score!, 0) / scoredReady.length
-        )}/100`
+        )}%`
       : '—';
+
+  const latestPaidItem = readyItems[0] ?? null;
+  const livePillAmount = lastRewardBurst ?? latestPaidItem?.payout ?? null;
+
+  const weekBars = [
+    ...PRIOR_WEEK_DAILY_EARNINGS.map((d) => ({ label: d.day, amount: d.amount, isNow: false })),
+    { label: 'Now', amount: totalEarned, isNow: true },
+  ];
+  const weekTotal = weekBars.reduce((sum, bar) => sum + bar.amount, 0);
+  const maxBarAmount = Math.max(...weekBars.map((b) => b.amount), 1);
 
   const isBusy = probingUpload || verifyStage === 'framing' || verifyStage === 'steps';
   const isPartialRework = Boolean(retryingSubmissionId) && targetStepIndices.length < 3;
@@ -108,284 +123,348 @@ export function StatusPanel({
   }
 
   return (
-    <section className="app-panel-wrap" aria-label="My Status">
-      {(activeTask || verifyStage !== 'idle') && (
-        <div className="nd-cockpit">
-          {activeTask && (
-            <div className="nd-cockpit-main">
-              <div className="nd-cockpit-info">
-                <div className="eyebrow-row">
-                  <i className="mark-sq" />
-                  <span className="mono-label">
-                    {bridgeOnline
-                      ? isRecordingActive
-                        ? `● RECORDING ON ${glassesDevice} · ${formatRecClock(
-                            glassesRecording!.elapsedSec
-                          )}`
-                        : retryingSubmissionId
-                          ? `REWORK GUIDANCE LIVE ON ${glassesDevice} · ${formatStepRangeLabel(
-                              targetStepIndices
-                            )}`
-                          : `ACTIVE GUIDANCE LIVE ON ${glassesDevice}`
-                      : retryingSubmissionId
-                        ? `PARTIAL REWORK ON ROKID GLASSES · ${formatStepRangeLabel(
-                            targetStepIndices
-                          )}`
-                        : 'ACTIVE GUIDANCE ON ROKID GLASSES · 3 SEGMENTED STEPS'}
-                  </span>
-                </div>
-                <h1 className="nd-cockpit-title">
-                  {activeTask.title}{' '}
-                  <span className="mono-pay-inline">${lockedTaskPayout!.toFixed(2)}</span>
-                </h1>
-                <div className="nd-cockpit-steps">
-                  {activeTask.hudSteps.map((raw, idx) => {
-                    const { num, text } = splitHudStep(raw);
-                    const isTargeted = targetStepIndices.includes(idx);
-                    return (
-                      <span
-                        key={raw}
-                        className={`nd-cockpit-step ${isTargeted ? 'is-target' : 'is-kept'}`}
-                      >
-                        {isTargeted ? (
-                          <b className="nd-idx is-accent">{num}</b>
-                        ) : (
-                          <span className="nd-step-kept-tag">
-                            <Check size={11} />
-                            <span>{num} KEPT</span>
-                          </span>
-                        )}
-                        <span>{text}</span>
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="nd-cockpit-btns">
-                <input
-                  ref={videoInputRef}
-                  type="file"
-                  accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
-                  className="sr-only-input"
-                  onChange={(e) => {
-                    void handleFileChange(e.target.files?.[0]);
-                  }}
-                />
-
-                {bridgeOnline ? (
-                  <span className="nd-status-badge is-live">
-                    {isRecordingActive ? (
-                      <>
-                        <i className="mark-sq sm" />
-                        <span>
-                          REC {formatRecClock(glassesRecording!.elapsedSec)} · TAP TOUCHPAD TO STOP
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Glasses size={14} />
-                        <span>TAP GLASSES TOUCHPAD TO RECORD</span>
-                      </>
-                    )}
-                  </span>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      id="upload-recording-btn"
-                      className="btn-voltage"
-                      disabled={isBusy}
-                      onClick={() => onUploadClip(true)}
-                    >
-                      <UploadCloud size={16} />
-                      <span>
-                        {isPartialRework
-                          ? 'SUBMIT REWORK (PASS)'
-                          : 'SIMULATE GLASSES UPLOAD (PASS)'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      id="simulate-reject-btn"
-                      className="btn-outline-sharp sm"
-                      disabled={isBusy}
-                      onClick={() => onUploadClip(false)}
-                    >
-                      <span>SIMULATE STEP REWORK</span>
-                    </button>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  id="upload-video-file-btn"
-                  className="btn-outline-sharp sm"
-                  disabled={isBusy || isRecordingActive}
-                  onClick={() => videoInputRef.current?.click()}
-                >
-                  <FileVideo size={14} />
-                  <span>{bridgeOnline ? 'UPLOAD VIDEO FILE' : 'UPLOAD MP4'}</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {verifyStage !== 'idle' && (
-            <div className="nd-gate-bar" role="status" aria-live="polite">
-              <div
-                className={`nd-gate-step ${verifyStage === 'framing' ? 'is-active' : 'is-done'}`}
-              >
-                {verifyStage === 'framing' && <i className="mark-sq sm" />}
-                <span>01 · IMU &amp; COUNTER FRAMING</span>
-              </div>
-              <div
-                className={`nd-gate-step ${
-                  verifyStage === 'steps'
-                    ? 'is-active'
-                    : verifyStage === 'done_pass'
-                      ? 'is-done'
-                      : verifyStage === 'done_rework'
-                        ? 'is-fail'
-                        : ''
-                }`}
-              >
-                {verifyStage === 'steps' && <i className="mark-sq sm" />}
-                <span>02 · VLM SEGMENTED STEP CHECK</span>
-              </div>
-              <div className={`nd-gate-step ${verifyStage === 'done_pass' ? 'is-done' : ''}`}>
-                <span>03 · PAYOUT SETTLEMENT</span>
-              </div>
-            </div>
+    <section className="cs-status-page" aria-label="Earnings and Status">
+      {/* Dark gradient wallet hero card */}
+      <div className="cs-wallet-card">
+        <div className="cs-wallet-top">
+          <span className="cs-wallet-label">Total Earned</span>
+          {livePillAmount !== null && (
+            <span className="cs-wallet-live-pill">
+              <i className="cs-live-dot" />
+              <span>+${livePillAmount.toFixed(2)} live</span>
+            </span>
           )}
         </div>
-      )}
 
-      <div className="nd-kpi-grid">
-        <div className="nd-kpi-card">
-          <span className="mono-label soft">TOTAL EARNED</span>
-          <b className="nd-kpi-val">${animatedEarned.toFixed(2)}</b>
+        <div className="cs-wallet-amount-row">
+          <b className="cs-wallet-amount">${animatedEarned.toFixed(2)}</b>
           {lastRewardBurst !== null && (
-            <span key={lastRewardBurst + totalEarned} className="nd-reward-pop">
+            <span key={lastRewardBurst + totalEarned} className="cs-reward-pop">
               +${lastRewardBurst.toFixed(2)}
             </span>
           )}
         </div>
 
-        <div className="nd-kpi-card">
-          <span className="mono-label soft">PAID CLIPS</span>
-          <b className="nd-kpi-val">{readyItems.length}</b>
-        </div>
-
-        <div className="nd-kpi-card">
-          <span className="mono-label soft">AVG QUALITY SCORE</span>
-          <b className="nd-kpi-val">{avgScoreLabel}</b>
+        <div className="cs-wallet-foot">
+          <span className="cs-wallet-sub">
+            {availableCashOut <= 0 && totalEarned > 0
+              ? 'Sent to your bank card'
+              : 'Ready to cash out'}
+          </span>
+          <button
+            type="button"
+            id="cash-out-btn"
+            className="cs-cashout-btn"
+            disabled={availableCashOut <= 0}
+            onClick={() => onCashOut(availableCashOut)}
+          >
+            {availableCashOut <= 0 && totalEarned > 0 ? (
+              <>
+                <Check size={14} />
+                <span>Cashed Out</span>
+              </>
+            ) : (
+              <>
+                <span>Cash Out</span>
+                <ArrowRight size={14} />
+              </>
+            )}
+          </button>
         </div>
       </div>
 
-      {!activeTask && verifyStage === 'idle' && (
-        <div className="nd-idle-prompt">
-          <span className="mono-label soft">NO ACTIVE TASK ON GLASSES</span>
-          <button
-            type="button"
-            id="status-pick-bounty-btn"
-            className="btn-outline-sharp sm"
-            onClick={onGoToBounties}
-          >
-            <span>BROWSE TASK FEED</span>
-            <ArrowRight size={14} />
-          </button>
+      {/* 2-up rounded KPI stat cards */}
+      <div className="cs-stat-grid">
+        <div className="cs-stat-card">
+          <span className="cs-stat-label">Paid Clips</span>
+          <b className="cs-stat-val">{readyItems.length}</b>
+        </div>
+        <div className="cs-stat-card">
+          <span className="cs-stat-label">Avg Quality</span>
+          <b className="cs-stat-val">{avgQualityLabel}</b>
+        </div>
+      </div>
+
+      {/* Weekly earnings bar card */}
+      <div className="cs-week-card">
+        <div className="cs-week-head">
+          <span className="cs-week-title">This Week</span>
+          <b className="cs-week-total">${weekTotal.toFixed(2)}</b>
+        </div>
+
+        <div className="cs-week-bars" role="img" aria-label={`Weekly earnings total $${weekTotal.toFixed(2)}`}>
+          {weekBars.map((bar, idx) => {
+            const heightPct = Math.max(18, Math.round((bar.amount / maxBarAmount) * 100));
+            return (
+              <div key={`${bar.label}-${idx}`} className="cs-week-col">
+                <div className="cs-week-bar-track">
+                  <div
+                    className={`cs-week-bar-fill ${bar.isNow ? 'is-now' : ''}`}
+                    style={{ height: `${heightPct}%` }}
+                  />
+                </div>
+                <span className={`cs-week-day ${bar.isNow ? 'is-now' : ''}`}>{bar.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Latest verified payout banner */}
+      {latestPaidItem && (
+        <div className="cs-verified-banner" role="status">
+          <span className="cs-verified-left">
+            <Check size={15} className="cs-verified-check" />
+            <span>Latest clip verified</span>
+          </span>
+          <b className="cs-verified-amt">+${latestPaidItem.payout.toFixed(2)}</b>
         </div>
       )}
 
-      <div className="nd-sub-list">
-        {submissions.map((sub) => {
-          const isChecking = sub.dataStatus === 'CHECKING';
-          const isReady = sub.dataStatus === 'READY';
-          const isRetryingThis = retryingSubmissionId === sub.id;
-          const failedIndices = computeFailedStepIndices(sub.stepChecks);
-          const reworkLabel = `REWORK ${formatStepRangeLabel(failedIndices)}`;
-
-          return (
-            <article key={sub.id} id={`data-row-${sub.id}`} className="nd-sub-row">
-              <div className={`nd-thumb sm ${isChecking ? 'has-ticks' : ''}`}>
-                {sub.videoUrl ? (
-                  <video src={sub.videoUrl} muted loop autoPlay playsInline />
-                ) : (
-                  <img src={sub.thumbnail} alt={sub.title} />
-                )}
+      {/* Active task on glasses / live checking card */}
+      {(activeTask || verifyStage !== 'idle') && (
+        <div className="cs-active-card">
+          {activeTask && (
+            <>
+              <div className="cs-active-head">
+                <img src={activeTask.thumbnail} alt={activeTask.title} className="cs-active-thumb" />
+                <div className="cs-active-copy">
+                  <span className="cs-active-eyebrow">
+                    {bridgeOnline
+                      ? isRecordingActive
+                        ? `Recording · ${formatRecClock(glassesRecording!.elapsedSec)}`
+                        : retryingSubmissionId
+                          ? `Redo on ${glassesDevice} · ${formatStepRangeLabel(targetStepIndices)}`
+                          : `Ready on ${glassesDevice}`
+                      : retryingSubmissionId
+                        ? `Redo on glasses · ${formatStepRangeLabel(targetStepIndices)}`
+                        : 'Active on Rokid Glasses'}
+                  </span>
+                  <h2 className="cs-active-title">{activeTask.title}</h2>
+                </div>
+                <b className="cs-active-pay">${lockedTaskPayout!.toFixed(2)}</b>
               </div>
 
-              <div className="nd-info">
-                <div className="nd-meta-line">
-                  <span className="mono-label soft">
-                    {sub.stationLabel} · {sub.submittedAt}
+              <div className="cs-active-steps">
+                {activeTask.hudSteps.map((raw, idx) => {
+                  const { num, text } = splitHudStep(raw);
+                  const isTargeted = targetStepIndices.includes(idx);
+                  return (
+                    <div
+                      key={raw}
+                      className={`cs-active-step ${isTargeted ? 'is-target' : 'is-kept'}`}
+                    >
+                      <span className="cs-step-num">
+                        {isTargeted ? Number(num) : <Check size={12} />}
+                      </span>
+                      <span>{text}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <input
+                ref={videoInputRef}
+                type="file"
+                accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
+                className="sr-only-input"
+                onChange={(e) => {
+                  void handleFileChange(e.target.files?.[0]);
+                }}
+              />
+
+              {bridgeOnline ? (
+                <div className="cs-active-actions">
+                  <span className="cs-pill-money">
+                    <Glasses size={14} />
+                    <span>
+                      {isRecordingActive
+                        ? `Recording ${formatRecClock(glassesRecording!.elapsedSec)} · tap glasses to stop`
+                        : 'Tap glasses touchpad to record'}
+                    </span>
                   </span>
+                  <button
+                    type="button"
+                    id="upload-video-file-btn"
+                    className="cs-btn-secondary cs-btn-sm"
+                    disabled={isBusy || isRecordingActive}
+                    onClick={() => videoInputRef.current?.click()}
+                  >
+                    <FileVideo size={14} />
+                    <span>Upload video</span>
+                  </button>
+                </div>
+              ) : (
+                <details className="cs-sim-details">
+                  <summary id="toggle-demo-sim-summary" className="cs-sim-summary">
+                    Test upload (demo)
+                  </summary>
+                  <div className="cs-active-actions">
+                    <button
+                      type="button"
+                      id="upload-recording-btn"
+                      className="cs-btn-primary cs-btn-sm"
+                      disabled={isBusy}
+                      onClick={() => onUploadClip(true)}
+                    >
+                      <UploadCloud size={15} />
+                      <span>{isPartialRework ? 'Pass redo clip' : 'Pass demo clip'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      id="simulate-reject-btn"
+                      className="cs-btn-secondary cs-btn-sm"
+                      disabled={isBusy}
+                      onClick={() => onUploadClip(false)}
+                    >
+                      <span>Test redo clip</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      id="upload-video-file-btn"
+                      className="cs-btn-secondary cs-btn-sm"
+                      disabled={isBusy}
+                      onClick={() => videoInputRef.current?.click()}
+                    >
+                      <FileVideo size={14} />
+                      <span>Upload MP4</span>
+                    </button>
+                  </div>
+                </details>
+              )}
+            </>
+          )}
+
+          {verifyStage !== 'idle' && (
+            <div className="cs-verify-steps" role="status" aria-live="polite">
+              <span className={`cs-verify-pill ${verifyStage === 'framing' ? 'is-on' : 'is-done'}`}>
+                1. Camera view
+              </span>
+              <span
+                className={`cs-verify-pill ${
+                  verifyStage === 'steps'
+                    ? 'is-on'
+                    : verifyStage === 'done_pass'
+                      ? 'is-done'
+                      : verifyStage === 'done_rework'
+                        ? 'is-warn'
+                        : ''
+                }`}
+              >
+                2. Steps check
+              </span>
+              <span className={`cs-verify-pill ${verifyStage === 'done_pass' ? 'is-done' : ''}`}>
+                3. Paid!
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Recent clips payout list */}
+      <div className="cs-clips-card">
+        <div className="cs-clips-head">
+          <h2 className="cs-clips-title">Recent Clips</h2>
+          {!activeTask && (
+            <button
+              type="button"
+              id="status-pick-bounty-btn"
+              className="cs-link-btn"
+              onClick={onGoToBounties}
+            >
+              <span>Find tasks</span>
+              <ArrowRight size={14} />
+            </button>
+          )}
+        </div>
+
+        <div className="cs-clips-list">
+          {submissions.map((sub) => {
+            const isChecking = sub.dataStatus === 'CHECKING';
+            const isReady = sub.dataStatus === 'READY';
+            const isRetryingThis = retryingSubmissionId === sub.id;
+            const failedIndices = computeFailedStepIndices(sub.stepChecks);
+            const reworkLabel = `Redo ${formatStepRangeLabel(failedIndices)}`;
+
+            return (
+              <article key={sub.id} id={`data-row-${sub.id}`} className="cs-clip-row">
+                <div className="cs-clip-thumb-wrap">
+                  {sub.videoUrl ? (
+                    <video
+                      src={sub.videoUrl}
+                      muted
+                      loop
+                      autoPlay
+                      playsInline
+                      className="cs-clip-thumb"
+                    />
+                  ) : (
+                    <img src={sub.thumbnail} alt={sub.title} className="cs-clip-thumb" />
+                  )}
                 </div>
 
-                <h2 className="nd-row-title">{sub.title}</h2>
-
-                {sub.stepChecks.length > 0 && (
-                  <div className="nd-step-eval-row">
-                    {sub.stepChecks.map((chk) => (
-                      <span
-                        key={chk.label}
-                        className={`nd-eval-chip ${chk.passed ? 'is-ok' : 'is-miss'}`}
-                      >
-                        {chk.passed ? <Check size={11} /> : <X size={11} />}
-                        <span>{chk.label}</span>
+                <div className="cs-clip-info">
+                  <strong className="cs-clip-title">{sub.title}</strong>
+                  <div className="cs-clip-meta">
+                    {isChecking ? (
+                      <span className="cs-clip-badge is-live">Checking clip…</span>
+                    ) : isReady ? (
+                      <span className="cs-clip-badge is-paid">
+                        {sub.score !== null ? `${sub.score}% · Paid` : 'Paid'}
                       </span>
-                    ))}
+                    ) : (
+                      <span className="cs-clip-badge is-warn">
+                        Redo {formatStepRangeLabel(failedIndices)}
+                      </span>
+                    )}
+                    <span className="cs-clip-time">{sub.submittedAt}</span>
                   </div>
-                )}
 
-                {sub.note && <div className="nd-sub-note">{sub.note}</div>}
-              </div>
+                  {!isReady && sub.stepChecks.length > 0 && (
+                    <div className="cs-clip-checks">
+                      {sub.stepChecks.map((chk) => (
+                        <span
+                          key={chk.label}
+                          className={`cs-check-chip ${chk.passed ? 'is-ok' : 'is-miss'}`}
+                        >
+                          {chk.passed ? <Check size={11} /> : <X size={11} />}
+                          <span>{chk.label.replace(/^\d+\s+/, '')}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
-              <div>
-                {isChecking ? (
-                  <span className="nd-status-badge is-live">
-                    <i className="mark-sq sm" />
-                    {verifyStage === 'steps' ? 'EVALUATING STEPS' : 'CHECKING FRAME'}
-                  </span>
-                ) : isReady ? (
-                  <span className="nd-status-badge is-ready">
-                    {sub.score !== null ? `${sub.score}/100 · ` : ''}PAID
-                  </span>
-                ) : (
-                  <span className="nd-status-badge">
-                    {sub.score !== null ? `${sub.score}/100 · ` : ''}NEEDS REWORK
-                  </span>
-                )}
-              </div>
+                  {!isReady && sub.note && <p className="cs-clip-note">{sub.note}</p>}
+                </div>
 
-              <div className="nd-sub-amt">
-                {isReady ? (
-                  <b>+${sub.payout.toFixed(2)}</b>
-                ) : isChecking ? (
-                  <span className="mono-label soft">${sub.lockedPayout.toFixed(2)}</span>
-                ) : isRetryingThis ? (
-                  <span className="mono-label">ON GLASSES</span>
-                ) : (
-                  <div className="nd-rework-col">
-                    <span className="mono-label soft">${sub.lockedPayout.toFixed(2)} LOCKED</span>
+                <div className="cs-clip-right">
+                  {isReady ? (
+                    <b className="cs-clip-pay is-paid">+${sub.payout.toFixed(2)}</b>
+                  ) : isChecking ? (
+                    <span className="cs-clip-pay">${sub.lockedPayout.toFixed(2)}</span>
+                  ) : isRetryingThis ? (
+                    <span className="cs-clip-badge is-live">On glasses</span>
+                  ) : (
                     <button
                       type="button"
                       id={`rework-task-btn-${sub.id}`}
-                      className="btn-outline-sharp sm"
+                      className="cs-btn-primary cs-btn-sm"
                       disabled={isBusy}
                       onClick={() => onReworkTask(sub.id, sub.taskId)}
                     >
                       <RotateCcw size={13} />
-                      <span>{reworkLabel}</span>
+                      <span>
+                        {reworkLabel} · ${sub.lockedPayout.toFixed(2)}
+                      </span>
                     </button>
-                  </div>
-                )}
-              </div>
-            </article>
-          );
-        })}
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

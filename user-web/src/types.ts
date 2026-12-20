@@ -1,4 +1,4 @@
-export type ActiveTab = 'feed' | 'scene3d' | 'leaderboard' | 'assets' | 'status';
+export type ActiveTab = 'feed' | 'status' | 'leaderboard' | 'scene3d';
 
 export type AdminTab = 'grid' | 'detail' | 'growth' | 'stats' | 'ops';
 
@@ -117,17 +117,20 @@ export interface TaskSubmission {
 export interface LeaderboardPerson {
   rank: number;
   handle: string;
-  topCanonicalSkills: string[];
-  groundedSlices: number;
-  observedClaims: number;
+  city: string;
   clipsCount: number;
+  avgQualityPct: number;
   earned: number;
 }
 
 export interface SceneLeaderboard {
   sceneId: SceneId;
-  championHandle: string;
-  championEpisodeId: string;
+  regionLabel: string;
+  exampleTitle: string;
+  exampleHandle: string;
+  exampleQualityPct: number;
+  exampleVideoUrl: string;
+  examplePosterUrl: string;
   leaders: LeaderboardPerson[];
 }
 
@@ -143,7 +146,7 @@ export interface AdminDimensionGap {
 
 export interface UserSession {
   sessionId: string;
-  authMode: 'signed_out' | 'preview' | 'signed_in';
+  authMode: 'signed_out' | 'signed_in';
   glassesPaired: boolean;
   glassesDevice: string;
   pairingToken: string;

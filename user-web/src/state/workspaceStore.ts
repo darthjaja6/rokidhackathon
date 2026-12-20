@@ -15,8 +15,8 @@ import type {
   UserSession,
 } from '../types';
 
-const STORAGE_KEY = 'rokid_bounty_workspace_v3';
-const CHANNEL_NAME = 'rokid-bounty-workspace-v3';
+const STORAGE_KEY = 'rokid_bounty_workspace_v4';
+const CHANNEL_NAME = 'rokid-bounty-workspace-v4';
 
 export interface WorkspaceSnapshot {
   user: UserSession;

@@ -6,16 +6,18 @@ When running locally with hardware (`npm run bridge` + `rokid-glasses-app/`), Ro
 
 ## Visual System
 
-All surfaces consume [`design/spec/tokens.css`](./design/spec/tokens.css) (`Night Deck`: `#080a0f` ground, `#111621` elevated deck, `#f1f5f9` primary ink, `#94a3b8` secondary slate, `#232d3f` structural hairlines, `#fcee09` high-voltage accent, `Chakra Petch` + `JetBrains Mono`, and `0px` sharp geometry). The contributor swipe feed follows [`design/STYLE-reel.md`](./design/STYLE-reel.md), the scene leaderboard follows [`design/STYLE-leaderboard.md`](./design/STYLE-leaderboard.md), and the `/admin` console extends `tokens.css` with a 12-color WCAG AA/AAA categorical skill palette documented in [`design/STYLE-admin.md`](./design/STYLE-admin.md).
+`user-web` uses a dual-surface token file at [`design/spec/tokens.css`](./design/spec/tokens.css) (mirrored byte-identically to [`public/design/spec/tokens.css`](./public/design/spec/tokens.css)):
+- **Contributor App (`/`, `[data-surface="consumer"]`)**: Clean light consumer fintech UI tailored for everyday earners (`#f8fafc` ground, `#ffffff` rounded cards, `#0f172a` ink, `#2563eb` primary actions, `#047857` / `#10b981` money accents, `Plus Jakarta Sans` + `Inter` + `JetBrains Mono`). See [`design/STYLE-consumer.md`](./design/STYLE-consumer.md).
+- **Internal Admin Console (`/admin`, `:root` / `[data-surface="admin"]`)**: Preserved dark `Night Deck` console (`#080a0f` ground, `#fcee09` accent, 0px corners, 12-color categorical skill palette). See [`design/STYLE-admin.md`](./design/STYLE-admin.md).
 
 ## Application Routes
 
 ### 1. Contributor App (`/`)
-Designed around low-density mobile usability and hands-free headset capture:
-- **Short-Video Vertical Task Feed (`FEED`)**: Default full-screen vertical snap-scroll stream (`1` task per viewport) displaying live 109° POV video/imagery, scene filters, compact `$PAYOUT` and prop glimpse, and a tap/button slide-up `TaskDetailSheet` revealing required setup props, `01–03` HUD steps, auto-QC pass gates, and one-tap QR claim.
-- **3D Spatial Scenes & Counter-Photo Matcher (`3D SCENES`)**: Full-viewport Three.js PBR stage (`HDRLoader` studio IBL + `PCFShadowMap` shadows) across 6 Blender CAD scenes (`Home Kitchen`, `Dining & Counter`, `Retail Shop`, `Smart Factory`, plus 2 upcoming sectors) with counter setup prop matching.
-- **PDI-Grounded Leaderboard & 3D Asset Turntable (`LEADERBOARD` / `ASSETS`)**: Scene-by-scene `#01` Wake-31 egocentric recordings with synchronized below-video `Slice → Skill` tri-phase timelines, frame-observed physical claims, and contributor rankings alongside an 18-assembly CAD inspector.
-- **Live Status & Step-Level Rework (`MY STATUS`)**: Receives real Rokid Glasses MP4 + 100Hz IMU recordings (or standalone demo simulations), checks segmented steps (`01–03`), settles payouts immediately, and re-dispatches partial rework only for failed steps.
+Minimal light mobile-first interface built around a single `Login Sample User` entry screen and 4 primary tabs (`feed`, `status`, `leaderboard`, `scene3d`):
+- **Task Feed (`Feed`)**: Vertical snap-scroll task stream (`1` task per viewport) with rounded media cards, room filter pills, emerald payout display, slide-up `Steps` sheet, and one-tap Rokid Glasses QR claim.
+- **Earnings & Active Task (`Status`)**: Dark slate-to-emerald `Total Earned` wallet hero card with `Cash Out` button, 2-up `Paid Clips` and `Avg Quality` cards, `This Week` 7-bar earnings chart, verified clip banner, active glasses session card, and step-level partial redo.
+- **Weekly Ranks (`Ranks`)**: Room-filtered top example clip video alongside top weekly earners and progress bars.
+- **3D Rooms & Equipment (`Scenes`)**: Toggle between `3D Rooms` (interactive Three.js PBR rooms with counter-photo prop matching) and `Equipment` (3D CAD turntable inspector).
 - **Hidden AR Through-the-Lens Monitor (`Shift+D`)**: Live waveguide HUD + camera preview dock with one-click macOS `arMp4Writer.swift` clip recording when the LAN bridge is running.
 
 ### 2. Internal Post-Processing & Admin Console (`/admin`)

@@ -27,12 +27,12 @@ interface AssetVaultPanelProps {
 type AssetFilter = 'all' | 'home' | 'dining' | 'retail' | 'factory' | 'upcoming';
 
 const FILTER_TABS: ReadonlyArray<readonly [AssetFilter, string]> = [
-  ['all', 'ALL'],
-  ['home', 'KITCHEN'],
-  ['dining', 'DINING'],
-  ['retail', 'RETAIL'],
-  ['factory', 'FACTORY'],
-  ['upcoming', 'SOON'],
+  ['all', 'All'],
+  ['home', 'Kitchen'],
+  ['dining', 'Dining'],
+  ['retail', 'Retail'],
+  ['factory', 'Factory'],
+  ['upcoming', 'Soon'],
 ];
 
 export function AssetVaultPanel({
@@ -109,8 +109,8 @@ export function AssetVaultPanel({
       new THREE.CylinderGeometry(2.15, 2.25, 0.08, 48),
       new THREE.MeshStandardMaterial({
         color: tokens.groundAlt.clone().lerp(tokens.hairline, 0.55),
-        metalness: 0.35,
-        roughness: 0.48,
+        metalness: 0.25,
+        roughness: 0.52,
       })
     );
     pedestal.position.y = -0.04;
@@ -201,15 +201,15 @@ export function AssetVaultPanel({
       })
       .catch((err) => {
         if (seq === loadSeqRef.current) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load 3D CAD model');
+          setLoadError(err instanceof Error ? err.message : 'Failed to load 3D model');
         }
       });
   }, [selectedAsset, reloadNonce]);
 
   return (
-    <section className="vault-split-shell" aria-label="3D Asset Library">
-      <aside className="vault-sidebar">
-        <div className="vault-filter-bar" role="tablist" aria-label="Filter 3D Assets">
+    <section className="cs-vault-shell" aria-label="Equipment library">
+      <aside className="cs-vault-sidebar">
+        <div className="cs-filter-row" role="tablist" aria-label="Filter equipment">
           {FILTER_TABS.map(([key, label]) => (
             <button
               key={key}
@@ -217,7 +217,7 @@ export function AssetVaultPanel({
               role="tab"
               aria-selected={filter === key}
               id={`asset-filter-${key}`}
-              className={`vault-filter-pill ${filter === key ? 'is-on' : ''}`}
+              className={`cs-filter-pill ${filter === key ? 'is-on' : ''}`}
               onClick={() => {
                 onTapSound();
                 setFilter(key);
@@ -228,7 +228,7 @@ export function AssetVaultPanel({
           ))}
         </div>
 
-        <div className="vault-list">
+        <div className="cs-vault-list">
           {filteredAssets.map((item) => {
             const isSel = item.key === selectedAsset.key;
             const locked = item.status === 'COMING_SOON';
@@ -242,21 +242,21 @@ export function AssetVaultPanel({
                 key={item.key}
                 type="button"
                 id={`asset-card-${item.key}`}
-                className={`vault-row ${isSel ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
+                className={`cs-vault-row ${isSel ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
                 onClick={() => {
                   onTapSound();
                   setSelectedKey(item.key);
                 }}
               >
-                <div className="vault-row-main">
-                  <strong className="vault-row-name">{item.name}</strong>
-                  <span className="mono-label soft">{item.sceneName}</span>
+                <div className="cs-vault-row-main">
+                  <strong className="cs-vault-row-name">{item.name}</strong>
+                  <span className="cs-meta-text">{item.sceneName}</span>
                 </div>
 
                 {locked ? (
-                  <span className="mono-label soft">SOON</span>
+                  <span className="cs-meta-text">Soon</span>
                 ) : (
-                  <b className="vault-row-pay">${topPay.toFixed(2)}</b>
+                  <b className="cs-vault-row-pay">${topPay.toFixed(2)}</b>
                 )}
               </button>
             );
@@ -264,68 +264,70 @@ export function AssetVaultPanel({
         </div>
       </aside>
 
-      <div className="vault-stage">
-        <div ref={turntableRef} className="vault-turntable-canvas" />
+      <div className="cs-vault-stage">
+        <div ref={turntableRef} className="cs-vault-canvas" />
 
         {loadError && (
-          <div className="vp-error-banner" role="alert">
+          <div className="cs-vp-error" role="alert">
             <AlertTriangle size={15} />
             <span>{loadError}</span>
             <button
               type="button"
-              className="btn-outline-sharp sm"
+              className="cs-btn-secondary cs-btn-sm"
               onClick={() => setReloadNonce((n) => n + 1)}
             >
-              RETRY
+              Retry
             </button>
           </div>
         )}
 
-        <div className="vault-overlay-card">
-          <div className="eyebrow-row is-spread">
-            <span className="mono-label soft">{selectedAsset.sceneName}</span>
+        <div className="cs-vault-card">
+          <div className="cs-vault-card-top">
+            <span className="cs-meta-text">{selectedAsset.sceneName}</span>
             {selectedAsset.status === 'COMING_SOON' && (
-              <span className="eyebrow-row mono-label soft">
+              <span className="cs-clip-badge">
                 <Lock size={11} />
-                <span>COMING SOON</span>
+                <span>Coming soon</span>
               </span>
             )}
           </div>
 
-          <h2 className="vault-overlay-title">{selectedAsset.name}</h2>
-          <p className="vault-overlay-desc">{selectedAsset.description}</p>
+          <h2 className="cs-card-title">{selectedAsset.name}</h2>
+          <p className="cs-meta-text">{selectedAsset.description}</p>
 
           {selectedAsset.status === 'ACTIVE' ? (
-            <div className="vault-overlay-actions">
+            <div className="cs-vault-actions">
               {linkedBounties.map((b, idx) => {
                 const isClaimed = b.id === activeTaskId;
                 return (
-                  <div key={b.id} className="vault-linked-bounty">
+                  <div key={b.id} className="cs-vault-task-row">
                     <div>
-                      <div className="vault-bounty-name">{b.title}</div>
-                      <span className="mono-label soft">{b.duration}</span>
+                      <div className="cs-vault-task-title">{b.title}</div>
+                      <span className="cs-meta-text">{b.duration}</span>
                     </div>
-                    <div className="vault-bounty-right">
-                      <b className="vault-bounty-pay">${b.payout.toFixed(2)}</b>
+                    <div className="cs-vault-task-right">
+                      <b className="cs-vault-row-pay">${b.payout.toFixed(2)}</b>
                       {isClaimed ? (
                         <button
                           type="button"
                           id={`vault-active-${b.id}`}
-                          className="btn-outline-sharp sm"
+                          className="cs-btn-secondary cs-btn-sm"
                           onClick={onGoToStatus}
                         >
                           <Check size={13} />
-                          <span>ON GLASSES</span>
+                          <span>On Glasses</span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           id={`vault-claim-${b.id}`}
-                          className={idx === 0 ? 'btn-voltage sm' : 'btn-outline-sharp sm'}
+                          className={
+                            idx === 0 ? 'cs-btn-primary cs-btn-sm' : 'cs-btn-secondary cs-btn-sm'
+                          }
                           onClick={() => onClaimTask(b)}
                           disabled={b.slotsLeft === 0}
                         >
-                          {b.slotsLeft === 0 ? 'FULL' : 'CLAIM'}
+                          {b.slotsLeft === 0 ? 'Full' : 'View'}
                         </button>
                       )}
                     </div>
@@ -336,19 +338,17 @@ export function AssetVaultPanel({
               <button
                 type="button"
                 id="vault-open-in-3d-btn"
-                className="btn-outline-sharp full"
+                className="cs-btn-secondary full"
                 onClick={() => onOpenInScene(selectedAsset.sceneId, selectedAsset.stationId)}
               >
-                <span>OPEN IN 3D SCENE</span>
+                <span>Open in 3D room</span>
                 <ArrowUpRight size={15} />
               </button>
             </div>
           ) : (
-            <div className="vault-soon-note">Opening in upcoming bounty release.</div>
+            <p className="cs-meta-text">More tasks opening here soon.</p>
           )}
         </div>
-
-        <span className="vault-credit-tag">Blender 4.0 CAD · CC0 Poly Haven</span>
       </div>
     </section>
   );

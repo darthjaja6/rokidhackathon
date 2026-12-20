@@ -49,7 +49,6 @@ interface SceneViewport3DProps {
     ) => Partial<Record<SceneId, CapturedSceneSetup>>
   ) => void;
   activeTaskId: string | null;
-  isPreviewMode: boolean;
   isModalOpen: boolean;
   selectedSceneId: SceneId | null;
   selectedStationId: string | null;
@@ -104,7 +103,6 @@ export function SceneViewport3D({
   sceneSetups,
   onUpdateSceneSetups,
   activeTaskId,
-  isPreviewMode,
   isModalOpen,
   selectedSceneId,
   selectedStationId,
@@ -824,7 +822,7 @@ export function SceneViewport3D({
   const isCurrentClaimed = currentTask ? currentTask.id === activeTaskId : false;
 
   return (
-    <section className="stage-3d-full" aria-label="3D Spatial Bounties">
+    <section className="cs-stage-3d" aria-label="3D Rooms">
       <div ref={mountRef} className="vp-canvas-host" />
 
       <input
@@ -843,21 +841,21 @@ export function SceneViewport3D({
 
       <div ref={hudTlRef} className="stage-hud-tl">
         {selectedScene ? (
-          <div className="stage-nav-bar">
+          <div className="cs-stage-nav">
             <button
               type="button"
               id="vp-back-sectors-btn"
-              className="stage-back-btn"
+              className="cs-stage-pill-btn"
               onClick={() => {
                 setHoveredSectorId(null);
                 onSelectScene(null);
               }}
             >
               <ArrowLeft size={14} />
-              <span>ALL SCENES</span>
+              <span>All rooms</span>
             </button>
 
-            <div className="stage-scene-pills" role="tablist" aria-label="Active 3D Scenes">
+            <div className="stage-scene-pills" role="tablist" aria-label="Active 3D rooms">
               {activeSectors.map((sec) => {
                 const isOn = sec.id === selectedScene.id;
                 return (
@@ -867,7 +865,7 @@ export function SceneViewport3D({
                     role="tab"
                     aria-selected={isOn}
                     id={`scene-switch-${sec.id}`}
-                    className={`stage-scene-pill ${isOn ? 'is-on' : ''}`}
+                    className={`cs-filter-pill ${isOn ? 'is-on' : ''}`}
                     onClick={() => {
                       if (!isOn) onSelectScene(sec.id);
                     }}
@@ -879,10 +877,7 @@ export function SceneViewport3D({
             </div>
           </div>
         ) : (
-          <div className="stage-hud-chip">
-            <i className="mark-sq sm" />
-            <span>SELECT A 3D SCENE TO ENTER</span>
-          </div>
+          <div className="cs-stage-hint-pill">Tap a room to see tasks</div>
         )}
       </div>
 
@@ -890,45 +885,44 @@ export function SceneViewport3D({
         <button
           type="button"
           id="reopen-scene-drawer-btn"
-          className="stage-reopen-btn"
+          className="cs-stage-reopen-btn"
           onClick={() => {
             onTapSound();
             onSetDrawerOpen(true);
           }}
         >
           <Camera size={14} />
-          <span>SETUP &amp; TASKS ({sceneTasks.length})</span>
+          <span>Tasks ({sceneTasks.length})</span>
         </button>
       )}
 
       <button
         type="button"
         id="vp-reset-cam-btn"
-        className="stage-reset-btn"
+        className="cs-stage-reset-btn"
         onClick={handleResetCamera}
-        aria-label="Reset 3D camera"
-        title="Reset 3D camera"
+        aria-label="Reset camera"
+        title="Reset camera"
       >
         <RotateCcw size={15} />
       </button>
 
       {isLoadingModels && (
-        <div className="vp-loading-badge" role="status">
-          <i className="mark-sq sm" />
-          <span>LOADING 3D SCENE…</span>
+        <div className="cs-vp-loading" role="status">
+          Loading room…
         </div>
       )}
 
       {loadError && (
-        <div className="vp-error-banner" role="alert">
+        <div className="cs-vp-error" role="alert">
           <AlertTriangle size={15} />
-          <span>3D SCENE LOAD FAILED: {loadError}</span>
+          <span>Could not load room: {loadError}</span>
           <button
             type="button"
-            className="btn-outline-sharp sm"
+            className="cs-btn-secondary cs-btn-sm"
             onClick={() => setReloadNonce((n) => n + 1)}
           >
-            RETRY
+            Retry
           </button>
         </div>
       )}
@@ -946,7 +940,7 @@ export function SceneViewport3D({
                 }}
                 type="button"
                 id={`pin-3d-${pin.id}`}
-                className={`vp-pin ${pin.selected ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
+                className={`cs-vp-pin ${pin.selected ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
                 onClick={() => {
                   if (pin.kind === 'sector') {
                     if (locked) {
@@ -966,11 +960,11 @@ export function SceneViewport3D({
                   }
                 }}
               >
-                <span className="vp-pin-metric">
+                <span className="cs-vp-pin-metric">
                   {locked && <Lock size={10} />}
                   <span>{pin.metric}</span>
                 </span>
-                <strong className="vp-pin-title">{pin.title}</strong>
+                <strong className="cs-vp-pin-title">{pin.title}</strong>
               </button>
             );
           })}
@@ -978,24 +972,18 @@ export function SceneViewport3D({
       )}
 
       {selectedScene && drawerVisible && (
-        <aside
-          ref={drawerRef}
-          className="station-detail-drawer"
-          aria-label="Scene Setup & Task Guidance"
-        >
+        <aside ref={drawerRef} className="cs-scene-drawer" aria-label="Room tasks">
           {!selectedStation || !currentTask ? (
             <>
-              <div className="drawer-head">
+              <div className="cs-drawer-head">
                 <div>
-                  <span className="mono-label soft">
-                    {sceneTasks.length} TASKS IN SCENE SUPERSET
-                  </span>
-                  <h2 className="drawer-station-name">{selectedScene.name}</h2>
+                  <span className="cs-meta-text">{sceneTasks.length} available tasks</span>
+                  <h2 className="cs-card-title">{selectedScene.name}</h2>
                 </div>
                 <button
                   type="button"
                   id="close-scene-drawer-btn"
-                  className="icon-sq-btn sm"
+                  className="cs-icon-btn sm"
                   onClick={() => {
                     onTapSound();
                     onSetDrawerOpen(false);
@@ -1007,84 +995,83 @@ export function SceneViewport3D({
               </div>
 
               {!currentSetup ? (
-                <div className="setup-scan-box">
-                  <p className="setup-scan-copy">
-                    Snap a photo of your counter to detect available items and get personalized task
-                    recommendations.
+                <div className="cs-setup-box">
+                  <p className="cs-meta-text">
+                    Take a photo of your table to see which tasks match what you have.
                   </p>
-                  <div className="setup-scan-btns">
+                  <div className="cs-setup-btns">
                     <button
                       type="button"
                       id="snap-demo-photo-btn"
-                      className="btn-voltage full"
+                      className="cs-btn-primary full"
                       onClick={() => applyDemoPreset(selectedScene, 0)}
                     >
                       <Camera size={15} />
-                      <span>SNAP DEMO PHOTO</span>
+                      <span>Try demo photo</span>
                     </button>
                     <button
                       type="button"
                       id="upload-setup-photo-btn"
-                      className="btn-outline-sharp full sm"
+                      className="cs-btn-secondary full cs-btn-sm"
                       onClick={() => photoInputRef.current?.click()}
                     >
                       <Upload size={14} />
-                      <span>UPLOAD YOUR PHOTO</span>
+                      <span>Upload photo</span>
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="setup-result-box">
+                <div className="cs-setup-result">
                   {(selectedScene.setupPresets?.length ?? 0) > 1 && (
-                    <div className="drawer-task-tabs">
+                    <div className="cs-drawer-tabs">
                       {selectedScene.setupPresets!.map((pr, idx) => (
                         <button
                           key={pr.id}
                           type="button"
                           id={`preset-tab-${pr.id}`}
-                          className={`drawer-task-tab ${currentSetup.presetId === pr.id ? 'is-on' : ''}`}
+                          className={`cs-switch-pill ${currentSetup.presetId === pr.id ? 'is-on' : ''}`}
                           onClick={() => applyDemoPreset(selectedScene, idx)}
                         >
-                          <span>{pr.label}</span>
+                          {pr.label}
                         </button>
                       ))}
                     </div>
                   )}
 
-                  <div className="setup-photo-preview has-ticks">
-                    <img src={currentSetup.photoUrl} alt="Captured scene setup" />
-                    <div className="setup-photo-bar">
+                  <div className="cs-setup-photo">
+                    <img src={currentSetup.photoUrl} alt="Your table setup" />
+                    <div className="cs-setup-photo-bar">
                       <button
                         type="button"
-                        className="nd-cam-btn"
+                        className="cs-frosted-mini-btn"
                         onClick={() => photoInputRef.current?.click()}
                       >
-                        UPLOAD
+                        Upload
                       </button>
                       <button
                         type="button"
                         id="clear-setup-photo-btn"
-                        className="nd-cam-btn"
+                        className="cs-frosted-mini-btn"
                         onClick={() => clearSceneSetup(selectedScene.id)}
                       >
-                        RESET
+                        Reset
                       </button>
                     </div>
                   </div>
 
-                  <div className="setup-props-wrap">
-                    <span className="mono-label soft">DETECTED ITEMS (TAP TO ADJUST)</span>
-                    <div className="setup-prop-chips">
+                  <div className="cs-sheet-section">
+                    <span className="cs-section-label">Items on your table</span>
+                    <div className="cs-chip-row">
                       {allSceneProps.map((prop) => {
                         const active = currentSetup.props.includes(prop);
                         return (
                           <button
                             key={prop}
                             type="button"
-                            className={`setup-prop-chip ${active ? 'is-on' : ''}`}
+                            className={`cs-prop-toggle ${active ? 'is-on' : ''}`}
                             onClick={() => toggleSetupProp(selectedScene.id, prop)}
                           >
-                            {active && <Check size={10} />}
+                            {active && <Check size={11} />}
                             <span>{prop}</span>
                           </button>
                         );
@@ -1095,44 +1082,41 @@ export function SceneViewport3D({
               )}
 
               {currentSetup ? (
-                <div className="superset-group">
-                  <div className="eyebrow-row">
-                    <i className="mark-sq sm" />
-                    <span className="mono-label">
-                      RECOMMENDED FOR YOUR SETUP ({matchedTasks.length})
-                    </span>
-                  </div>
+                <div className="cs-superset-group">
+                  <span className="cs-section-label">
+                    Matched to your table ({matchedTasks.length})
+                  </span>
 
                   {matchedTasks.length > 0 ? (
-                    <div className="superset-list">
+                    <div className="cs-superset-list">
                       {matchedTasks.map((task, idx) => (
                         <button
                           key={task.id}
                           type="button"
                           id={`rec-task-${task.id}`}
-                          className={`superset-row is-matched ${idx === 0 ? 'is-top-match' : ''}`}
+                          className={`cs-superset-row ${idx === 0 ? 'is-top' : ''}`}
                           onClick={() => handlePickTaskFromList(task)}
                         >
-                          <div className="superset-row-left">
+                          <div className="cs-superset-left">
                             <strong>{task.title}</strong>
-                            <span className="mono-label soft">{task.duration} · READY TO DO</span>
+                            <span className="cs-meta-text">{task.duration} · Ready</span>
                           </div>
-                          <b className="superset-row-pay">${task.payout.toFixed(2)}</b>
+                          <b className="cs-vault-row-pay">${task.payout.toFixed(2)}</b>
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <p className="setup-scan-copy">
-                      No tasks match the selected items. Tap items above or try another photo.
+                    <p className="cs-meta-text">
+                      No matching tasks yet. Tap items above to update your table.
                     </p>
                   )}
 
                   {unmatchedTasks.length > 0 && (
                     <>
-                      <span className="mono-label soft">
-                        OTHER TASKS IN SCENE ({unmatchedTasks.length})
+                      <span className="cs-section-label">
+                        Other tasks ({unmatchedTasks.length})
                       </span>
-                      <div className="superset-list">
+                      <div className="cs-superset-list">
                         {unmatchedTasks.map((task) => {
                           const missing = task.requiredProps.filter(
                             (r) => !currentSetup.props.includes(r)
@@ -1141,16 +1125,16 @@ export function SceneViewport3D({
                             <button
                               key={task.id}
                               type="button"
-                              className="superset-row is-unmatched"
+                              className="cs-superset-row is-dim"
                               onClick={() => handlePickTaskFromList(task)}
                             >
-                              <div className="superset-row-left">
+                              <div className="cs-superset-left">
                                 <strong>{task.title}</strong>
-                                <span className="mono-label soft">
-                                  Missing: {missing.join(', ')}
+                                <span className="cs-meta-text">
+                                  Need: {missing.join(', ')}
                                 </span>
                               </div>
-                              <b className="superset-row-pay">${task.payout.toFixed(2)}</b>
+                              <b className="cs-vault-row-pay">${task.payout.toFixed(2)}</b>
                             </button>
                           );
                         })}
@@ -1159,22 +1143,22 @@ export function SceneViewport3D({
                   )}
                 </div>
               ) : (
-                <div className="superset-group">
-                  <span className="mono-label soft">SCENE TASK SUPERSET</span>
-                  <div className="superset-list">
+                <div className="cs-superset-group">
+                  <span className="cs-section-label">Available tasks</span>
+                  <div className="cs-superset-list">
                     {sceneTasks.map((task) => (
                       <button
                         key={task.id}
                         type="button"
                         id={`superset-task-${task.id}`}
-                        className="superset-row"
+                        className="cs-superset-row"
                         onClick={() => handlePickTaskFromList(task)}
                       >
-                        <div className="superset-row-left">
+                        <div className="cs-superset-left">
                           <strong>{task.title}</strong>
-                          <span className="mono-label soft">{task.duration}</span>
+                          <span className="cs-meta-text">{task.duration}</span>
                         </div>
-                        <b className="superset-row-pay">${task.payout.toFixed(2)}</b>
+                        <b className="cs-vault-row-pay">${task.payout.toFixed(2)}</b>
                       </button>
                     ))}
                   </div>
@@ -1183,34 +1167,34 @@ export function SceneViewport3D({
             </>
           ) : (
             <>
-              <div className="drawer-head">
+              <div className="cs-drawer-head">
                 <div>
                   <button
                     type="button"
                     id="drawer-back-setup-btn"
-                    className="drawer-back-link"
+                    className="cs-link-btn"
                     onClick={() => onSelectStation(null)}
                   >
-                    ← {currentSetup ? 'RECOMMENDED TASKS' : 'SCENE SETUP & TASKS'}
+                    ← {currentSetup ? 'Matched tasks' : 'All tasks'}
                   </button>
-                  <h2 className="drawer-station-name">{selectedStation.name}</h2>
+                  <h2 className="cs-card-title">{selectedStation.name}</h2>
                 </div>
                 <button
                   type="button"
                   id="close-station-drawer-btn"
-                  className="icon-sq-btn sm"
+                  className="cs-icon-btn sm"
                   onClick={() => {
                     onSetDrawerOpen(false);
                     onSelectStation(null);
                   }}
-                  aria-label="Close workstation detail"
+                  aria-label="Close panel"
                 >
                   <X size={15} />
                 </button>
               </div>
 
               {stationBounties.length > 1 && (
-                <div className="drawer-task-tabs" role="tablist" aria-label="Workstation Tasks">
+                <div className="cs-drawer-tabs" role="tablist" aria-label="Station tasks">
                   {stationBounties.map((t, idx) => (
                     <button
                       key={t.id}
@@ -1218,43 +1202,42 @@ export function SceneViewport3D({
                       role="tab"
                       aria-selected={currentTask.id === t.id}
                       id={`drawer-task-tab-${t.id}`}
-                      className={`drawer-task-tab ${currentTask.id === t.id ? 'is-on' : ''}`}
+                      className={`cs-switch-pill ${currentTask.id === t.id ? 'is-on' : ''}`}
                       onClick={() => {
                         onTapSound();
                         onSelectTask(t.id);
                       }}
                     >
-                      <span>0{idx + 1} · {t.duration}</span>
-                      <b>${t.payout.toFixed(2)}</b>
+                      #{idx + 1} · ${t.payout.toFixed(2)}
                     </button>
                   ))}
                 </div>
               )}
 
-              <div className="drawer-shot has-ticks">
+              <div className="cs-drawer-shot">
                 <img src={currentTask.thumbnail} alt={currentTask.title} />
-                <span className="nd-cam-chip">{currentTask.duration}</span>
+                <span className="cs-frosted-pill cs-drawer-dur">{currentTask.duration}</span>
               </div>
 
-              <div className="drawer-title-row">
-                <h3 className="drawer-task-title">{currentTask.title}</h3>
-                <b className="drawer-task-pay">${currentTask.payout.toFixed(2)}</b>
+              <div className="cs-drawer-title-row">
+                <h3 className="cs-card-title">{currentTask.title}</h3>
+                <b className="cs-sheet-pay-val">${currentTask.payout.toFixed(2)}</b>
               </div>
 
-              <div className="drawer-req-line">
+              <div className="cs-chip-row">
                 {currentTask.requiredProps.map((prop) => (
-                  <span key={prop} className="mono-label soft">
+                  <span key={prop} className="cs-soft-pill">
                     {prop}
                   </span>
                 ))}
               </div>
 
-              <div className="drawer-steps">
+              <div className="cs-step-list">
                 {currentTask.hudSteps.map((raw) => {
                   const { num, text } = splitHudStep(raw);
                   return (
-                    <div key={raw} className="drawer-step-row">
-                      <span className="nd-idx is-accent">{num}</span>
+                    <div key={raw} className="cs-step-row">
+                      <span className="cs-step-num">{Number(num)}</span>
                       <span>{text}</span>
                     </div>
                   );
@@ -1265,27 +1248,21 @@ export function SceneViewport3D({
                 <button
                   type="button"
                   id={`scene-active-btn-${currentTask.id}`}
-                  className="btn-outline-sharp full"
+                  className="cs-btn-secondary full"
                   onClick={onGoToStatus}
                 >
                   <Check size={15} />
-                  <span>ON GLASSES · UPLOAD &amp; EVALUATE</span>
+                  <span>On Glasses · View Status</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   id={`scene-claim-btn-${currentTask.id}`}
-                  className="btn-voltage full"
+                  className="cs-btn-primary full"
                   disabled={currentTask.slotsLeft === 0}
                   onClick={() => onDispatchTask(currentTask)}
                 >
-                  <span>
-                    {currentTask.slotsLeft === 0
-                      ? 'SOLD OUT'
-                      : isPreviewMode
-                        ? 'SIGN IN & CLAIM ON GLASSES'
-                        : 'CLAIM ON GLASSES'}
-                  </span>
+                  <span>{currentTask.slotsLeft === 0 ? 'Full' : 'Claim on Glasses'}</span>
                   {currentTask.slotsLeft > 0 && <ArrowRight size={16} />}
                 </button>
               )}

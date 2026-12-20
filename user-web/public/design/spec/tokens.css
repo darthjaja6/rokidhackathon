@@ -1,79 +1,117 @@
-/* Rokid Bounty — design tokens · v0.2 (2026-12-06)
-   方向：A Night Deck。赛博朋克悬赏终端：深曜石黑底、冷白工业棱角字、0 圆角切面，砍掉杂乱霓虹，全场只留一抹高压赛博黄给头号赏金与主动作。
-   规矩（写给以后改这个文件的人）：
-   - 强调色只给小东西：一个编号、一个词、一个小方块、一条线、悬停。不做大面积底色。
-   - 取景装置用来框东西，不是 logo，不铺成壁纸。
-   - 视觉素材统一为暗调工业纪实家族：Blender 4.0 硬表面工业金属 CAD 3D 场景模型 + 高对比碳素台面 109° POV 实拍缩略图（冷白顶光勾勒边缘，主任务套入刻度 ticks 取景框）。
-   - 不用：青色、荧光绿、洋红等多种霓虹色混用（告别杂乱灯牌感）
-   - 不用：大面积黄色背景或超过三个词的黄色正文
-   - 不用：柔和圆角卡片与弥散彩色发光阴影
-   - 不用：在实拍配图内嵌任何文字或杂乱街景背景
-   - 任何页面、deck、模板都只引用这里的变量；缺什么先加到这里。
-   字体来源（评审时在线加载，上线前改成自托管或确认授权）：
-     https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap */
+/* Rokid Bounty — design tokens · v0.3 (2026-12-20)
+   Dual-surface token source:
+   - :root / [data-surface="admin"] -> B2B Night Deck (/admin). Dark obsidian ground, 0px corners, Chakra Petch + JetBrains Mono, Cyber Voltage accent, and 12 neon categorical --skill-0..11 colors calibrated for #080a0f.
+   - [data-surface="consumer"] -> Everyday Earner light fintech surface (/). Clean off-white ground, crisp white rounded cards, royal-blue actions, emerald money states, Plus Jakarta Sans + Inter + JetBrains Mono.
+   All CSS and TSX code must reference variables defined here; never hardcode raw colors, font weights, or letter spacing in src/. */
 :root {
-  /* color：按角色命名，换色只改这里 */
-  --ground: #080a0f;  /* 底：页面主背景 · Obsidian Void */
-  --ground-alt: #111621;  /* 次底：交替区块、卡片、代码块 · Carbon Deck */
-  --ink: #f1f5f9;  /* 字：标题与正文 · Optic White */
-  --ink-soft: #94a3b8;  /* 次字：说明、图注 · Gunmetal Slate */
-  --hairline: #232d3f;  /* 细线：分隔线、表格线、边框 · Chassis Seam */
-  --accent: #fcee09;  /* 强调：只有一个，只给小东西 · Cyber Voltage */
-  --on-accent: #080a0f;  /* 强调色上的字 */
+  /* color: Admin Night Deck (:root default) */
+  --ground: #080a0f;  /* Primary page background · Obsidian Void */
+  --ground-alt: #111621;  /* Cards, elevated panels, and code surfaces · Carbon Deck */
+  --surface-muted: #171e2c;  /* Recessed pills and secondary controls */
+  --surface-bar: #232d3f;  /* Inactive bars, tracks, and grabbers */
+  --ink: #f1f5f9;  /* Primary text and headings · Optic White */
+  --ink-soft: #94a3b8;  /* Secondary labels and captions · Gunmetal Slate */
+  --hairline: #232d3f;  /* Borders, dividers, and seams · Chassis Seam */
+  --border-strong: #334155;  /* Hover and focused border emphasis */
+  --accent: #fcee09;  /* Single high-voltage accent for primary actions · Cyber Voltage */
+  --accent-soft: rgba(252, 238, 9, 0.12);  /* Subtle accent tint background */
+  --on-accent: #080a0f;  /* High-contrast text placed on --accent */
 
-  /* type：最多两个家族 */
+  /* semantic money & status defaults */
+  --money: #34d399;  /* Accessible positive earnings text and badges */
+  --money-bright: #10b981;  /* Graphical chart bars and active status dots */
+  --money-soft: rgba(16, 185, 129, 0.14);  /* Soft emerald pill/banner background */
+  --money-border: rgba(52, 211, 153, 0.35);  /* Emerald tint border */
+  --money-on-dark: #34d399;  /* Emerald text over dark wallet or video scrims */
+  --on-money: #ffffff;  /* Text on solid --money action buttons */
+  --warn: #fbbf24;  /* Amber rework text and alert icons */
+  --warn-soft: rgba(251, 191, 36, 0.14);  /* Soft amber alert background */
+  --warn-border: rgba(251, 191, 36, 0.35);  /* Amber alert border */
+
+  /* wallet hero, media overlay, backdrop, 3D lighting & QR scan defaults */
+  --wallet-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f3d32 100%);  /* Hero balance card surface */
+  --wallet-ink: #ffffff;  /* Primary text inside wallet hero card */
+  --wallet-muted: #cbd5e1;  /* Secondary caption text inside wallet hero card */
+  --wallet-pill-bg: rgba(16, 185, 129, 0.18);  /* Live earnings pill fill on dark card */
+  --wallet-pill-border: rgba(52, 211, 153, 0.38);  /* Live earnings pill border on dark card */
+  --media-dark: #0f172a;  /* Video/photo loading canvas */
+  --media-ink: #ffffff;  /* Primary text over media overlays */
+  --media-ink-soft: rgba(255, 255, 255, 0.82);  /* Secondary metadata over media overlays */
+  --media-pill-bg: rgba(15, 23, 42, 0.62);  /* Frosted pill fill over photos/videos */
+  --media-pill-border: rgba(255, 255, 255, 0.22);  /* Frosted pill border */
+  --media-scrim: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.32) 0%,
+    rgba(15, 23, 42, 0.04) 36%,
+    rgba(15, 23, 42, 0.18) 60%,
+    rgba(15, 23, 42, 0.88) 100%
+  );  /* Legibility scrim on feed cards */
+  --backdrop-scrim: rgba(15, 23, 42, 0.46);  /* Modal and bottom-sheet backdrop */
+  --studio-key: #f8fafc;  /* 3D hemisphere and key directional light */
+  --studio-rim: #94a3b8;  /* 3D rim backlight */
+  --qr-dark: #000000;  /* QR module foreground (always black for optical scan) */
+  --qr-light: #ffffff;  /* QR quiet zone background (always white for optical scan) */
+
+  /* type */
   --font-display: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
   --font-text: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-  --text-2xs: 0.65625rem;  /* 10.5：高密度 HUD 微标签 */
-  --text-xs: 0.75rem;  /* 12：标签、页脚 */
-  --text-sm: 0.875rem;  /* 14：说明、表格、卡片正文 */
-  --text-base: 1.0625rem;  /* 17：正文 */
-  --text-sub: 1.1875rem;  /* 19：紧凑行标题与标识 */
-  --text-md: 1.375rem;  /* 22：导语、卡片标题 */
-  --text-pay: 1.7rem;  /* 27.2：列表与抽屉金额 */
-  --text-lg: 2rem;  /* 32：区块标题 */
-  --text-kpi: 2.35rem;  /* 37.6：核心金额与仪表盘大数字 */
-  --text-xl: clamp(2.5rem, 5.4vw, 4.25rem);  /* 页面与首屏标题 */
+  --text-2xs: 0.65625rem;  /* 10.5px compact labels and mobile dock text */
+  --text-xs: 0.75rem;  /* 12px pills, metadata, and captions */
+  --text-sm: 0.875rem;  /* 14px body rows, buttons, and cards */
+  --text-base: 1.0625rem;  /* 17px default body text */
+  --text-sub: 1.1875rem;  /* 19px compact card titles and wordmarks */
+  --text-md: 1.375rem;  /* 22px modal and feed titles */
+  --text-pay: 1.7rem;  /* 27.2px card payouts and stat values */
+  --text-lg: 2rem;  /* 32px section headings */
+  --text-kpi: 2.35rem;  /* 37.6px hero balance total */
+  --text-xl: clamp(2.5rem, 5.4vw, 4.25rem);  /* Display hero headings */
   --weight-text: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-display: 700;
+  --weight-extrabold: 800;
   --leading-tight: 1.06;
   --leading-snug: 1.3;
   --leading-body: 1.6;
-  --tracking-wide: 0.14em;  /* 大写的小标签 */
-  --tracking-label: 0.08em;  /* 紧凑按钮与徽标 */
-  --tracking-sub: 0.04em;  /* 副标题与表格 */
-  --tracking-tight: -0.01em;  /* 大标题 */
-  --tracking-num: -0.025em;  /* 紧凑等宽大数字 */
-  --case-display: uppercase;  /* 标题的大小写：none 或 uppercase */
+  --tracking-wide: 0.14em;  /* Wide uppercase mono labels (/admin) */
+  --tracking-label: 0.08em;  /* Compact button and badge tracking (/admin) */
+  --tracking-sub: 0.04em;  /* Table headers and sub-labels */
+  --tracking-tight: -0.01em;  /* Large heading tightening */
+  --tracking-num: -0.025em;  /* Tabular money numerals */
+  --case-display: uppercase;
 
-  /* space：8 点制 */
+  /* space */
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.75rem;
   --space-4: 3rem;
   --space-5: 5rem;
-  --space-6: clamp(6rem, 14vh, 10rem);  /* 区块之间 */
-  --measure: 38rem;  /* 正文行宽上限 */
+  --space-6: clamp(6rem, 14vh, 10rem);  /* Vertical section spacing */
+  --measure: 38rem;  /* Max prose line width */
   --page-max: 78rem;
   --page-pad: clamp(1.25rem, 5vw, 4rem);
-  --app-max: 92.5rem;  /* 宽屏桌面 Web App 内容容器上限 (1480px) */
-  --app-pad: clamp(1rem, 2.2vw, 2rem);  /* 桌面 Web App 边缘留白 */
-  --topbar-h: 56px;  /* 桌面单层顶栏高度 */
+  --app-max: 92.5rem;  /* Wide desktop app shell max width (1480px) */
+  --app-pad: clamp(1rem, 2.2vw, 2rem);  /* Desktop edge padding */
+  --topbar-h: 56px;  /* Single-row sticky topbar height */
 
-  /* lines */
-  --hair: 1px;  /* 细线 */
-  --rule: 2px;  /* 规则线、按钮边、装置 */
-  --radius: 0;  /* 全局一个圆角值 */
+  /* lines & elevation */
+  --hair: 1px;  /* Hairline dividers and card borders */
+  --rule: 2px;  /* Heavy emphasis borders and rules */
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
-  /* motion：只用在状态变化上 */
+  /* motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 180ms;
 
-  /* post-processing (/admin) & leaderboard PDI timeline (STYLE-leaderboard.md)：多技能分类色板与时序阶段语义色（全部对 --ground / --ground-alt ≥ 6.65:1 AA/AAA）
-     C 端主界面保持单强调色 --accent；仅后台切片→技能可视化（/admin）与排行榜视频下方技能切片条按技能与阶段编码颜色。 */
+  /* post-processing (/admin) multi-skill categorical palette (calibrated on #080a0f) */
   --phase-pre: #38bdf8;
   --phase-act: #fbbf24;
   --phase-post: #34d399;
@@ -100,12 +138,44 @@
   --skill-11: #fdba74;
 }
 
-/* 反色面：深浅对调的页面或区块（封面、章节页、页脚）。在容器上加 data-surface="inverted"，
-   并给它 background: var(--ground); color: var(--ink)。深底上强调色要重新验一次对比度。 */
-[data-surface="inverted"] {
-  --ground: #f1f5f9;
-  --ground-alt: #dce0e4;
-  --ink: #080a0f;
-  --ink-soft: #494c51;
-  --hairline: #b9bdc1;
+/* Contributor consumer fintech surface (/). Clean light theme built for everyday earners. */
+[data-surface="consumer"] {
+  --ground: #f8fafc;  /* Primary off-white page canvas */
+  --ground-alt: #ffffff;  /* Crisp white elevated card background */
+  --surface-muted: #f1f5f9;  /* Soft pill and secondary surface */
+  --surface-bar: #e2e8f0;  /* Inactive weekly chart bar and progress track */
+  --ink: #0f172a;  /* Primary slate text (17.06:1 AAA on --ground) */
+  --ink-soft: #475569;  /* Secondary slate text (7.24:1 AAA on --ground, 6.92:1 AA on --surface-muted) */
+  --hairline: #e2e8f0;  /* Light card borders and dividers */
+  --border-strong: #cbd5e1;  /* Hover borders */
+  --accent: #2563eb;  /* Royal-blue primary action fill and active indicator */
+  --accent-soft: #eff6ff;  /* Light blue badge and highlight fill */
+  --on-accent: #ffffff;  /* White text on royal-blue buttons */
+
+  --money: #047857;  /* Accessible emerald money text and Cash Out button fill */
+  --money-bright: #10b981;  /* Bright emerald bar fill for Now and live dot */
+  --money-soft: #ecfdf5;  /* Soft emerald verified banner and linked pill fill */
+  --money-border: #a7f3d0;  /* Soft emerald banner border */
+  --money-on-dark: #34d399;  /* Emerald text over dark wallet and video overlays */
+  --on-money: #ffffff;  /* White text on --money buttons */
+  --warn: #b45309;  /* Accessible amber text for redo status */
+  --warn-soft: #fffbeb;  /* Soft amber badge background */
+  --warn-border: #fde68a;  /* Soft amber badge border */
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-text: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tracking-wide: 0.06em;
+  --tracking-label: 0.02em;
+  --tracking-sub: 0em;
+  --tracking-tight: -0.025em;
+  --case-display: none;
+
+  --radius: 12px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.14);
 }
