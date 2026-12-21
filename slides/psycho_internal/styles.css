@@ -3525,3 +3525,223 @@ html, body {
   opacity: 0.6;
   cursor: wait;
 }
+
+/* =========================================================
+   SLIDE 16: TEAM PSYCHOCAVE — THANK YOU & X LINKS
+   ========================================================= */
+.s15-team {
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.s15-bg-wash-1 {
+  position: absolute;
+  width: 860px;
+  height: 640px;
+  border-radius: 50%;
+  top: -310px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.085) 0%, rgba(99, 102, 241, 0.03) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+.s15-bg-wash-2 {
+  position: absolute;
+  width: 680px;
+  height: 520px;
+  border-radius: 50%;
+  bottom: -260px;
+  right: -100px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.s15-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+
+.s15-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 64px 52px;
+}
+
+.s15-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.s15-rb-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+  --rb-accent: var(--blue);
+}
+
+.s15-brand-sep {
+  width: 1.5px;
+  height: 22px;
+  background: var(--border-strong);
+}
+
+.s15-headline {
+  font-size: 62px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--ink);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.s15-subline {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  margin-bottom: 34px;
+}
+
+.s15-roster-card {
+  width: 780px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 10px 34px;
+  box-shadow: 0 20px 52px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.s15-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 19px 6px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.s15-member-row:last-child {
+  border-bottom: none;
+}
+
+.s15-member-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.s15-avatar-wrap {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px #dbe2ea, 0 5px 14px rgba(15, 23, 42, 0.11);
+  background: var(--surface-2);
+}
+
+.s15-avatar-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.s15-av-wei {
+  object-position: 52% 36%;
+  transform: scale(1.12);
+}
+
+.s15-av-liqian {
+  object-position: 40% 56%;
+  transform: scale(2.85);
+  transform-origin: 41% 56%;
+}
+
+.s15-av-haowen {
+  object-position: 54% 33%;
+  transform: scale(1.22);
+}
+
+.s15-member-name {
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.s15-x-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 20px 9px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid #dbe2ea;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.s15-x-pill:hover {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.14);
+}
+
+.s15-x-icon-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s15-x-handle {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.s15-x-handle .at {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.s15-foot {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
