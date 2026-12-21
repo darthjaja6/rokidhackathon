@@ -11,7 +11,9 @@
   const stage = document.getElementById("stage");
   const slides = Array.from(document.querySelectorAll(".slide"));
   const chromeCounter = document.getElementById("chrome-counter");
-  const chromeDots = document.getElementById("chrome-dots");
+  const chapters = document.getElementById("chapters");
+  const prevButton = document.getElementById("btn-prev");
+  const nextButton = document.getElementById("btn-next");
 
   let current = 0;
   const cleanups = new Map();
@@ -53,14 +55,17 @@
   }
 
   /* ---------- 2. Navigation ---------- */
-  slides.forEach((s, i) => {
-    const dot = document.createElement("button");
-    dot.className = "chrome-dot";
-    dot.title = `${String(i + 1).padStart(2, "0")} · ${s.dataset.label}`;
-    dot.addEventListener("click", () => goTo(i));
-    chromeDots.appendChild(dot);
+  const chapterButtons = slides.map((slide, i) => {
+    const button = document.createElement("button");
+    button.className = "chapter";
+    const number = document.createElement("span");
+    number.className = "mono";
+    number.textContent = String(i + 1).padStart(2, "0");
+    button.append(number, slide.dataset.chapter ?? slide.dataset.label);
+    button.addEventListener("click", () => goTo(i));
+    chapters.append(button);
+    return button;
   });
-  const dotEls = Array.from(chromeDots.children);
 
   function goTo(idx, forceReplay = false) {
     const target = Math.max(0, Math.min(slides.length - 1, idx));
@@ -77,9 +82,13 @@
       s.classList.toggle("is-active", i === current);
       s.classList.toggle("is-prev", i < current);
     });
-    dotEls.forEach((d, i) => d.classList.toggle("active", i === current));
+    chapterButtons.forEach((button, i) => {
+      if (i === current) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    prevButton.disabled = current === 0;
+    nextButton.disabled = current === slides.length - 1;
     stage.classList.toggle("on-dark", slides[current].dataset.theme === "dark");
-    stage.classList.toggle("on-slide-1", current === 0);
 
     chromeCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
     history.replaceState(null, "", current === 0 ? location.pathname + location.search : `#slide-${current + 1}`);
@@ -92,8 +101,8 @@
     }
   }
 
-  document.getElementById("btn-prev").addEventListener("click", () => goTo(current - 1));
-  document.getElementById("btn-next").addEventListener("click", () => goTo(current + 1));
+  prevButton.addEventListener("click", () => goTo(current - 1));
+  nextButton.addEventListener("click", () => goTo(current + 1));
   document.getElementById("btn-fs").addEventListener("click", toggleFullscreen);
 
   document.querySelectorAll("[data-goto]").forEach(el => {
@@ -744,12 +753,13 @@
       ctx.clearRect(0, 0, W, H);
       const elapsed = Math.max(0, (now - t0) / 1000);
 
-      const sx = 32, sw = 216, sh = 112, sy = H * 0.45;
-      const fx = 312, fw = 232, fh = 96;
-      const cw = 238, ch = 282;
-      const mx = W * 0.625, my = H * 0.45;
-      const cx = mx - cw / 2, cy = my - ch / 2;
-      const rx = W - 278, rw = 246;
+      const sx = 20, sw = 190, sh = 112, sy = H * 0.45;
+      const fw = 218, fh = 96, cw = 238, ch = 282, rw = 224;
+      const gap = (W - 2 * sx - sw - fw - cw - rw) / 3;
+      const fx = sx + sw + gap;
+      const cx = fx + fw + gap, cy = sy - ch / 2;
+      const mx = cx + cw / 2, my = sy;
+      const rx = cx + cw + gap;
 
       const forks = [
         { y: H * 0.27, title: "3D Reconstruction", sub: "Metric scenes & 3D hands", color: "#2563eb" },
@@ -774,7 +784,7 @@
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(sx + sw, sy);
-        ctx.bezierCurveTo(sx + sw + 34, sy, fx - 34, f.y, fx, f.y);
+        ctx.bezierCurveTo(sx + sw + gap / 2, sy, fx - gap / 2, f.y, fx, f.y);
         ctx.stroke();
       });
 
@@ -784,7 +794,7 @@
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(fx + fw, f.y);
-        ctx.bezierCurveTo(fx + fw + 68, f.y, cx - 64, my, cx, my);
+        ctx.bezierCurveTo(fx + fw + gap / 2, f.y, cx - gap / 2, my, cx, my);
         ctx.stroke();
       });
 
@@ -794,7 +804,7 @@
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(cx + cw, my);
-        ctx.bezierCurveTo(cx + cw + 46, my, rx - 52, o.y, rx, o.y);
+        ctx.bezierCurveTo(cx + cw + gap / 2, my, rx - gap / 2, o.y, rx, o.y);
         ctx.stroke();
       });
 
@@ -846,13 +856,13 @@
         let pt;
         if (pk.stage === "srcToFork") {
           const f = forks[pk.lane];
-          pt = bezierPt({ x: sx + sw, y: sy }, { x: sx + sw + 34, y: sy }, { x: fx - 34, y: f.y }, { x: fx, y: f.y }, pk.p);
+          pt = bezierPt({ x: sx + sw, y: sy }, { x: sx + sw + gap / 2, y: sy }, { x: fx - gap / 2, y: f.y }, { x: fx, y: f.y }, pk.p);
         } else if (pk.stage === "forkToModel") {
           const f = forks[pk.lane];
-          pt = bezierPt({ x: fx + fw, y: f.y }, { x: fx + fw + 68, y: f.y }, { x: cx - 64, y: my }, { x: cx, y: my }, pk.p);
+          pt = bezierPt({ x: fx + fw, y: f.y }, { x: fx + fw + gap / 2, y: f.y }, { x: cx - gap / 2, y: my }, { x: cx, y: my }, pk.p);
         } else {
           const o = outputs[pk.lane];
-          pt = bezierPt({ x: cx + cw, y: my }, { x: cx + cw + 46, y: my }, { x: rx - 52, y: o.y }, { x: rx, y: o.y }, pk.p);
+          pt = bezierPt({ x: cx + cw, y: my }, { x: cx + cw + gap / 2, y: my }, { x: rx - gap / 2, y: o.y }, { x: rx, y: o.y }, pk.p);
         }
         ctx.fillStyle = pk.color;
         ctx.beginPath();
@@ -1746,7 +1756,7 @@
     cdText.placeholder = `Leave feedback on Slide ${String(slideNum).padStart(2, "0")}…`;
 
     const slidesWithComments = new Set(allComments.map(c => c.slide));
-    dotEls.forEach((d, i) => d.classList.toggle("has-comments", slidesWithComments.has(i + 1)));
+    chapterButtons.forEach((d, i) => d.classList.toggle("has-comments", slidesWithComments.has(i + 1)));
 
     renderCommentsList();
   }
@@ -1944,9 +1954,12 @@
   });
 
   /* ---------- Init ---------- */
-  const hashMatch = location.hash.match(/^#slide-(\d+)$/);
-  const startIdx = hashMatch ? Math.max(0, Math.min(slides.length - 1, Number(hashMatch[1]) - 1)) : 0;
+  function navigateFromHash() {
+    const match = location.hash.match(/^#slide-(\d+)$/);
+    goTo(match ? Number(match[1]) - 1 : 0);
+  }
+  window.addEventListener("hashchange", navigateFromHash);
   current = -1;
-  goTo(startIdx, true);
+  navigateFromHash();
   if (!cdBtn.hidden) loadComments();
 })();
