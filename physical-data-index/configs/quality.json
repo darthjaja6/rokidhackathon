@@ -1,0 +1,11 @@
+{
+  "normalized_fps": 30,
+  "max_dimension": 640,
+  "sample_frames": 12,
+  "min_duration_s": 1.0,
+  "min_dimension": 128,
+  "max_dark_fraction": 0.8,
+  "max_flat_fraction": 0.8,
+  "dark_mean": 12.0,
+  "flat_std": 4.0
+}

@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "object",
+            "source",
+            "destination",
+            "instrument",
+            "direction",
+            "substance",
+            "state"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "value": {
+          "description": "For object/source/destination/instrument: an id listed in objects, including support surfaces. For direction/substance/state: grounded text.",
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "value"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "epistemic": {
+          "enum": [
+            "observed",
+            "inferred"
+          ],
+          "title": "Epistemic",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "epistemic",
+        "evidence_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "transformation": {
+          "minLength": 1,
+          "title": "Transformation",
+          "type": "string"
+        },
+        "bindings": {
+          "items": {
+            "$ref": "#/$defs/Binding"
+          },
+          "minItems": 1,
+          "title": "Bindings",
+          "type": "array"
+        },
+        "pre_state": {
+          "$ref": "#/$defs/ObservedClaim",
+          "description": "One visible state before this atomic transformation."
+        },
+        "action": {
+          "$ref": "#/$defs/ObservedClaim",
+          "description": "One atomic hand-object action between the pre/post states."
+        },
+        "post_state": {
+          "$ref": "#/$defs/ObservedClaim",
+          "description": "One unambiguous visible resulting state; if ambiguous, report uncertainty instead of this event."
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "title": "Properties"
+        }
+      },
+      "required": [
+        "id",
+        "transformation",
+        "bindings",
+        "pre_state",
+        "action",
+        "post_state",
+        "properties"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "ObjectRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "evidence_ids"
+      ],
+      "title": "ObjectRecord",
+      "type": "object"
+    },
+    "ObservedClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "epistemic": {
+          "const": "observed",
+          "title": "Epistemic",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "epistemic",
+        "evidence_ids"
+      ],
+      "title": "ObservedClaim",
+      "type": "object"
+    },
+    "Property": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "affordance",
+            "contact_region",
+            "constraint",
+            "relation"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "object_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Object Ids",
+          "type": "array"
+        },
+        "claim": {
+          "$ref": "#/$defs/Claim"
+        }
+      },
+      "required": [
+        "kind",
+        "object_ids",
+        "claim"
+      ],
+      "title": "Property",
+      "type": "object"
+    },
+    "Uncertainty": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_ids",
+        "reason"
+      ],
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "objects": {
+      "description": "All visible participants referenced by object/source/destination/instrument bindings, including supports and containers.",
+      "items": {
+        "$ref": "#/$defs/ObjectRecord"
+      },
+      "title": "Objects",
+      "type": "array"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "uncertainties": {
+      "items": {
+        "$ref": "#/$defs/Uncertainty"
+      },
+      "title": "Uncertainties",
+      "type": "array"
+    }
+  },
+  "required": [
+    "objects",
+    "events",
+    "uncertainties"
+  ],
+  "title": "Grounding",
+  "type": "object"
+}

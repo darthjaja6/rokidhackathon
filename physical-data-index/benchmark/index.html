@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -194,13 +194,13 @@
           <span class="pill pill-primary">Showcase · In-Context Reasoning</span>
           <span class="pill pill-outline mono">RoboCasa pretrain50 (seed=20) · gemini-4-hydrogen</span>
         </div>
-        <h1>Distilled Physical Skills 对 Benchmark 表现的提升</h1>
+        <h1>Impact of Distilled Physical Skills on RoboCasa Benchmark</h1>
         <p class="sub">
-          零训练、零机器人原语硬编码：将 31 条人类第一人称视频蒸馏出的纯物理技能卡注入推理模型，在 10 道高难厨房机构任务（4B 模型全败 0/10）上同时提升<strong style="color:var(--fg)">成功率</strong>并降低<strong style="color:var(--fg)">交互轮数 (Turns)</strong>。
+          Zero fine-tuning and zero hand-coded robot primitives: injecting pure physical skill cards distilled from 31 first-person human videos into the reasoning model simultaneously improves <strong style="color:var(--fg)">success rate</strong> and reduces <strong style="color:var(--fg)">decision turns</strong> across 10 hard kitchen manipulation tasks (where the 4B baseline scores 0/10).
         </p>
       </div>
       <div class="btn-row">
-        <button id="btn-theme" class="btn">☀ 切换明/暗主题</button>
+        <button id="btn-theme" class="btn">☀ Toggle Light / Dark</button>
         <button id="btn-replay-all" class="btn btn-primary">▶ Replay All Animations</button>
       </div>
     </header>
@@ -209,58 +209,58 @@
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-top">
-          <span>成功率 Success Rate</span>
+          <span>Success Rate</span>
           <span class="pill pill-success">+10 pp</span>
         </div>
         <div class="kpi-val mono">
           <span class="kpi-old">60%</span>
           <span class="kpi-num" id="kpi-sr">0%</span>
         </div>
-        <div class="kpi-note">6/10 → 7/10（4B 基线 0/10）</div>
+        <div class="kpi-note">6/10 → 7/10 (4B baseline: 0/10)</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-top">
-          <span>平均轮数 Avg Turns</span>
+          <span>Avg Turns</span>
           <span class="pill pill-success">-12.2%</span>
         </div>
         <div class="kpi-val mono">
           <span class="kpi-old">23.7</span>
           <span class="kpi-num" id="kpi-turns">0.0</span>
         </div>
-        <div class="kpi-note">每任务平均减少 2.9 轮决策</div>
+        <div class="kpi-note">2.9 fewer decision turns per task</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-top">
-          <span>控制步数 (共享成功 5 题)</span>
+          <span>Control Steps (5 Shared Solves)</span>
           <span class="pill pill-success">-19.3%</span>
         </div>
         <div class="kpi-val mono">
           <span class="kpi-old">542.8</span>
           <span class="kpi-num" id="kpi-steps">0</span>
         </div>
-        <div class="kpi-note">单题最高降幅达 -72.5%</div>
+        <div class="kpi-note">Up to -72.5% fewer steps on a single task</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-top">
-          <span>净翻盘任务 Net Flip</span>
+          <span>Net Task Flip</span>
           <span class="pill pill-outline">0 Errors</span>
         </div>
         <div class="kpi-val mono">
           <span class="kpi-num">+2 / -1</span>
         </div>
-        <div class="kpi-note">总耗时 10m46s → 9m40s (-10.2%)</div>
+        <div class="kpi-note">Total wall time 10m46s → 9m40s (-10.2%)</div>
       </div>
     </section>
 
     <!-- Benchmark Setup & Method Overview -->
     <section class="card" style="display:flex; flex-direction:column; gap:18px;">
       <div>
-        <h2>实验设置：Baseline 如何设定、在哪些组之间比较？</h2>
+        <h2>Experimental Setup: Baseline &amp; Controlled Comparison</h2>
         <p class="sub">
-          所有组均在完全相同的 <strong>RoboCasa</strong> 厨房仿真环境（<span class="mono">PandaOmron</span> 单臂移动操作机器人 + 原生 <span class="mono">SAM3</span> 3D 视觉分割与深度测距 + <span class="mono">pretrain50</span> 官方测试集 <span class="mono">seed=20</span>）上运行闭环评测。我们从 20 道厨房机构任务中精选出 <strong>10 道 4B 模型全部失败 (0/10) 的高难任务</strong>（8 道原子机构：烤炉门、抽屉、洗碗机拉篮、柜门、炉灶旋钮、电水壶开关、抽屉/柜内存取 + 2 道多步组合：<span class="mono">CuttingToolSelection</span> 未见组合与 <span class="mono">PrepareCoffee</span>），严格控制单一变量进行三组对照：
+          All arms are evaluated in closed loop on identical <strong>RoboCasa</strong> kitchen scenes (<span class="mono">PandaOmron</span> mobile manipulator + native <span class="mono">SAM3</span> 3D segmentation and depth + <span class="mono">pretrain50</span> official test split, <span class="mono">seed=20</span>). We select <strong>10 hard kitchen tasks where the 4B baseline fails completely (0/10)</strong>—8 articulated/mechanism tasks (oven door, drawer, dishwasher rack, cabinet door, stove knob, kettle switch, drawer/cabinet pick-place) plus 2 multi-step compositions (<span class="mono">CuttingToolSelection</span> and <span class="mono">PrepareCoffee</span>)—controlling all variables except skill injection:
         </p>
       </div>
 
@@ -268,32 +268,32 @@
         <table class="cmp-table">
           <thead>
             <tr>
-              <th>对照组</th>
-              <th>模型与推理配置</th>
-              <th>上下文输入差异（唯一变量）</th>
-              <th>成功率 (n=10)</th>
-              <th>平均轮数</th>
+              <th>Arm</th>
+              <th>Model &amp; Inference Config</th>
+              <th>Context Input Difference (Single Variable)</th>
+              <th>Success Rate (n=10)</th>
+              <th>Avg Turns</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="fw-bold text-muted">参照基线：4B 反射模型</td>
-              <td><span class="mono">Fast-RUA-4B-SFT</span>（关闭思考链 <span class="mono">enable_thinking=False</span>）</td>
-              <td>分别测试无技能 / 纯技能 / 具身技能 3 组，均受限于无思考链的 3D 排障瓶颈</td>
+              <td class="fw-bold text-muted">Reference: 4B Reflex Model</td>
+              <td><span class="mono">Fast-RUA-4B-SFT</span> (<span class="mono">enable_thinking=False</span>)</td>
+              <td>Tested across no-skill / pure-skill / embodied-skill; bottlenecked on 3D obstacle recovery without chain-of-thought</td>
               <td class="mono text-muted">0 / 10 (0%)</td>
               <td class="mono text-muted">~33.0t</td>
             </tr>
             <tr>
-              <td class="fw-bold">主对照 Baseline（无 Skills）</td>
-              <td><span class="mono">gemini-4-hydrogen</span>（开启 thinking <span class="mono">reasoning_effort=medium</span>）</td>
-              <td><span class="mono">skills=false</span>：仅给 RoboCasa 标准系统提示、任务指令与相机画面</td>
+              <td class="fw-bold">Main Baseline (No Skills)</td>
+              <td><span class="mono">gemini-4-hydrogen</span> (<span class="mono">reasoning_effort=medium</span>)</td>
+              <td><span class="mono">skills=false</span>: standard RoboCasa system prompt, task instruction, and camera observations only</td>
               <td class="mono fw-bold">6 / 10 (60%)</td>
               <td class="mono">23.7t</td>
             </tr>
             <tr class="row-hi">
-              <td class="fw-bold text-skill">我们的方法（+ Wake-31 Skills）</td>
-              <td><span class="mono">gemini-4-hydrogen</span>（<strong>同模型、同思考深度、同种子、0 微调</strong>）</td>
-              <td><span class="mono">skills=true</span>：仅注入由 31 条人类视频蒸馏的纯物理技能卡（0 机器人 API 硬编码）</td>
+              <td class="fw-bold text-skill">Ours (+ Distilled Skills)</td>
+              <td><span class="mono">gemini-4-hydrogen</span> (<strong>same model, thinking budget, seed, 0 fine-tuning</strong>)</td>
+              <td><span class="mono">skills=true</span>: injects pure physical skill cards distilled from 31 human videos (0 hand-coded robot APIs)</td>
               <td class="mono fw-bold text-success">7 / 10 (70%, +10pp)</td>
               <td class="mono fw-bold text-success">20.8t (-12.2%)</td>
             </tr>
@@ -302,24 +302,24 @@
       </div>
 
       <div>
-        <h3 style="margin-bottom:10px;">我们做了哪些改进？这些改进具体是怎么一回事？</h3>
+        <h3 style="margin-bottom:10px;">How the Pipeline Works</h3>
         <div class="three-col">
           <div class="step-card">
-            <div class="step-title"><span class="step-num">1</span>第一人称物理体验索引抽取</div>
+            <div class="step-title"><span class="step-num">1</span>Egocentric Grounded Event Extraction</div>
             <p>
-              收集 <strong>31 条 Wake 第一人称人类操作视频</strong>（覆盖抽屉、柜门、旋钮、开关、拧盖、容器嵌套与倾倒），用 VLM 切分出 <strong>435 个带时间戳证据的 Grounded Events</strong> 与 <strong>863 条物理属性</strong>（接触区域、affordance、运动学约束与前后状态变化），形成可追溯的物理数据索引。
+              Across <strong>31 first-person human manipulation videos</strong> (drawers, cabinets, knobs, switches, lids, containers, and pouring), a VLM extracts <strong>435 timestamp-grounded events</strong> and <strong>863 physical properties</strong> (contact regions, affordances, kinematic constraints, and state transitions) into a searchable physical data index.
             </p>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">2</span>跨演示技能蒸馏（Skill Distillation）</div>
+            <div class="step-title"><span class="step-num">2</span>Cross-Demo Skill Distillation</div>
             <p>
-              将 39 个碎片候选技能跨视频合并为 <strong>22 个规范物理技能</strong>，提炼出不依赖单一物体的共性知识：<strong>74 条不变式、80 条物理约束、78 条接触模式、76 个策略分支与 71 条视觉验收线索</strong>（例如门/盖受铰链圆弧约束、按钮需垂直线性按压、容器存取需越过边缘净空）。
+              Consolidates 39 fragmented candidate skills into <strong>22 canonical physical skills</strong>, distilling object-agnostic priors: <strong>74 invariants, 80 physical constraints, 78 contact patterns, 76 strategy variants, and 71 visual verification cues</strong> (e.g., hinged arc constraints, linear press alignment, and rim clearance).
             </p>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">3</span>去噪 QA + In-Context Reasoning 注入</div>
+            <div class="step-title"><span class="step-num">3</span>Denoised Priors + In-Context Injection</div>
             <p>
-              剔除单设备过拟合布局、双手专属动作与内部数据编号，把纯净物理先验通过 <span class="mono">rua_harness</span> 原生提示槽注入强推理模型。不同于把 2D 问答硬灌给关闭思考链的 4B 小模型，开启 thinking 的模型能把人类物理约束实时转化为 3D 底盘站位、铰链圆弧和一次按压动作，显著降低盲目试错轮数。
+              Strips single-device overfitting, bimanual-only habits, and internal dataset IDs, then injects pure physical priors into the evaluation harness prompt slot. A reasoning-enabled model translates human physical constraints directly into 3D base positioning, hinge arcs, and single-pass actuation—cutting blind trial-and-error turns.
             </p>
           </div>
         </div>
@@ -330,34 +330,34 @@
     <section class="card">
       <div class="sec-head">
         <div>
-          <h2>动态指标对比：成功率 &amp; Number of Turns</h2>
-          <p class="sub">切换「核心指标总览条形图」与「全 10 题逐任务轮数对照」</p>
+          <h2>Metric Comparison: Success Rate &amp; Number of Turns</h2>
+          <p class="sub">Switch between summary overview bars and per-task turn comparisons across all 10 tasks</p>
         </div>
         <div class="btn-row">
           <div class="tabs">
-            <button id="tab-overview" class="tab active">总览条形图</button>
-            <button id="tab-pertask" class="tab">10 题逐项轮数</button>
+            <button id="tab-overview" class="tab active">Overview Bars</button>
+            <button id="tab-pertask" class="tab">Per-Task Turns (10)</button>
           </div>
           <label class="chk-label">
             <input id="toggle-4b" type="checkbox" checked />
-            <span>含 4B-SFT 参照</span>
+            <span>Include 4B-SFT ref</span>
           </label>
-          <button id="btn-replay-bars" class="btn">↻ 重播柱状图</button>
+          <button id="btn-replay-bars" class="btn">↻ Replay Bars</button>
         </div>
       </div>
 
       <div class="legend">
         <span id="legend-4b" class="legend-item">
           <span class="swatch" style="background: var(--chart-4b); opacity: 0.55;"></span>
-          Fast-RUA-4B-SFT (无思考, 3 组均 0/10)
+          Fast-RUA-4B-SFT (no thinking, 0/10 across all 3 arms)
         </span>
         <span class="legend-item">
           <span class="swatch" style="background: var(--chart-base);"></span>
-          Gemini Baseline (无 Skills)
+          Gemini Baseline (No Skills)
         </span>
         <span class="legend-item">
           <span class="swatch" style="background: var(--chart-skill);"></span>
-          Gemini + Wake-31 Distilled Skills
+          Gemini + Distilled Skills
         </span>
       </div>
 
@@ -367,8 +367,8 @@
         <div class="chart-box">
           <div class="chart-head">
             <div>
-              <h3>指标 1：任务成功率 Success Rate (%)</h3>
-              <div class="kpi-note">越高越好 ↑ · RoboCasa 10 道高难机构/组合题</div>
+              <h3>Metric 1: Task Success Rate (%)</h3>
+              <div class="kpi-note">Higher is better ↑ · 10 hard RoboCasa manipulation tasks</div>
             </div>
             <span class="mono fw-bold text-success" style="font-size:12px;">+10% (+1 task)</span>
           </div>
@@ -396,7 +396,7 @@
           <div class="x-row">
             <div id="sr-x-4b" class="x-lbl text-muted">4B-SFT<br/>Baseline</div>
             <div class="x-lbl">Gemini-4<br/><span class="x-sub">No Skills</span></div>
-            <div class="x-lbl">Gemini-4<br/><span class="text-skill">+ Wake-31 Skills</span></div>
+            <div class="x-lbl">Gemini-4<br/><span class="text-skill">+ Distilled Skills</span></div>
           </div>
         </div>
 
@@ -404,8 +404,8 @@
         <div class="chart-box">
           <div class="chart-head">
             <div>
-              <h3>指标 2：平均交互轮数 Avg Turns</h3>
-              <div class="kpi-note">越低越好 ↓ · 推理更精准，减少盲目试错</div>
+              <h3>Metric 2: Avg Decision Turns</h3>
+              <div class="kpi-note">Lower is better ↓ · tighter planning, fewer trial-and-error steps</div>
             </div>
             <span class="mono fw-bold text-success" style="font-size:12px;">-2.9 turns (-12.2%)</span>
           </div>
@@ -431,9 +431,9 @@
             </div>
           </div>
           <div class="x-row">
-            <div id="tn-x-4b" class="x-lbl text-muted">4B-SFT<br/>(失败超时)</div>
+            <div id="tn-x-4b" class="x-lbl text-muted">4B-SFT<br/>(Timeout)</div>
             <div class="x-lbl">Gemini-4<br/><span class="x-sub">No Skills</span></div>
-            <div class="x-lbl">Gemini-4<br/><span class="text-skill">+ Wake-31 Skills</span></div>
+            <div class="x-lbl">Gemini-4<br/><span class="text-skill">+ Distilled Skills</span></div>
           </div>
         </div>
       </div>
@@ -441,8 +441,8 @@
       <!-- Tab 2: Per-Task Horizontal Bar Chart -->
       <div id="panel-pertask" class="hidden">
         <div class="race-meta text-muted" style="margin-bottom: 10px;">
-          <span>每行展示同一任务下 Baseline 与 +Skills 的 Turns 长度与成败状态（点击标星案例可直接跳转下方动态回放）</span>
-          <span class="mono">横轴上限：45 turns</span>
+          <span>Each row compares Baseline vs. +Skills turns and pass/fail status (click highlighted cases to jump to replay below)</span>
+          <span class="mono">Max X-axis: 45 turns</span>
         </div>
         <div id="pertask-list" class="task-list"></div>
       </div>
@@ -451,8 +451,8 @@
     <!-- Concrete Examples (a) and (b) -->
     <section style="display:flex; flex-direction:column; gap:14px;">
       <div>
-        <h2>具体案例动态对比（真实 RoboCasa 仿真关键帧 + 回合竞速回放）</h2>
-        <p class="sub">点击「▶ 播放回合竞速」或拖动进度条，同步观察无 Skills vs. 加 Skills 的实时回合进展与画面状态差异</p>
+        <h2>Episode Replays (Real RoboCasa Simulation Keyframes + Turn-by-Turn Race)</h2>
+        <p class="sub">Click "▶ Play Race" or drag the slider to compare No-Skill vs. +Skills trajectories side by side</p>
       </div>
 
       <div class="two-col">
@@ -461,11 +461,11 @@
           <div class="ex-head">
             <div>
               <div class="badges">
-                <span class="pill pill-primary">案例 (a) · 失败 → 成功</span>
+                <span class="pill pill-primary">Case (a) · FAIL → PASS</span>
                 <span class="pill pill-outline mono">skill: close</span>
               </div>
               <h3>CloseToasterOvenDoor</h3>
-              <div class="kpi-note">指令：“Close the toaster oven door.”（下铰链烤箱门闭合）</div>
+              <div class="kpi-note">Instruction: "Close the toaster oven door." (bottom-hinged oven door)</div>
             </div>
             <div class="mono" style="text-align:right; font-size:12px;">
               <div class="text-error fw-bold">Baseline: FAIL · 24t</div>
@@ -475,7 +475,7 @@
 
           <div class="race-box">
             <div class="race-ctrl">
-              <button id="play-a" class="btn btn-primary">▶ 播放回合竞速</button>
+              <button id="play-a" class="btn btn-primary">▶ Play Race</button>
               <input id="slider-a" type="range" min="0" max="24" value="24" class="race-slider" />
               <span id="turn-readout-a" class="mono fw-bold" style="width:62px; text-align:right; font-size:12px;">Turn 24</span>
             </div>
@@ -490,7 +490,7 @@
             </div>
             <div>
               <div class="race-meta">
-                <span class="fw-bold">+ Wake-31 Skills</span>
+                <span class="fw-bold">+ Distilled Skills</span>
                 <span id="status-a-skill" class="mono fw-bold text-success">✓ SUCCESS at Turn 14 (345/450 steps)</span>
               </div>
               <div class="race-track">
@@ -502,16 +502,16 @@
           <div class="frames-grid">
             <div class="frame-card">
               <div class="frame-top">
-                <span class="fw-bold">Baseline 画面</span>
-                <span id="cap-a-base-t" class="mono text-error">T24 · 门仍敞开</span>
+                <span class="fw-bold">Baseline View</span>
+                <span id="cap-a-base-t" class="mono text-error">T24 · Door still open</span>
               </div>
               <div class="frame-wrap"><img id="img-a-base" alt="CloseToasterOvenDoor Baseline" /></div>
               <p id="desc-a-base" class="frame-desc"></p>
             </div>
             <div class="frame-card win">
               <div class="frame-top">
-                <span class="fw-bold">+Skills 画面</span>
-                <span id="cap-a-skill-t" class="mono text-success">T14 · 完全闭合</span>
+                <span class="fw-bold">+Skills View</span>
+                <span id="cap-a-skill-t" class="mono text-success">T14 · Fully closed</span>
               </div>
               <div class="frame-wrap"><img id="img-a-skill" alt="CloseToasterOvenDoor +Skills" /></div>
               <p id="desc-a-skill" class="frame-desc"></p>
@@ -519,11 +519,11 @@
           </div>
 
           <div class="prior-box">
-            <div class="fw-bold">注入的 Wake-31 物理先验（<span class="mono">close</span>）如何起作用：</div>
+            <div class="fw-bold">How the injected physical prior (<span class="mono">close</span>) helped:</div>
             <p>
-              <em>“Motion is kinematically constrained to an arc around hinges... the stationary frame acts as a physical stop... verify the door is flush and interior is enclosed.”</em>
+              <em>"Motion is kinematically constrained to an arc around hinges... the stationary frame acts as a physical stop... verify the door is flush and interior is enclosed."</em>
             </p>
-            <p style="color:var(--fg);">同类另一翻正案例：<strong>PickPlaceDrawerToCounter</strong>（Baseline FAIL 26t → +Skills PASS 18t，-8 轮）。</p>
+            <p style="color:var(--fg);">Another positive flip: <strong>PickPlaceDrawerToCounter</strong> (Baseline FAIL 26t → +Skills PASS 18t, -8 turns).</p>
           </div>
         </article>
 
@@ -532,11 +532,11 @@
           <div class="ex-head">
             <div>
               <div class="badges">
-                <span class="pill pill-primary">案例 (b) · 均成功但轮数大幅减少</span>
+                <span class="pill pill-primary">Case (b) · Both Pass, Major Turn Reduction</span>
                 <span class="pill pill-outline mono">skill: press_control</span>
               </div>
               <h3>TurnOnElectricKettle</h3>
-              <div class="kpi-note">指令：“Press down the lever to turn on the electric kettle.”（按压电水壶开关拨杆）</div>
+              <div class="kpi-note">Instruction: "Press down the lever to turn on the electric kettle."</div>
             </div>
             <div class="mono" style="text-align:right; font-size:12px;">
               <div class="text-muted fw-bold">Baseline: PASS · 13t (265s)</div>
@@ -546,7 +546,7 @@
 
           <div class="race-box">
             <div class="race-ctrl">
-              <button id="play-b" class="btn btn-primary">▶ 播放回合竞速</button>
+              <button id="play-b" class="btn btn-primary">▶ Play Race</button>
               <input id="slider-b" type="range" min="0" max="13" value="13" class="race-slider" />
               <span id="turn-readout-b" class="mono fw-bold" style="width:62px; text-align:right; font-size:12px;">Turn 13</span>
             </div>
@@ -561,7 +561,7 @@
             </div>
             <div>
               <div class="race-meta">
-                <span class="fw-bold">+ Wake-31 Skills</span>
+                <span class="fw-bold">+ Distilled Skills</span>
                 <span id="status-b-skill" class="mono fw-bold text-success">✓ SUCCESS at Turn 6 · 73 steps (-72.5%)</span>
               </div>
               <div class="race-track">
@@ -573,16 +573,16 @@
           <div class="frames-grid">
             <div class="frame-card">
               <div class="frame-top">
-                <span class="fw-bold">Baseline 画面</span>
-                <span id="cap-b-base-t" class="mono text-muted">T13 · 完成</span>
+                <span class="fw-bold">Baseline View</span>
+                <span id="cap-b-base-t" class="mono text-muted">T13 · Completed</span>
               </div>
               <div class="frame-wrap"><img id="img-b-base" alt="TurnOnElectricKettle Baseline" /></div>
               <p id="desc-b-base" class="frame-desc"></p>
             </div>
             <div class="frame-card win">
               <div class="frame-top">
-                <span class="fw-bold">+Skills 画面</span>
-                <span id="cap-b-skill-t" class="mono text-success">T6 · 一击按通</span>
+                <span class="fw-bold">+Skills View</span>
+                <span id="cap-b-skill-t" class="mono text-success">T6 · Single-pass press</span>
               </div>
               <div class="frame-wrap"><img id="img-b-skill" alt="TurnOnElectricKettle +Skills" /></div>
               <p id="desc-b-skill" class="frame-desc"></p>
@@ -590,11 +590,11 @@
           </div>
 
           <div class="prior-box">
-            <div class="fw-bold">注入的 Wake-31 物理先验（<span class="mono">press_control</span>）如何起作用：</div>
+            <div class="fw-bold">How the injected physical prior (<span class="mono">press_control</span>) helped:</div>
             <p>
-              <em>“Approach from a resting position, align directly over the target control region, apply a single linear press against the stably supported appliance panel, and retract.”</em>
+              <em>"Approach from a resting position, align directly over the target control region, apply a single linear press against the stably supported appliance panel, and retract."</em>
             </p>
-            <p style="color:var(--fg);">同类提效案例：<strong>PrepareCoffee</strong>（45t → 35t，步数 -37%）、<strong>SlideDishwasherRack</strong>（18t → 15t，步数 -43%）。</p>
+            <p style="color:var(--fg);">Similar speedups: <strong>PrepareCoffee</strong> (45t → 35t, -37% steps) and <strong>SlideDishwasherRack</strong> (18t → 15t, -43% steps).</p>
           </div>
         </article>
       </div>
@@ -604,24 +604,24 @@
     <section class="card">
       <div class="sec-head">
         <div>
-          <h2>附：Wake-31 50:50 Co-training LoRA 真实训练 Loss 曲线（100 Steps）</h2>
+          <h2>Appendix: 50:50 Co-Training LoRA Loss Curve (100 Steps)</h2>
           <p class="sub">
-            在探索 In-Context Reasoning 之前，我们在单卡 RunPod <span class="mono">L40S 48GB</span> 上将全部 31 条 Wake 数据转为 <strong>1,429 条 Physical VQA</strong>，与 1,429 条非 LIBERO Action 轨迹按 <strong>50:50</strong> 混合对 <span class="mono">Fast-RUA-4B-SFT</span> 做了 100 步 BF16 LoRA 微调（见下真实训练曲线）。移动鼠标到曲线上可查看每一步的精确 Loss。
+            Prior to exploring in-context reasoning, we converted all 31 human demonstrations into <strong>1,429 Physical VQA pairs</strong> and mixed them <strong>50:50</strong> with 1,429 non-LIBERO action trajectories for 100 steps of BF16 LoRA fine-tuning on <span class="mono">Fast-RUA-4B-SFT</span> (single <span class="mono">L40S 48GB</span>). Hover over the curve to inspect exact step-level loss.
           </p>
         </div>
         <div class="btn-row">
-          <button id="btn-replay-loss" class="btn">↻ 重播 Loss 曲线</button>
+          <button id="btn-replay-loss" class="btn">↻ Replay Loss Curve</button>
         </div>
       </div>
 
       <div class="legend">
-        <span class="legend-item"><span class="swatch" style="background: var(--chart-skill);"></span>Wake-31 Physical VQA Loss（9 步平滑 + 单步原始）</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--chart-skill);"></span>Physical VQA Loss (9-step MA + raw)</span>
         <span class="legend-item"><span class="swatch" style="background: #8b5cf6;"></span>Combined 50:50 Total Loss</span>
-        <span class="legend-item"><span class="swatch" style="background: var(--success);"></span>Non-LIBERO Action Loss（工具调用零遗忘）</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--success);"></span>Non-LIBERO Action Loss (zero tool-call forgetting)</span>
       </div>
 
       <div class="loss-wrap">
-        <svg id="loss-svg" class="loss-svg" viewBox="0 0 920 340" role="img" aria-label="100-Step Wake-31 LoRA Loss Curve"></svg>
+        <svg id="loss-svg" class="loss-svg" viewBox="0 0 920 340" role="img" aria-label="100-Step LoRA Loss Curve"></svg>
         <div id="loss-tooltip" class="loss-tooltip mono">
           <div class="fw-bold" style="margin-bottom:4px;" id="tt-step">Step 100 / 100 (Final)</div>
           <div style="color:var(--chart-skill);">VQA Loss: <span id="tt-vqa">0.944</span></div>
@@ -632,23 +632,23 @@
 
       <div class="loss-meta-grid">
         <div class="loss-stat">
-          <div class="fw-bold" style="margin-bottom:3px;">训练收敛验证（零遗忘）</div>
-          <div class="text-muted">VQA Loss 从 <span class="mono">2.756 → 0.944</span>（10 步窗口均值 <span class="mono">-58.2%</span>）；Action Loss 稳在 <span class="mono">0.174 → 0.149</span>，评测全程 0 语法/工具报错。</div>
+          <div class="fw-bold" style="margin-bottom:3px;">Convergence Verified (Zero Forgetting)</div>
+          <div class="text-muted">VQA loss dropped from <span class="mono">2.756 → 0.944</span> (10-step window mean <span class="mono">-58.2%</span>); action loss remained stable at <span class="mono">0.174 → 0.149</span> with 0 syntax/tool errors.</div>
         </div>
         <div class="loss-stat">
-          <div class="fw-bold" style="margin-bottom:3px;">算力与权重更新</div>
-          <div class="text-muted">单卡 L40S 48GB · BF16 LoRA (<span class="mono">r=16, α=32</span>, 30.5M 可训参数) · 800 samples · 耗时 <span class="mono">72m39s</span> · 峰值显存 <span class="mono">32.5 GB</span>。</div>
+          <div class="fw-bold" style="margin-bottom:3px;">Compute &amp; Parameter Budget</div>
+          <div class="text-muted">Single L40S 48GB · BF16 LoRA (<span class="mono">r=16, α=32</span>, 30.5M trainable params) · 800 samples · <span class="mono">72m39s</span> · peak VRAM <span class="mono">32.5 GB</span>.</div>
         </div>
         <div class="loss-stat">
-          <div class="fw-bold" style="margin-bottom:3px;">为什么最终转向 In-Context + 蒸馏闭环</div>
-          <div class="text-muted">4B LoRA 学会了 2D 物理问答但在 3D 避障上停在 LIBERO-PRO 75% / RoboCasa 15%；而 Gemini + Skills 直接攻克了 8/10 高难任务，为下一步 <strong>Teacher → Student 3D 轨迹蒸馏微调</strong> 铺平了道路。</div>
+          <div class="fw-bold" style="margin-bottom:3px;">Why In-Context Skill Injection Works Better Here</div>
+          <div class="text-muted">The 4B LoRA learned 2D physical VQA but plateaued on 3D obstacle recovery (LIBERO-PRO 75% / RoboCasa 15%), whereas Gemini + distilled skills solved 7/10 hard tasks—providing a strong teacher for downstream trajectory distillation.</div>
         </div>
       </div>
     </section>
 
     <footer class="footer">
-      <span>数据来源：RoboCasa <span class="mono">pretrain50</span> (seed=20) 真实闭环评测存档 (<span class="mono">eval10-robocasa-gemini-*-v2</span>)</span>
-      <span class="mono">n = 10 hard tasks · 0 errors · pure Wake-31 distilled skills</span>
+      <span>Data source: RoboCasa <span class="mono">pretrain50</span> (seed=20) closed-loop evaluation</span>
+      <span class="mono">n = 10 hard tasks · 0 errors · pure distilled physical skills</span>
     </footer>
   </div>
 
@@ -658,16 +658,16 @@
     const LOSS_DATA = [[1, 2.756, 1.429, 0.103], [2, 2.606, 1.367, 0.129], [3, 2.942, 1.547, 0.152], [4, 2.43, 1.373, 0.317], [5, 2.433, 1.299, 0.165], [6, 2.186, 1.181, 0.176], [7, 2.151, 1.133, 0.116], [8, 2.252, 1.206, 0.16], [9, 2.265, 1.254, 0.242], [10, 2.346, 1.262, 0.178], [11, 2.485, 1.337, 0.189], [12, 2.229, 1.187, 0.144], [13, 2.207, 1.156, 0.106], [14, 2.374, 1.312, 0.251], [15, 2.018, 1.077, 0.135], [16, 1.674, 0.936, 0.198], [17, 1.847, 0.972, 0.097], [18, 2.021, 1.087, 0.152], [19, 1.896, 1.052, 0.207], [20, 1.918, 1.064, 0.21], [21, 1.971, 1.101, 0.232], [22, 1.604, 0.923, 0.242], [23, 1.898, 1.052, 0.207], [24, 1.333, 0.812, 0.29], [25, 1.666, 0.932, 0.199], [26, 1.641, 0.944, 0.246], [27, 1.156, 0.704, 0.252], [28, 1.994, 1.092, 0.189], [29, 1.662, 0.975, 0.288], [30, 1.616, 0.874, 0.133], [31, 1.309, 0.753, 0.196], [32, 1.489, 0.826, 0.162], [33, 1.551, 0.824, 0.097], [34, 1.609, 0.868, 0.128], [35, 1.814, 1.049, 0.284], [36, 1.7, 0.887, 0.074], [37, 1.445, 0.779, 0.113], [38, 1.395, 0.778, 0.161], [39, 1.777, 0.948, 0.119], [40, 1.54, 0.886, 0.231], [41, 1.59, 0.855, 0.119], [42, 1.153, 0.597, 0.04], [43, 1.653, 0.921, 0.188], [44, 1.319, 0.762, 0.204], [45, 1.079, 0.619, 0.159], [46, 1.378, 0.775, 0.171], [47, 1.378, 0.72, 0.062], [48, 1.032, 0.587, 0.142], [49, 1.238, 0.713, 0.187], [50, 1.219, 0.696, 0.174], [51, 1.637, 0.881, 0.125], [52, 1.32, 0.754, 0.188], [53, 1.129, 0.611, 0.093], [54, 1.257, 0.689, 0.122], [55, 1.112, 0.637, 0.161], [56, 0.872, 0.519, 0.165], [57, 1.039, 0.596, 0.154], [58, 0.838, 0.475, 0.112], [59, 1.327, 0.745, 0.163], [60, 1.09, 0.655, 0.22], [61, 0.956, 0.589, 0.221], [62, 1.606, 0.88, 0.154], [63, 1.641, 0.878, 0.114], [64, 1.114, 0.667, 0.221], [65, 0.823, 0.464, 0.105], [66, 0.848, 0.501, 0.154], [67, 0.665, 0.403, 0.141], [68, 1.305, 0.715, 0.125], [69, 0.939, 0.513, 0.087], [70, 1.237, 0.7, 0.162], [71, 1.064, 0.581, 0.097], [72, 1.264, 0.679, 0.094], [73, 0.938, 0.529, 0.121], [74, 1.578, 0.843, 0.108], [75, 1.016, 0.608, 0.199], [76, 1.351, 0.755, 0.16], [77, 0.832, 0.505, 0.178], [78, 0.838, 0.494, 0.15], [79, 1.093, 0.659, 0.225], [80, 0.711, 0.42, 0.13], [81, 0.776, 0.511, 0.247], [82, 0.963, 0.624, 0.285], [83, 1.514, 0.841, 0.169], [84, 0.92, 0.546, 0.172], [85, 0.699, 0.434, 0.169], [86, 1.003, 0.627, 0.251], [87, 1.183, 0.67, 0.157], [88, 0.995, 0.56, 0.125], [89, 1.335, 0.748, 0.161], [90, 0.987, 0.542, 0.099], [91, 0.572, 0.362, 0.153], [92, 0.98, 0.627, 0.273], [93, 1.389, 0.726, 0.063], [94, 0.944, 0.541, 0.139], [95, 1.152, 0.657, 0.163], [96, 1.074, 0.596, 0.117], [97, 1.171, 0.675, 0.178], [98, 0.574, 0.385, 0.196], [99, 1.384, 0.748, 0.113], [100, 0.944, 0.521, 0.097]];
 
     const TASKS = [
-      { task: "CloseToasterOvenDoor", skill: "close", bOk: false, bTurns: 24, bSteps: 450, sOk: true, sTurns: 14, sSteps: 345, tag: "案例 (a) 翻正 (-10t)", anchor: "card-ex-a" },
-      { task: "PickPlaceDrawerToCounter", skill: "pick, relocate", bOk: false, bTurns: 26, bSteps: 630, sOk: true, sTurns: 18, sSteps: 501, tag: "翻正 (-8t)" },
-      { task: "TurnOnElectricKettle", skill: "press_control", bOk: true, bTurns: 13, bSteps: 265, sOk: true, sTurns: 6, sSteps: 73, tag: "案例 (b) -54%t", anchor: "card-ex-b" },
-      { task: "PrepareCoffee", skill: "open, place, press", bOk: true, bTurns: 45, bSteps: 1117, sOk: true, sTurns: 35, sSteps: 708, tag: "均通过 (-10t)" },
-      { task: "SlideDishwasherRack", skill: "slide_open/close", bOk: true, bTurns: 18, bSteps: 287, sOk: true, sTurns: 15, sSteps: 165, tag: "均通过 (-3t)" },
-      { task: "PickPlaceCounterToCabinet", skill: "relocate, place", bOk: true, bTurns: 8, bSteps: 283, sOk: true, sTurns: 14, sSteps: 328, tag: "均通过 (+6t)" },
-      { task: "CuttingToolSelection", skill: "pick, relocate", bOk: true, bTurns: 20, bSteps: 762, sOk: true, sTurns: 25, sSteps: 917, tag: "均通过 (+5t)" },
-      { task: "OpenCabinet", skill: "open", bOk: true, bTurns: 23, bSteps: 782, sOk: false, sTurns: 21, sSteps: 1050, tag: "翻负" },
-      { task: "OpenDrawer", skill: "slide_open", bOk: false, bTurns: 30, bSteps: 574, sOk: false, sTurns: 30, sSteps: 682, tag: "均未通" },
-      { task: "TurnOffStove", skill: "turn_control", bOk: false, bTurns: 30, bSteps: 682, sOk: false, sTurns: 30, sSteps: 687, tag: "均未通" },
+      { task: "CloseToasterOvenDoor", skill: "close", bOk: false, bTurns: 24, bSteps: 450, sOk: true, sTurns: 14, sSteps: 345, tag: "Case (a) Flip+ (-10t)", anchor: "card-ex-a" },
+      { task: "PickPlaceDrawerToCounter", skill: "pick, relocate", bOk: false, bTurns: 26, bSteps: 630, sOk: true, sTurns: 18, sSteps: 501, tag: "Flip+ (-8t)" },
+      { task: "TurnOnElectricKettle", skill: "press_control", bOk: true, bTurns: 13, bSteps: 265, sOk: true, sTurns: 6, sSteps: 73, tag: "Case (b) -54%t", anchor: "card-ex-b" },
+      { task: "PrepareCoffee", skill: "open, place, press", bOk: true, bTurns: 45, bSteps: 1117, sOk: true, sTurns: 35, sSteps: 708, tag: "Both Pass (-10t)" },
+      { task: "SlideDishwasherRack", skill: "slide_open/close", bOk: true, bTurns: 18, bSteps: 287, sOk: true, sTurns: 15, sSteps: 165, tag: "Both Pass (-3t)" },
+      { task: "PickPlaceCounterToCabinet", skill: "relocate, place", bOk: true, bTurns: 8, bSteps: 283, sOk: true, sTurns: 14, sSteps: 328, tag: "Both Pass (+6t)" },
+      { task: "CuttingToolSelection", skill: "pick, relocate", bOk: true, bTurns: 20, bSteps: 762, sOk: true, sTurns: 25, sSteps: 917, tag: "Both Pass (+5t)" },
+      { task: "OpenCabinet", skill: "open", bOk: true, bTurns: 23, bSteps: 782, sOk: false, sTurns: 21, sSteps: 1050, tag: "Flip-" },
+      { task: "OpenDrawer", skill: "slide_open", bOk: false, bTurns: 30, bSteps: 574, sOk: false, sTurns: 30, sSteps: 682, tag: "Both Fail" },
+      { task: "TurnOffStove", skill: "turn_control", bOk: false, bTurns: 30, bSteps: 682, sOk: false, sTurns: 30, sSteps: 687, tag: "Both Fail" },
     ];
 
     function animateValue(el, start, end, duration, fmt) {
@@ -807,16 +807,16 @@
       const descB = document.getElementById("desc-a-base");
       if (bT < 8) {
         imgB.src = FRAMES.oven_start;
-        capB.textContent = `T${bT} · 初始敞开`;
-        descB.textContent = "初始状态：烤炉下铰链门平放敞开，内部金属烤架完全暴露，开始测量门板与把手坐标。";
+        capB.textContent = `T${bT} · Initially open`;
+        descB.textContent = "Initial state: bottom-hinged oven door rests flat open with the wire rack exposed; estimating door and handle coordinates.";
       } else if (bT < 24) {
         imgB.src = FRAMES.oven_b_mid;
-        capB.textContent = `T${bT} · 试探卡顿`;
-        descB.textContent = "以过陡俯角 (pitch 60–83°) 在门沿反复下压与偏移，未能顺应底部铰链圆弧将门托起合拢。";
+        capB.textContent = `T${bT} · Stalled attempts`;
+        descB.textContent = "Repeatedly pushes at steep downward pitches (60-83°) along the door rim instead of lifting along the bottom-hinge arc.";
       } else {
         imgB.src = FRAMES.oven_b_end;
-        capB.textContent = "T24 · 门仍敞开 (FAIL)";
-        descB.textContent = "450 步控制预算全部耗尽，机械臂停在半开的门沿上方，内部烤架仍裸露，任务失败。";
+        capB.textContent = "T24 · Door still open (FAIL)";
+        descB.textContent = "Exhausted all 450 control steps with the gripper hovering over the half-open rim and interior rack still exposed.";
       }
 
       const imgS = document.getElementById("img-a-skill");
@@ -824,30 +824,30 @@
       const descS = document.getElementById("desc-a-skill");
       if (t < 6) {
         imgS.src = FRAMES.oven_start;
-        capS.textContent = `T${t} · 退底盘留净空`;
-        descS.textContent = "读入 `close` 铰链圆弧约束后，第 4 轮先主动后退底盘 (drive -0.25m) 为向上关门圆弧留出完整净空。";
+        capS.textContent = `T${t} · Base clearance`;
+        descS.textContent = "Guided by the `close` hinge-arc constraint, backs the mobile base up (-0.25m) at Turn 4 to clear the upward sweep.";
       } else if (t < 14) {
         imgS.src = FRAMES.oven_s_mid;
-        capS.textContent = `T${t} · 沿铰链弧托起`;
-        descS.textContent = "以 pitch 45° 从门板前缘下方顺势托起，沿底部铰链圆弧把门板推向门框。";
+        capS.textContent = `T${t} · Sweeping hinge arc`;
+        descS.textContent = "Lifts smoothly from beneath the front lip at pitch 45°, sweeping the door upward along its bottom hinge.";
       } else {
         imgS.src = FRAMES.oven_s_end;
-        capS.textContent = "T14 · 完全闭合 (PASS)";
-        descS.textContent = "以 pitch 30° 将门板推至与固定门框完全齐平，内部烤架完全封闭，提前 10 轮直接通关！";
+        capS.textContent = "T14 · Fully closed (PASS)";
+        descS.textContent = "Pushes the panel flush against the stationary frame at pitch 30°, enclosing the interior 10 turns earlier.";
       }
     }
 
     function playRaceA() {
-      if (timerA) { clearInterval(timerA); timerA = null; document.getElementById("play-a").textContent = "▶ 播放回合竞速"; return; }
+      if (timerA) { clearInterval(timerA); timerA = null; document.getElementById("play-a").textContent = "▶ Play Race"; return; }
       let cur = 0;
       updateExampleA(0);
-      document.getElementById("play-a").textContent = "⏸ 暂停";
+      document.getElementById("play-a").textContent = "⏸ Pause";
       timerA = setInterval(() => {
         cur += 1;
         updateExampleA(cur);
         if (cur >= 24) {
           clearInterval(timerA); timerA = null;
-          document.getElementById("play-a").textContent = "▶ 重播竞速";
+          document.getElementById("play-a").textContent = "▶ Replay Race";
         }
       }, 220);
     }
@@ -876,16 +876,16 @@
       const descB = document.getElementById("desc-b-base");
       if (bT < 5) {
         imgB.src = FRAMES.kettle_start;
-        capB.textContent = `T${bT} · 初始测量`;
-        descB.textContent = "定位电水壶与底部开关拨杆坐标，规划首次接近路径。";
+        capB.textContent = `T${bT} · Initial localization`;
+        descB.textContent = "Localizing the kettle and lower switch lever to plan the first approach.";
       } else if (bT < 13) {
         imgB.src = FRAMES.kettle_b_mid;
-        capB.textContent = `T${bT} · 挪底盘重测`;
-        descB.textContent = "第 5 轮回 home 并侧移底盘 (-0.25m)，随后反复通过深度图重新标定拨杆坐标，耗时较长。";
+        capB.textContent = `T${bT} · Base shift & re-probe`;
+        descB.textContent = "Returns home at Turn 5, shifts the base laterally (-0.25m), and repeatedly re-calibrates lever depth.";
       } else {
         imgB.src = FRAMES.kettle_b_end;
-        capB.textContent = "T13 · 按下完成 (265s)";
-        descB.textContent = "经过 13 轮（265 物理步）后成功将拨杆向下压通。";
+        capB.textContent = "T13 · Switch pressed (265s)";
+        descB.textContent = "Completes the downward press after 13 turns and 265 control steps.";
       }
 
       const imgS = document.getElementById("img-b-skill");
@@ -893,40 +893,40 @@
       const descS = document.getElementById("desc-b-skill");
       if (t < 3) {
         imgS.src = FRAMES.kettle_start;
-        capS.textContent = `T${t} · 精准瞄准`;
-        descS.textContent = "按 `press_control` 先验直接瞄准拨杆接触面，无需大范围重挪底盘。";
+        capS.textContent = `T${t} · Direct alignment`;
+        descS.textContent = "Uses the `press_control` prior to align straight onto the lever surface without repositioning the base.";
       } else if (t < 6) {
         imgS.src = FRAMES.kettle_s_mid;
-        capS.textContent = `T${t} · 闭爪就位`;
-        descS.textContent = "第 3 轮直接闭爪到达拨杆正上方预备位，并用腕部相机精确校准最终按压点。";
+        capS.textContent = `T${t} · Closed-gripper pre-pose`;
+        descS.textContent = "Moves directly above the lever with closed fingers at Turn 3 and verifies contact via wrist camera.";
       } else {
         imgS.src = FRAMES.kettle_s_end;
-        capS.textContent = "T6 · 一击按通 (73s)";
-        descS.textContent = "仅用 6 轮（73 物理步）干脆利落按下开关拨杆，轮数减少 53.8%，步数减少 72.5%！";
+        capS.textContent = "T6 · Single-pass press (73s)";
+        descS.textContent = "Depresses the switch cleanly in 6 turns (73 steps) — 53.8% fewer turns and 72.5% fewer control steps.";
       }
     }
 
     function playRaceB() {
-      if (timerB) { clearInterval(timerB); timerB = null; document.getElementById("play-b").textContent = "▶ 播放回合竞速"; return; }
+      if (timerB) { clearInterval(timerB); timerB = null; document.getElementById("play-b").textContent = "▶ Play Race"; return; }
       let cur = 0;
       updateExampleB(0);
-      document.getElementById("play-b").textContent = "⏸ 暂停";
+      document.getElementById("play-b").textContent = "⏸ Pause";
       timerB = setInterval(() => {
         cur += 1;
         updateExampleB(cur);
         if (cur >= 13) {
           clearInterval(timerB); timerB = null;
-          document.getElementById("play-b").textContent = "▶ 重播竞速";
+          document.getElementById("play-b").textContent = "▶ Replay Race";
         }
       }, 280);
     }
 
     document.getElementById("slider-a").addEventListener("input", e => {
-      if (timerA) { clearInterval(timerA); timerA = null; document.getElementById("play-a").textContent = "▶ 播放回合竞速"; }
+      if (timerA) { clearInterval(timerA); timerA = null; document.getElementById("play-a").textContent = "▶ Play Race"; }
       updateExampleA(e.target.value);
     });
     document.getElementById("slider-b").addEventListener("input", e => {
-      if (timerB) { clearInterval(timerB); timerB = null; document.getElementById("play-b").textContent = "▶ 播放回合竞速"; }
+      if (timerB) { clearInterval(timerB); timerB = null; document.getElementById("play-b").textContent = "▶ Play Race"; }
       updateExampleB(e.target.value);
     });
     document.getElementById("play-a").addEventListener("click", playRaceA);
@@ -975,7 +975,7 @@
       }
       parts.push(`<line x1="${ml}" y1="${mt + ph}" x2="${W - mr}" y2="${mt + ph}" stroke="var(--muted)" stroke-width="1.2"/>`);
       parts.push(`<line x1="${ml}" y1="${mt}" x2="${ml}" y2="${mt + ph}" stroke="var(--muted)" stroke-width="1.2"/>`);
-      parts.push(`<text x="${ml + pw / 2}" y="${H - 4}" font-size="12" fill="var(--muted)" text-anchor="middle">Optimizer Step (grad_accum = 8 · 4 Wake-31 VQA + 4 non-LIBERO Action / step)</text>`);
+      parts.push(`<text x="${ml + pw / 2}" y="${H - 4}" font-size="12" fill="var(--muted)" text-anchor="middle">Optimizer Step (grad_accum = 8 · 4 Physical VQA + 4 non-LIBERO Action / step)</text>`);
 
       parts.push(`<path d="${toPath(steps.map((s, i) => [sx(s), sy(vqaRaw[i])]))}" fill="none" stroke="var(--chart-skill)" stroke-width="1.2" opacity="0.28"/>`);
       parts.push(`<path d="${toPath(steps.map((s, i) => [sx(s), sy(totRaw[i])]))}" fill="none" stroke="#8b5cf6" stroke-width="1.1" opacity="0.25"/>`);

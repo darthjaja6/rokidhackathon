@@ -1,0 +1,144 @@
+{
+  "$defs": {
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "choice": {
+          "enum": [
+            "REUSE",
+            "CREATE",
+            "UNCERTAIN"
+          ],
+          "title": "Choice",
+          "type": "string"
+        },
+        "skill_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Existing skill id for REUSE; null for CREATE and UNCERTAIN.",
+          "title": "Skill Id"
+        },
+        "new_skill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SkillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "New skill spec for CREATE; null for REUSE and UNCERTAIN."
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "choice",
+        "skill_id",
+        "new_skill",
+        "rationale"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Parameter": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "object",
+            "source",
+            "destination",
+            "instrument",
+            "direction",
+            "substance",
+            "state"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "role",
+        "required"
+      ],
+      "title": "Parameter",
+      "type": "object"
+    },
+    "SkillSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "minItems": 1,
+          "title": "Parameters",
+          "type": "array"
+        },
+        "precondition": {
+          "minLength": 1,
+          "title": "Precondition",
+          "type": "string"
+        },
+        "effect": {
+          "minLength": 1,
+          "title": "Effect",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "parameters",
+        "precondition",
+        "effect"
+      ],
+      "title": "SkillSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "decisions": {
+      "items": {
+        "$ref": "#/$defs/Decision"
+      },
+      "title": "Decisions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "decisions"
+  ],
+  "title": "Decisions",
+  "type": "object"
+}

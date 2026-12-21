@@ -1,0 +1,509 @@
+{
+  "$defs": {
+    "Annotation": {
+      "additionalProperties": false,
+      "properties": {
+        "episode_id": {
+          "title": "Episode Id",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "frame_review",
+            "vlm"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "annotator": {
+          "title": "Annotator",
+          "type": "string"
+        },
+        "reviewed": {
+          "title": "Reviewed",
+          "type": "boolean"
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/ObjectRecord"
+          },
+          "minItems": 1,
+          "title": "Objects",
+          "type": "array"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/Segment"
+          },
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        },
+        "experiences": {
+          "items": {
+            "$ref": "#/$defs/Experience"
+          },
+          "minItems": 1,
+          "title": "Experiences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "episode_id",
+        "method",
+        "annotator",
+        "reviewed",
+        "objects",
+        "segments",
+        "experiences"
+      ],
+      "title": "Annotation",
+      "type": "object"
+    },
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "bytes": {
+          "exclusiveMinimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "object",
+            "source",
+            "destination",
+            "instrument",
+            "direction",
+            "substance",
+            "state"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "value": {
+          "description": "For object/source/destination/instrument: an id listed in objects, including support surfaces. For direction/substance/state: grounded text.",
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "value"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "epistemic": {
+          "enum": [
+            "observed",
+            "inferred"
+          ],
+          "title": "Epistemic",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "epistemic",
+        "evidence_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source_frame": {
+          "minimum": 0,
+          "title": "Source Frame",
+          "type": "integer"
+        },
+        "timestamp_s": {
+          "minimum": 0,
+          "title": "Timestamp S",
+          "type": "number"
+        },
+        "image_path": {
+          "title": "Image Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source_frame",
+        "timestamp_s",
+        "image_path",
+        "sha256"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Experience": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "object_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Object Ids",
+          "type": "array"
+        },
+        "pre_state": {
+          "$ref": "#/$defs/Claim"
+        },
+        "action": {
+          "$ref": "#/$defs/Claim"
+        },
+        "post_state": {
+          "$ref": "#/$defs/Claim"
+        },
+        "physical_inferences": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Physical Inferences",
+          "type": "array"
+        },
+        "verification": {
+          "const": "video_observed_only",
+          "default": "video_observed_only",
+          "title": "Verification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "segment_id",
+        "object_ids",
+        "pre_state",
+        "action",
+        "post_state"
+      ],
+      "title": "Experience",
+      "type": "object"
+    },
+    "ObjectRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "evidence_ids"
+      ],
+      "title": "ObjectRecord",
+      "type": "object"
+    },
+    "Property": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "affordance",
+            "contact_region",
+            "constraint",
+            "relation"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "object_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Object Ids",
+          "type": "array"
+        },
+        "claim": {
+          "$ref": "#/$defs/Claim"
+        }
+      },
+      "required": [
+        "kind",
+        "object_ids",
+        "claim"
+      ],
+      "title": "Property",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "title": "Dataset",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "media_uri": {
+          "title": "Media Uri",
+          "type": "string"
+        },
+        "source_split": {
+          "enum": [
+            "train",
+            "test",
+            "unspecified"
+          ],
+          "title": "Source Split",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "license_url": {
+          "title": "License Url",
+          "type": "string"
+        },
+        "usage": {
+          "title": "Usage",
+          "type": "string"
+        },
+        "training_eligible": {
+          "default": false,
+          "title": "Training Eligible",
+          "type": "boolean"
+        },
+        "task_hint": {
+          "title": "Task Hint",
+          "type": "string"
+        },
+        "task_hint_origin": {
+          "enum": [
+            "dataset_metadata",
+            "user"
+          ],
+          "title": "Task Hint Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset",
+        "source_url",
+        "media_uri",
+        "source_split",
+        "license",
+        "license_url",
+        "usage",
+        "task_hint",
+        "task_hint_origin"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Segment": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "start_s": {
+          "minimum": 0,
+          "title": "Start S",
+          "type": "number"
+        },
+        "end_s": {
+          "exclusiveMinimum": 0,
+          "title": "End S",
+          "type": "number"
+        },
+        "skill_id": {
+          "title": "Skill Id",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "object_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Object Ids",
+          "type": "array"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "minItems": 1,
+          "title": "Claims",
+          "type": "array"
+        },
+        "bindings": {
+          "items": {
+            "$ref": "#/$defs/Binding"
+          },
+          "title": "Bindings",
+          "type": "array"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "title": "Properties"
+        }
+      },
+      "required": [
+        "id",
+        "start_s",
+        "end_s",
+        "skill_id",
+        "task",
+        "object_ids",
+        "claims"
+      ],
+      "title": "Segment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "episode_id": {
+      "title": "Episode Id",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "raw_video": {
+      "$ref": "#/$defs/Asset"
+    },
+    "source_metadata": {
+      "items": {
+        "$ref": "#/$defs/Asset"
+      },
+      "title": "Source Metadata",
+      "type": "array"
+    },
+    "normalized_video": {
+      "$ref": "#/$defs/Asset"
+    },
+    "media": {
+      "additionalProperties": true,
+      "title": "Media",
+      "type": "object"
+    },
+    "quality": {
+      "additionalProperties": true,
+      "title": "Quality",
+      "type": "object"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "annotation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Annotation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "episode_id",
+    "provenance",
+    "raw_video",
+    "normalized_video",
+    "media",
+    "quality",
+    "evidence"
+  ],
+  "title": "Episode",
+  "type": "object"
+}

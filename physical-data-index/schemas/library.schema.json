@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "Parameter": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "object",
+            "source",
+            "destination",
+            "instrument",
+            "direction",
+            "substance",
+            "state"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "role",
+        "required"
+      ],
+      "title": "Parameter",
+      "type": "object"
+    },
+    "Skill": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "minItems": 1,
+          "title": "Parameters",
+          "type": "array"
+        },
+        "precondition": {
+          "minLength": 1,
+          "title": "Precondition",
+          "type": "string"
+        },
+        "effect": {
+          "minLength": 1,
+          "title": "Effect",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "seed",
+            "vlm"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "supporting_events": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Events",
+          "type": "array"
+        },
+        "reviewed": {
+          "default": false,
+          "title": "Reviewed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "parameters",
+        "precondition",
+        "effect",
+        "origin",
+        "supporting_events"
+      ],
+      "title": "Skill",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 0,
+      "title": "Version",
+      "type": "integer"
+    },
+    "skills": {
+      "items": {
+        "$ref": "#/$defs/Skill"
+      },
+      "title": "Skills",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "skills"
+  ],
+  "title": "Library",
+  "type": "object"
+}

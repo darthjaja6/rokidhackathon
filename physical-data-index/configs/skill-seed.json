@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "version": 0,
+  "skills": [
+    {
+      "id": "pick",
+      "description": "Lift an object away from its support while holding it.",
+      "parameters": [
+        {"role": "object", "required": true},
+        {"role": "source", "required": false},
+        {"role": "destination", "required": false},
+        {"role": "instrument", "required": false},
+        {"role": "direction", "required": false},
+        {"role": "substance", "required": false},
+        {"role": "state", "required": false}
+      ],
+      "precondition": "Object rests on or in a support.",
+      "effect": "Object is held clear of that support.",
+      "origin": "seed",
+      "supporting_events": [],
+      "reviewed": false
+    },
+    {
+      "id": "place",
+      "description": "Lower and release a held object onto or into a destination.",
+      "parameters": [
+        {"role": "object", "required": true},
+        {"role": "source", "required": false},
+        {"role": "destination", "required": false},
+        {"role": "instrument", "required": false},
+        {"role": "direction", "required": false},
+        {"role": "substance", "required": false},
+        {"role": "state", "required": false}
+      ],
+      "precondition": "Object is held above a destination.",
+      "effect": "Object rests at the destination after release.",
+      "origin": "seed",
+      "supporting_events": [],
+      "reviewed": false
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "physical-data-index"
+version = "0.1.0"
+description = "Evidence-grounded egocentric video data engine"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0,<3", "Pillow>=11,<13", "pydantic>=2.10,<3"]
+
+[project.optional-dependencies]
+gemini = ["google-genai"]
+
+[project.scripts]
+pdi = "pdi.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pdi"]

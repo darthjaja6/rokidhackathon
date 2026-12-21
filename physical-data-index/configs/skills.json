@@ -1,0 +1,8 @@
+{
+  "family": "pick_place",
+  "skills": [
+    {"id": "pick_place", "description": "Relocate an object by lifting and placing it."},
+    {"id": "pick", "description": "Lift an object from a support."},
+    {"id": "place", "description": "Lower and release an object onto a support."}
+  ]
+}

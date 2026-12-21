@@ -1,0 +1,6 @@
+{
+  "sample_fps": 2,
+  "window_s": 16,
+  "context_s": 2,
+  "max_dimension": 640
+}
