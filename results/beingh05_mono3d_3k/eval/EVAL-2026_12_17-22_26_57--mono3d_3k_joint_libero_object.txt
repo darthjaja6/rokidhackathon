@@ -1,0 +1,43 @@
+Starting evaluation run: EVAL-2026_12_17-22_26_57--mono3d_3k_joint_libero_object
+Evaluating on all 10 tasks in libero_object
+Task suite: libero_object
+Created 200 trials to run in parallel.
+  So far: 19 successes out of 20 valid episodes.
+  Current Overall Success Rate: 0.9500 (95.0%)
+  So far: 36 successes out of 40 valid episodes.
+  Current Overall Success Rate: 0.9000 (90.0%)
+  So far: 56 successes out of 60 valid episodes.
+  Current Overall Success Rate: 0.9333 (93.3%)
+  So far: 73 successes out of 80 valid episodes.
+  Current Overall Success Rate: 0.9125 (91.2%)
+  So far: 91 successes out of 100 valid episodes.
+  Current Overall Success Rate: 0.9100 (91.0%)
+  So far: 109 successes out of 120 valid episodes.
+  Current Overall Success Rate: 0.9083 (90.8%)
+  So far: 129 successes out of 140 valid episodes.
+  Current Overall Success Rate: 0.9214 (92.1%)
+  So far: 149 successes out of 160 valid episodes.
+  Current Overall Success Rate: 0.9313 (93.1%)
+  So far: 169 successes out of 180 valid episodes.
+  Current Overall Success Rate: 0.9389 (93.9%)
+  So far: 189 successes out of 200 valid episodes.
+  Current Overall Success Rate: 0.9450 (94.5%)
+
+==================================================
+--- DETAILED RESULTS PER TASK ---
+==================================================
+  - Task ID 00 (pick up the alphabet soup and place it in the basket): Success Rate = 0.9500 (19/20)
+  - Task ID 01 (pick up the cream cheese and place it in the basket): Success Rate = 0.8500 (17/20)
+  - Task ID 02 (pick up the salad dressing and place it in the basket): Success Rate = 1.0000 (20/20)
+  - Task ID 03 (pick up the bbq sauce and place it in the basket): Success Rate = 0.8500 (17/20)
+  - Task ID 04 (pick up the ketchup and place it in the basket): Success Rate = 0.9000 (18/20)
+  - Task ID 05 (pick up the tomato sauce and place it in the basket): Success Rate = 0.9000 (18/20)
+  - Task ID 06 (pick up the butter and place it in the basket): Success Rate = 1.0000 (20/20)
+  - Task ID 07 (pick up the milk and place it in the basket): Success Rate = 1.0000 (20/20)
+  - Task ID 08 (pick up the chocolate pudding and place it in the basket): Success Rate = 1.0000 (20/20)
+  - Task ID 09 (pick up the orange juice and place it in the basket): Success Rate = 1.0000 (20/20)
+
+--- FINAL SUMMARY ---
+Total episodes evaluated: 200
+Total successes: 189
+Overall success rate: 0.9450 (94.5%)

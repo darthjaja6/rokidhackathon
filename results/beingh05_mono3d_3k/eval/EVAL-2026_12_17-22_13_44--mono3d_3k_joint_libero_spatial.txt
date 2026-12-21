@@ -1,0 +1,43 @@
+Starting evaluation run: EVAL-2026_12_17-22_13_44--mono3d_3k_joint_libero_spatial
+Evaluating on all 10 tasks in libero_spatial
+Task suite: libero_spatial
+Created 200 trials to run in parallel.
+  So far: 16 successes out of 20 valid episodes.
+  Current Overall Success Rate: 0.8000 (80.0%)
+  So far: 31 successes out of 40 valid episodes.
+  Current Overall Success Rate: 0.7750 (77.5%)
+  So far: 50 successes out of 60 valid episodes.
+  Current Overall Success Rate: 0.8333 (83.3%)
+  So far: 69 successes out of 80 valid episodes.
+  Current Overall Success Rate: 0.8625 (86.2%)
+  So far: 84 successes out of 100 valid episodes.
+  Current Overall Success Rate: 0.8400 (84.0%)
+  So far: 99 successes out of 120 valid episodes.
+  Current Overall Success Rate: 0.8250 (82.5%)
+  So far: 119 successes out of 140 valid episodes.
+  Current Overall Success Rate: 0.8500 (85.0%)
+  So far: 132 successes out of 160 valid episodes.
+  Current Overall Success Rate: 0.8250 (82.5%)
+  So far: 148 successes out of 180 valid episodes.
+  Current Overall Success Rate: 0.8222 (82.2%)
+  So far: 159 successes out of 200 valid episodes.
+  Current Overall Success Rate: 0.7950 (79.5%)
+
+==================================================
+--- DETAILED RESULTS PER TASK ---
+==================================================
+  - Task ID 00 (pick up the black bowl between the plate and the ramekin and place it on the plate): Success Rate = 0.8000 (16/20)
+  - Task ID 01 (pick up the black bowl next to the ramekin and place it on the plate): Success Rate = 0.7500 (15/20)
+  - Task ID 02 (pick up the black bowl from table center and place it on the plate): Success Rate = 0.9500 (19/20)
+  - Task ID 03 (pick up the black bowl on the cookie box and place it on the plate): Success Rate = 0.9500 (19/20)
+  - Task ID 04 (pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate): Success Rate = 0.7500 (15/20)
+  - Task ID 05 (pick up the black bowl on the ramekin and place it on the plate): Success Rate = 0.7500 (15/20)
+  - Task ID 06 (pick up the black bowl next to the cookie box and place it on the plate): Success Rate = 1.0000 (20/20)
+  - Task ID 07 (pick up the black bowl on the stove and place it on the plate): Success Rate = 0.6500 (13/20)
+  - Task ID 08 (pick up the black bowl next to the plate and place it on the plate): Success Rate = 0.8000 (16/20)
+  - Task ID 09 (pick up the black bowl on the wooden cabinet and place it on the plate): Success Rate = 0.5500 (11/20)
+
+--- FINAL SUMMARY ---
+Total episodes evaluated: 200
+Total successes: 159
+Overall success rate: 0.7950 (79.5%)

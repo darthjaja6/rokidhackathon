@@ -1,0 +1,35 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+.vercel
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local captured recordings
+uploads
+
+# Track curated static showcase videos
+!public/videos/leader_dining_espresso.mp4
+!public/videos/leader_factory_screw.mp4
+!public/videos/leader_kitchen_orange.mp4
+!public/videos/leader_retail_shelf.mp4
+!public/videos/wake/wake-*.mp4

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rokid Bounty · 门三 · 风格定稿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"></noscript>
+<script>window.__webfonts=["Chakra Petch", "JetBrains Mono"];</script>
+<link rel="stylesheet" href="tokens.css">
+<style>
+:root{--c-bg:#e9e9e7;--c-card:#fff;--c-ink:#111;--c-soft:#5f5f5f;--c-line:#b9b9b7;--c-faint:#d7d7d4;
+--c-sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+--c-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body.chrome{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.6 var(--c-sans)}
+.c-wrap{width:min(1760px,94vw);margin:0 auto;padding:26px 0 110px}
+.c-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font:12px/1.4 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-soft);padding-bottom:12px;border-bottom:1px solid var(--c-line)}
+.c-top a{color:var(--c-ink);text-decoration:none;margin-left:18px}.c-top a:hover{text-decoration:underline}
+.c-h1{font-size:clamp(26px,2.6vw,40px);line-height:1.15;font-weight:650;margin:34px 0 8px;letter-spacing:-.01em}
+.c-lead{font-size:17px;color:#333;max-width:70em;margin:0}
+.c-ask{margin:22px 0 0;padding:14px 18px;background:#111;color:#fff;font-size:15px;max-width:74em}
+.c-sec{margin-top:58px}
+.c-sec>h2{font:12px/1.4 var(--c-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-ink);border-top:1px solid var(--c-ink);padding-top:10px;margin:0 0 20px;font-weight:600}
+.c-sec>h2 small{font:inherit;color:var(--c-soft);font-weight:400;margin-left:14px;text-transform:none;letter-spacing:.02em}
+.c-note{font-size:13px;color:var(--c-soft);margin:10px 0 0}
+.c-warn{font-size:13px;margin:10px 0 0;font-weight:600}
+.c-fontwarn{margin:14px 0 0;padding:10px 14px;background:#fff;border:1.5px dashed var(--c-ink);max-width:74em}
+.c-k{font:11px/1.4 var(--c-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c-soft);margin-bottom:8px}
+.c-card{background:var(--c-card);padding:22px 24px}
+.c-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.c-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.c-g2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media(max-width:1100px){.c-g4{grid-template-columns:repeat(2,1fr)}.c-g3{grid-template-columns:1fr}}
+@media(max-width:720px){.c-g4,.c-g2{grid-template-columns:1fr}}
+.c-card p{margin:0 0 8px}.c-card ul{margin:0;padding-left:1.1em}.c-card li{margin:0 0 8px}
+.c-big{font-size:21px;line-height:1.35;font-weight:600;margin:0 0 10px}
+.c-cue b{display:block;font-size:19px}
+.c-chip{display:inline-block;border:1px solid var(--c-ink);padding:2px 10px;margin:0 6px 6px 0;font-size:13px;background:#fff}
+.c-chip.on{background:#111;color:#fff}
+.c-tag{display:inline-block;font:11px/1 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c-ink);padding:4px 7px;margin-left:10px;vertical-align:middle}
+table.c-t{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+table.c-t th,table.c-t td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--c-faint)}
+table.c-t th{font:11px/1.4 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-soft);font-weight:500;white-space:nowrap}
+table.c-t td.n{font-family:var(--c-mono);white-space:nowrap}
+table.c-t td.bad{font-weight:700}
+table.c-t code{font:12px var(--c-mono);color:#444}
+.c-dot{display:inline-block;width:14px;height:14px;border:1px solid rgba(0,0,0,.25);vertical-align:-2px;margin-right:8px}
+/* 滑杆 */
+.sl{display:grid;grid-template-columns:120px minmax(160px,460px) 120px 1fr;gap:14px;align-items:center;margin:6px 0}
+.sl .l,.sl .r{font:12px/1.3 var(--c-mono);letter-spacing:.06em;text-transform:uppercase;color:#333}.sl .l{text-align:right}
+.sl .tr{position:relative;height:26px}
+.sl .tr::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #8a8a8a}
+.sl .tr::after{content:"";position:absolute;left:50%;top:7px;bottom:7px;border-left:1px solid #b5b5b5}
+.sl .pt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#111;z-index:2}
+.sl .sp{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:#111;z-index:2}
+.sl .ref{position:absolute;top:50%;height:18px;margin-top:-9px;border-radius:9px;background:#111;opacity:.16;min-width:18px;transform:translateX(0)}
+.sl .ref.p{margin-left:-9px}
+.sl .nt{font-size:13px;color:var(--c-soft)}
+.sl.multi .tr::before{display:none}.sl.multi .tr::after{top:0;bottom:0}
+.sl.multi .ln{position:absolute;left:0;right:0;border-top:1px solid #c4c4c4}
+.sl.multi .kp{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:1.5px solid #111;font:600 11px/17px var(--c-sans);text-align:center;z-index:2}
+.sl.multi .ref{top:0;bottom:0;height:auto;margin-top:0;border-radius:6px}
+@media(max-width:900px){.sl{grid-template-columns:90px 1fr 90px}.sl .nt{grid-column:1/-1;padding-left:104px}}
+/* 三个圆 */
+.circles{display:flex;align-items:flex-start;gap:56px;flex-wrap:wrap}
+.circ{display:flex;flex-direction:column;align-items:center;gap:14px}
+.circ .hold{height:300px;display:flex;align-items:center;justify-content:center}
+.circ .o{border:1.5px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;font-weight:650;line-height:1.2;background:#fff}
+.circ.c1 .o{width:300px;height:300px;font-size:25px}.circ.c2 .o{width:236px;height:236px;font-size:20px}.circ.c3 .o{width:184px;height:184px;font-size:17px}
+.circ .w{text-align:center;white-space:nowrap}
+/* 色卡 */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.sw .s{background:#fff}.sw .s .c{height:96px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sw .s .t{padding:10px 12px 12px;font-size:13px;line-height:1.45}.sw .s .t b{display:block;font-size:14px}
+.sw .s .t code{font:12px var(--c-mono);color:#444}.sw .s .t span{display:block;color:var(--c-soft)}
+.strip{display:flex;height:26px;border:1px solid rgba(0,0,0,.18)}.strip i{flex:1}.strip i.a{flex:.45}
+/* 样机的外框：按容器宽度缩放 */
+.fit{position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.16)}
+.cap{font:11px/1.4 var(--c-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-soft);margin:0 0 8px}
+.apps{display:grid;gap:30px}.apps .two{display:grid;grid-template-columns:1.6fr 0.478fr;gap:30px;align-items:start}
+.apps .cap1{max-width:1440px}
+@media(max-width:900px){.apps .two{grid-template-columns:1fr}}
+/* 总览 */
+.ov{display:grid;gap:26px}
+.ov-row{display:grid;grid-template-columns:var(--ov-cols,260px 1.6fr 1.6fr 0.478fr);gap:20px;align-items:start;text-decoration:none;color:inherit;padding-top:18px;border-top:1px solid var(--c-line)}
+.ov-row:hover .ov-open{text-decoration:underline}
+.ov-key{font:600 13px/1 var(--c-mono);letter-spacing:.08em}
+.ov-meta h3{font-size:24px;line-height:1.15;margin:8px 0 8px;font-weight:650}
+.ov-meta p{margin:0 0 12px;font-size:14px;color:#333}
+.ov-open{font:12px var(--c-mono);letter-spacing:.06em;text-transform:uppercase;margin-top:12px;display:inline-block}
+@media(max-width:1000px){.ov-row{grid-template-columns:1fr 1fr}.ov-meta{grid-column:1/-1}}
+/* 语法格 */
+.gram{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.gram{grid-template-columns:1fr}}
+.gram .cell{display:flex;flex-direction:column;gap:8px}
+.rules2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){.rules2{grid-template-columns:1fr}}
+.c-pre{background:#fff;padding:14px 16px;font:13px/1.6 var(--c-mono);overflow:auto;margin:0}
+.c-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.c-scroll>table.c-t{min-width:680px}
+@media print{body.chrome{background:#fff}.c-ask{background:#fff;color:#111;border:1px solid #111}}
+
+.sk,.sk *{box-sizing:border-box;margin:0;padding:0;border:0}
+.sk{background:var(--ground);color:var(--ink);font-family:var(--font-text);font-size:17px;line-height:1.5;text-align:left;-webkit-font-smoothing:antialiased}
+.sk [data-surface]{background:var(--ground);color:var(--ink)}
+.mock{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.live{position:relative;padding:34px 36px}
+.sk .dsp{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);line-height:1.05}
+.sk .soft{color:var(--ink-soft)}
+.sk .lab{font-family:var(--font-mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;line-height:1.3;white-space:nowrap}
+.sk.labels-caps .lab{font-family:var(--font-text);font-weight:600;letter-spacing:.12em}
+.sk.labels-plain .lab{font-family:var(--font-text);font-size:14px;letter-spacing:.01em;text-transform:none;font-weight:500}
+.sk .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.sk .n{font-family:var(--font-mono);font-size:13px;letter-spacing:.12em}
+.sk.acc-ok .n{color:var(--accent)}
+.sk .n.muted,.sk.acc-ok .n.muted{color:var(--ink-soft)}
+.sk .miss{display:inline-block;outline:1.5px dashed currentColor;outline-offset:3px;opacity:.6;font-family:var(--font-mono);font-size:14px;line-height:1.4;letter-spacing:0;text-transform:none;font-weight:400;white-space:normal}
+.sk h1,.sk h2,.sk h3,.sk p{overflow-wrap:anywhere}
+.sk .mark{display:inline-block;width:9px;height:9px;background:var(--accent);flex:none}
+.sk .btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;font-family:var(--font-text);font-size:15px;font-weight:600;line-height:1;border-radius:var(--radius);white-space:nowrap}
+.sk .btn.sm{height:44px;padding:0 20px;font-size:14px}
+.sk.labels-mono-caps .btn{font-family:var(--font-mono);font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.sk.labels-caps .btn{font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.sk.btn-solid .btn{background:var(--ink);color:var(--ground)}
+.sk.btn-outline .btn{border:var(--rule) solid var(--ink);color:var(--ink)}
+.sk.btn-accent .btn{background:var(--accent);color:var(--on-accent)}
+.sk.btn-underline .btn{height:auto;padding:0 0 8px;border-bottom:var(--rule) solid var(--ink);border-radius:0}
+.sk .lnk{font-size:16px;font-weight:500;white-space:nowrap}
+.sk .lnk i{font-style:normal;color:var(--accent);margin-left:8px}
+/* 图位与取景装置 */
+.sk .shot{position:absolute;inset:0}
+.sk .panel{position:absolute;inset:0;background:var(--ground-alt);border-radius:var(--radius)}
+.sk .panel .gfx{position:absolute;inset:9%;display:flex;align-items:center;justify-content:center}
+.sk .gfx svg{width:100%;height:100%;display:block;overflow:visible}
+.sk .panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.sk .ph{position:absolute;inset:0;border:2px dashed var(--ink-soft);opacity:.6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:var(--font-mono);font-size:14px;line-height:1.5;letter-spacing:.04em;color:var(--ink-soft);border-radius:var(--radius)}
+.sk .tagx{position:absolute;right:14px;top:12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);opacity:.85}
+.sk .dev-box .panel{border:var(--hair) solid var(--ink)}
+.sk .dev-rule .panel{border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--ink);border-radius:0}
+.sk .dev-ticks .panel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;opacity:.75;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 64px) left bottom/100% 12px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 16px) left bottom/100% 6px no-repeat}
+.sk .dev-ticks .panel::after{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;opacity:.75;background:repeating-linear-gradient(0deg,var(--ink) 0 1px,transparent 1px 64px) left bottom/12px 100% no-repeat,repeating-linear-gradient(0deg,var(--ink) 0 1px,transparent 1px 16px) left bottom/6px 100% no-repeat}
+.sk .dev-dot .panel{border:var(--hair) solid var(--hairline)}
+.sk .dev-dot .panel::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.sk .wm{font-family:var(--font-display);font-weight:var(--weight-display);font-size:22px;letter-spacing:var(--tracking-tight);text-transform:var(--case-display);white-space:nowrap;line-height:1}
+.sk .logo{display:block;width:auto;max-width:320px;object-fit:contain;object-position:left center}
+.mock .eyebrow{display:flex;align-items:center;gap:10px}
+/* 氛围背景大图与仪器细网格层 */
+.mock .amb{position:absolute;left:0;right:0;top:0;height:340px;overflow:hidden;pointer-events:none}
+.mock .amb img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:right 68%;opacity:.36}
+.mock .amb::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--hairline) 1px,transparent 1px),linear-gradient(90deg,var(--hairline) 1px,transparent 1px);background-size:64px 64px;opacity:.24}
+.mock .amb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,var(--ground) 42%,color-mix(in srgb,var(--ground) 72%,transparent) 58%,color-mix(in srgb,var(--ground) 28%,transparent) 82%,var(--ground) 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 22%,transparent) 0%,var(--ground) 95%)}
+/* 产品顶栏 + 居中 Tab */
+.mock .app-top{position:absolute;left:72px;right:72px;top:0;height:82px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:var(--hair) solid var(--hairline);z-index:2}
+.mock .tabs{display:inline-flex;align-items:center;gap:6px;padding:5px;background:color-mix(in srgb,var(--ground-alt) 88%,transparent);backdrop-filter:blur(12px);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .tab{padding:9px 22px;border-radius:var(--radius);color:var(--ink-soft);display:inline-flex;align-items:center;gap:8px}
+.mock .tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
+.mock .top-r{justify-self:end;display:inline-flex;align-items:center;gap:10px}
+.mock .dev-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;background:color-mix(in srgb,var(--ground) 80%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .dev-pill i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+/* 居中单区块容器 */
+.mock .app-main{position:absolute;left:156px;right:156px;top:102px;bottom:36px;display:flex;flex-direction:column;gap:16px;z-index:2}
+.mock .blk-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:14px;border-bottom:var(--hair) solid var(--hairline)}
+.mock .blk-hd-l{display:flex;flex-direction:column;gap:8px}
+/* 细微进度条与步骤胶囊 */
+.mock .sbar{display:inline-block;width:64px;height:4px;background:var(--hairline);border-radius:2px;overflow:hidden;vertical-align:middle}
+.mock .sbar i{display:block;height:100%;background:var(--ink)}
+.mock .b-row.feat .sbar i{background:var(--accent)}
+.mock .step-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mock .sp-pill{font-family:var(--font-mono);font-size:11px;letter-spacing:.02em;padding:4px 9px;background:var(--ground);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft);white-space:nowrap}
+/* 任务大厅列表 */
+.mock .b-list{display:flex;flex-direction:column;gap:11px}
+.mock .b-row{display:grid;grid-template-columns:132px 1fr auto 164px;gap:22px;align-items:center;padding:12px 18px;background:color-mix(in srgb,var(--ground) 90%,var(--ground-alt))}
+.mock .b-row.feat{grid-template-columns:244px 1fr auto 176px;padding:16px 20px}
+.mock.card-rule .b-row{padding:12px 6px;background:transparent;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .b-row.feat{padding:16px 20px;background:color-mix(in srgb,var(--ground-alt) 92%,transparent);border-top:var(--rule) solid var(--ink);border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-fill .b-row{background:var(--ground-alt);border-radius:var(--radius)}
+.mock.card-fill .b-row.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock.card-box .b-row{background:color-mix(in srgb,var(--ground) 86%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .b-row.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock .b-thumb{position:relative;width:132px;height:82px;flex:none}
+.mock .b-row.feat .b-thumb{width:244px;height:146px}
+.mock .b-thumb .quiet{border:var(--hair) solid var(--hairline);--accent:var(--ink-soft)}
+.mock .b-thumb .gfx{inset:14%}
+.mock .cam-chip{position:absolute;left:8px;top:8px;z-index:2;padding:4px 8px;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:color-mix(in srgb,var(--ground) 84%,transparent);backdrop-filter:blur(6px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.mock .b-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mock .b-meta{display:flex;align-items:center;gap:10px}
+.mock .b-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:21px;line-height:1.18}
+.mock .b-row.feat .b-title{font-size:26px}
+.mock .b-pay{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-right:6px}
+.mock .b-pay b{font-size:36px;line-height:1;letter-spacing:-.03em}
+.mock .b-row.feat .b-pay b{font-size:46px}
+.mock .b-act{display:flex;justify-content:flex-end}
+.mock .b-go{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink);background:var(--ground)}
+/* 我的状态与数据管线 */
+.mock .st-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mock .st-kpi{display:flex;flex-direction:column;gap:8px;padding:20px 22px;background:var(--ground-alt);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .st-kpi b{font-size:48px;line-height:1;letter-spacing:-.03em}
+.mock .st-sub{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:10px;margin-top:2px}
+.mock .s-list{display:flex;flex-direction:column;gap:12px}
+.mock .s-row{display:grid;grid-template-columns:132px 1fr auto 124px;gap:22px;align-items:center;padding:14px 20px}
+.mock.card-rule .s-row{padding:14px 6px;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-fill .s-row{background:var(--ground-alt);border-radius:var(--radius)}
+.mock.card-box .s-row{background:color-mix(in srgb,var(--ground) 86%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .qc-track{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-top:3px;letter-spacing:.03em}
+.mock .s-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink-soft)}
+.mock .s-badge.ready{border-color:var(--ink);color:var(--ink);background:var(--ground)}
+.mock .s-badge.live{border:var(--rule) solid var(--ink);color:var(--ink);background:var(--ground)}
+.mock .s-amt{text-align:right;font-size:30px;font-weight:600}
+/* 登录与全幅主视觉引导页 */
+.mock .lg-bg{position:absolute;inset:0;overflow:hidden}
+.mock .lg-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+.mock .lg-scrim{position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,var(--ground) 41%,color-mix(in srgb,var(--ground) 76%,transparent) 55%,color-mix(in srgb,var(--ground) 12%,transparent) 76%,transparent 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 72%,transparent) 0%,transparent 18%,transparent 80%,color-mix(in srgb,var(--ground) 88%,transparent) 100%)}
+.mock .lg-wm{position:absolute;left:80px;top:48px;z-index:2;display:flex;align-items:center;gap:16px}
+.mock .lg-l{position:absolute;left:80px;top:116px;bottom:56px;width:580px;display:flex;flex-direction:column;justify-content:center;gap:24px;z-index:2}
+.mock .lg-l .sub{font-size:20px;line-height:1.45;color:var(--ink-soft);max-width:510px}
+.mock .lg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mock .lg-step{display:flex;flex-direction:column;gap:6px;padding:16px;background:color-mix(in srgb,var(--ground-alt) 90%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock .lg-step b{font-family:var(--font-display);font-weight:var(--weight-display);font-size:17px;line-height:1.2;text-transform:var(--case-display)}
+.mock .lg-step span.d{font-size:13px;line-height:1.4;color:var(--ink-soft)}
+.mock .acts{display:flex;align-items:center;gap:28px;margin-top:4px}
+.mock .lg-hud{position:absolute;right:64px;top:48px;bottom:56px;width:620px;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
+.mock .lg-spec{padding:8px 14px;background:color-mix(in srgb,var(--ground) 78%,transparent);backdrop-filter:blur(10px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);color:var(--ink)}
+.mock .hw-card{width:360px;padding:16px 20px;background:color-mix(in srgb,var(--ground) 84%,var(--ground-alt));backdrop-filter:blur(14px);border:var(--hair) solid var(--hairline);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mock .hw-g{width:54px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
+.mock .hw-g svg{width:100%;height:100%}
+/* 手机端适配 (430x900) */
+.mock .m-amb{position:absolute;left:0;right:0;top:0;height:210px;overflow:hidden;pointer-events:none}
+.mock .m-amb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 68%;opacity:.3}
+.mock .m-amb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ground) 0%,color-mix(in srgb,var(--ground) 55%,transparent) 55%,color-mix(in srgb,var(--ground) 35%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--ground) 35%,transparent) 0%,var(--ground) 95%)}
+.mock .m-top{position:absolute;left:22px;right:22px;top:0;height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair) solid var(--hairline);z-index:2}
+.mock .m-main{position:absolute;left:22px;right:22px;top:76px;bottom:86px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.mock .m-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:6px}
+.mock .m-card{padding:14px;display:flex;flex-direction:column;gap:12px}
+.mock.card-rule .m-card{padding:12px 2px;border-bottom:var(--hair) solid var(--hairline)}
+.mock.card-rule .m-card.feat{padding:14px;background:var(--ground-alt);border-top:var(--rule) solid var(--ink)}
+.mock.card-fill .m-card{background:var(--ground-alt);border-radius:var(--radius)}
+.mock.card-fill .m-card.feat{border:var(--rule) solid var(--ink)}
+.mock.card-box .m-card{background:color-mix(in srgb,var(--ground) 88%,var(--ground-alt));border:var(--hair) solid var(--hairline);border-radius:var(--radius)}
+.mock.card-box .m-card.feat{background:var(--ground-alt);border:var(--rule) solid var(--ink)}
+.mock .m-hero-shot{position:relative;width:100%;height:142px}
+.mock .m-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mock .m-mini{position:relative;width:76px;height:52px;flex:none}
+.mock .m-title{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);font-size:18px;line-height:1.2;margin-top:3px}
+.mock .m-card.feat .m-title{font-size:20px}
+.mock .m-pay{font-size:28px;line-height:1;letter-spacing:-.03em;flex:none}
+.mock .m-card.feat .m-pay{font-size:34px}
+.mock .m-dock{position:absolute;left:0;right:0;bottom:0;height:72px;background:color-mix(in srgb,var(--ground-alt) 92%,var(--ground));backdrop-filter:blur(12px);border-top:var(--hair) solid var(--hairline);display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 14px;z-index:2}
+.mock .m-tab{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:var(--radius);color:var(--ink-soft)}
+.mock .m-tab.on{background:var(--ground);color:var(--ink);border:var(--hair) solid var(--hairline)}
+/* 随文流的样张 */
+.live .row{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:baseline;padding:16px 0;border-top:var(--hair) solid var(--hairline)}
+.live .row:first-child{border-top:0;padding-top:0}
+.live .gcell{position:relative;aspect-ratio:3/2}
+.live.flat{padding:0}
+.live .demo{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:stretch;max-width:980px}
+.live .demo .a{position:relative;aspect-ratio:16/10}
+.live .demo .b{position:relative;min-height:180px}
+.live .demo .b .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:26px 30px;gap:6px}
+.live .spec-d{font-size:clamp(30px,6.4vw,60px)}
+.live .spec-n{font-size:clamp(20px,4.4vw,30px);overflow-wrap:anywhere}
+@media(max-width:800px){.live{padding:22px 18px}.live .row{grid-template-columns:1fr;gap:6px}.live .demo{grid-template-columns:1fr}.live .lab{white-space:normal}.live .demo .b .in{padding:20px}}
+
+.kit{background:var(--ground);color:var(--ink);font-family:var(--font-text);font-size:var(--text-base);line-height:var(--leading-body);padding:var(--space-3)}
+.kit,.kit *{box-sizing:border-box}
+.kit-row{display:grid;grid-template-columns:120px repeat(4,1fr);gap:var(--space-2);align-items:center;padding:var(--space-2) 0;border-top:var(--hair) solid var(--hairline)}
+.kit-row.head{border-top:0;padding-top:0}
+.kit-row.wide{grid-template-columns:120px 1fr}
+.kit-k{font:var(--text-xs)/1.3 var(--font-mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--ink-soft)}
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:600 var(--text-sm)/1 var(--font-text);padding:.9em 1.4em;border-radius:var(--radius);border:var(--rule) solid var(--ink);background:var(--ink);color:var(--ground);cursor:pointer;transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out);white-space:nowrap}
+.kit.labels-mono-caps .k-btn{font-family:var(--font-mono);font-weight:500;font-size:var(--text-xs);letter-spacing:.1em;text-transform:uppercase}
+.kit.labels-caps .k-btn{font-size:var(--text-xs);letter-spacing:.08em;text-transform:uppercase}
+.k-btn.is-hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.k-btn.v-outline{background:transparent;color:var(--ink)}
+.k-btn.v-outline.is-hover{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.k-btn.v-accent{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.k-btn.v-accent.is-hover{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.k-btn.v-underline{background:transparent;color:var(--ink);border-width:0 0 var(--rule) 0;border-radius:0;padding:.3em 0 .5em}
+.k-btn.v-underline.is-hover{background:transparent;border-color:var(--accent);color:var(--ink)}
+.k-btn.sec{background:transparent;color:var(--ink);border:var(--hair) solid var(--ink)}
+.k-btn.sec.is-hover{background:var(--ground-alt);border-color:var(--ink);color:var(--ink)}
+.k-btn.is-focus,.k-in.is-focus,.k-link.is-focus{outline:var(--rule) solid var(--accent);outline-offset:3px}
+.k-btn.is-disabled{opacity:.38;cursor:not-allowed}
+.k-in{font:var(--text-sm)/1.2 var(--font-text);color:var(--ink);background:var(--ground);border:var(--hair) solid var(--ink-soft);border-radius:var(--radius);padding:.8em .9em;width:100%;min-width:0}
+.k-in.is-hover{border-color:var(--ink)}
+.k-in.is-disabled{background:var(--ground-alt);color:var(--ink-soft);border-color:var(--hairline)}
+.k-tag{display:inline-block;font:var(--text-xs)/1 var(--font-mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;border:var(--hair) solid var(--ink);border-radius:var(--radius);padding:.5em .7em}
+.k-tag.on{background:var(--ink);color:var(--ground)}
+.k-tag.is-disabled{opacity:.38}
+.k-link{color:var(--ink);text-decoration:underline;text-decoration-thickness:var(--hair);text-underline-offset:.2em}
+.k-link.is-hover{text-decoration-color:var(--accent);text-decoration-thickness:var(--rule)}
+.k-link.is-disabled{color:var(--ink-soft);text-decoration:none}
+.k-table{border-collapse:collapse;width:100%;font-size:var(--text-sm)}
+.k-table th{font:var(--text-xs)/1.3 var(--font-mono);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--ink-soft);text-align:left;font-weight:400;padding:.7em .8em;border-bottom:var(--rule) solid var(--ink)}
+.k-table td{padding:.7em .8em;border-bottom:var(--hair) solid var(--hairline)}
+.k-table td.num,.k-table th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.k-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+.k-card h3{font:var(--weight-display) var(--text-md)/var(--leading-snug) var(--font-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);margin:0 0 .4em}
+.k-card p{margin:0;font-size:var(--text-sm);color:var(--ink-soft)}
+.k-card.v-rule{border-top:var(--rule) solid var(--ink);padding-top:var(--space-2)}
+.k-card.v-fill{background:var(--ground-alt);padding:var(--space-3);border-radius:var(--radius)}
+.k-card.v-box{border:var(--hair) solid var(--hairline);padding:var(--space-3);border-radius:var(--radius)}
+.tk-live{background:var(--ground);color:var(--ink);padding:26px 28px;font-family:var(--font-text)}
+.tk-live .r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:baseline;padding:12px 0;border-top:var(--hair) solid var(--hairline);overflow-wrap:anywhere}
+@media(max-width:800px){.tk-live{padding:18px}.tk-live .r{grid-template-columns:1fr;gap:6px}}
+.tk-live .r:first-child{border-top:0}
+.tk-live code{font:12px/1.4 var(--font-mono);color:var(--ink-soft)}
+.tk-bar{display:inline-block;height:14px;background:var(--ink);vertical-align:middle}
+</style>
+</head>
+<body class="chrome" data-fontwarn="网络字体没有加载出来：{}。现在看到的是回退字体，先别据此判断字形。联网后刷新，或把字体装到本机。">
+<div class="c-wrap">
+<div class="c-top"><span>Rokid Bounty · 门三 · 风格定稿 · 2026-12-05</span><span></span></div><h1 class="c-h1">Rokid Bounty · A Night Deck</h1><p class="c-lead">赛博朋克悬赏终端：深曜石黑底、冷白工业棱角字、0 圆角切面，砍掉杂乱霓虹，全场只留一抹高压赛博黄给头号赏金与主动作。</p><p class="c-ask">这一页请判断：这套规则能不能锁。锁定之后，网站、deck、文档、社媒模板都只引用 tokens.css；要改颜色和字号，只改那一个文件。</p><section class="c-sec"><h2>01 · Tokens · 颜色</h2><div class="c-scroll"><table class="c-t"><tr><th>变量</th><th>值</th><th>名字</th><th>用在哪</th></tr><tr><td><i class="c-dot" style="background:var(--ground)"></i><code>--ground</code></td><td class="n">#080a0f</td><td>Obsidian Void</td><td>底 · 页面主背景</td></tr><tr><td><i class="c-dot" style="background:var(--ground-alt)"></i><code>--ground-alt</code></td><td class="n">#111621</td><td>Carbon Deck</td><td>次底 · 交替区块、卡片、代码块</td></tr><tr><td><i class="c-dot" style="background:var(--ink)"></i><code>--ink</code></td><td class="n">#f1f5f9</td><td>Optic White</td><td>字 · 标题与正文</td></tr><tr><td><i class="c-dot" style="background:var(--ink-soft)"></i><code>--ink-soft</code></td><td class="n">#94a3b8</td><td>Gunmetal Slate</td><td>次字 · 说明、图注、次要信息</td></tr><tr><td><i class="c-dot" style="background:var(--hairline)"></i><code>--hairline</code></td><td class="n">#232d3f</td><td>Chassis Seam</td><td>细线 · 分隔线、表格线、边框</td></tr><tr><td><i class="c-dot" style="background:var(--accent)"></i><code>--accent</code></td><td class="n">#fcee09</td><td>Cyber Voltage</td><td>强调 · 只给小东西：一个编号、一个词、一个小方块、一条线、悬停</td></tr><tr><td><i class="c-dot" style="background:var(--on-accent)"></i><code>--on-accent</code></td><td class="n">#080a0f</td><td></td><td>强调色上的字</td></tr></table></div><p class="c-note">反色面：在容器上加 data-surface=&quot;inverted&quot;，底和字对调，用于封面、章节页、页脚。</p><div style="margin-top:18px;max-width:1100px"><div class="c-scroll"><table class="c-t"><tr><th>组合</th><th></th><th>对比度</th><th>要求</th><th>判定</th></tr><tr><td>字 / 底</td><td><i class="c-dot" style="background:#f1f5f9"></i><code>#f1f5f9</code> / <i class="c-dot" style="background:#080a0f"></i><code>#080a0f</code></td><td class="n">18.07</td><td>至少 4.5</td><td class="">AAA</td></tr><tr><td>字 / 次底</td><td><i class="c-dot" style="background:#f1f5f9"></i><code>#f1f5f9</code> / <i class="c-dot" style="background:#111621"></i><code>#111621</code></td><td class="n">16.52</td><td>至少 4.5</td><td class="">AAA</td></tr><tr><td>次字 / 底</td><td><i class="c-dot" style="background:#94a3b8"></i><code>#94a3b8</code> / <i class="c-dot" style="background:#080a0f"></i><code>#080a0f</code></td><td class="n">7.72</td><td>至少 4.5</td><td class="">AAA</td></tr><tr><td>次字 / 次底</td><td><i class="c-dot" style="background:#94a3b8"></i><code>#94a3b8</code> / <i class="c-dot" style="background:#111621"></i><code>#111621</code></td><td class="n">7.06</td><td>建议 4.5</td><td class="">AAA</td></tr><tr><td>强调 / 底（当文字用）</td><td><i class="c-dot" style="background:#fcee09"></i><code>#fcee09</code> / <i class="c-dot" style="background:#080a0f"></i><code>#080a0f</code></td><td class="n">16.38</td><td>当文字用要 4.5</td><td class="">AAA</td></tr><tr><td>强调色上的字</td><td><i class="c-dot" style="background:#080a0f"></i><code>#080a0f</code> / <i class="c-dot" style="background:#fcee09"></i><code>#fcee09</code></td><td class="n">16.38</td><td>至少 4.5</td><td class="">AAA</td></tr></table></div></div></section><section class="c-sec"><h2>02 · Tokens · 字号阶梯</h2><div class="tk-live"><div class="r"><code>--text-xl<br>clamp(2.5rem, 5.4vw, 4.25rem)</code><div style="font-size:var(--text-xl);line-height:1.25;font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);line-height:var(--leading-tight)">Turn everyday tasks into robot data.</div></div><div class="r"><code>--text-lg<br>2rem</code><div style="font-size:var(--text-lg);line-height:1.25;font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);text-transform:var(--case-display);line-height:var(--leading-tight)">Open Household Bounties</div></div><div class="r"><code>--text-md<br>1.375rem</code><div style="font-size:var(--text-md);line-height:1.25">Follow three HUD prompts on Rokid Glasses and earn per verified clip.</div></div><div class="r"><code>--text-base<br>1.0625rem</code><div style="font-size:var(--text-base);line-height:1.25">Follow three HUD prompts on Rokid Glasses and earn per verified clip.</div></div><div class="r"><code>--text-sm<br>0.875rem</code><div style="font-size:var(--text-sm);line-height:1.25">Follow three HUD prompts on Rokid Glasses and earn per verified clip.</div></div><div class="r"><code>--text-xs<br>0.75rem</code><div style="font-size:var(--text-xs);line-height:1.25;font-family:var(--font-mono);letter-spacing:var(--tracking-wide);text-transform:uppercase">First-person robotics bounties</div></div></div><p class="c-note">--font-display: Chakra Petch · --font-text: Chakra Petch · --font-mono: JetBrains Mono — 字体来源：Google Fonts。评审时在线加载；上线前改成自托管或确认授权。</p></section><section class="c-sec"><h2>03 · Tokens · 间距 / 线、圆角、动效</h2><div class="c-g2"><div class="tk-live"><div class="r"><code>--space-1<br>0.5rem</code><div><i class="tk-bar" style="width:var(--space-1)"></i></div></div><div class="r"><code>--space-2<br>1rem</code><div><i class="tk-bar" style="width:var(--space-2)"></i></div></div><div class="r"><code>--space-3<br>1.75rem</code><div><i class="tk-bar" style="width:var(--space-3)"></i></div></div><div class="r"><code>--space-4<br>3rem</code><div><i class="tk-bar" style="width:var(--space-4)"></i></div></div><div class="r"><code>--space-5<br>5rem</code><div><i class="tk-bar" style="width:var(--space-5)"></i></div></div><div class="r"><code>--space-6<br>clamp(6rem, 14vh, 10rem)</code><div><i class="tk-bar" style="width:var(--space-6)"></i></div></div></div><div class="c-scroll"><table class="c-t" style="min-width:0"><tr><td><code>--hair</code></td><td class="n">1px</td></tr><tr><td><code>--rule</code></td><td class="n">2px</td></tr><tr><td><code>--radius</code></td><td class="n">0</td></tr><tr><td><code>--measure</code></td><td class="n">38rem</td></tr><tr><td><code>--page-max</code></td><td class="n">78rem</td></tr><tr><td><code>--page-pad</code></td><td class="n">clamp(1.25rem, 5vw, 4rem)</td></tr><tr><td><code>--ease-out</code></td><td class="n">cubic-bezier(0.22, 1, 0.36, 1)</td></tr><tr><td><code>--dur-fast</code></td><td class="n">180ms</td></tr></table></div></div></section><section class="c-sec"><h2>04 · 规则</h2><div class="rules2"><div class="c-card"><div class="c-k">用</div><ul><li>赛博黄（#fcee09）只给头号主按钮、激活标签点、栏目标记与首条激活任务，每屏不超过 5 处。</li><li>所有赏金金额、秒数、剩余名额一律用 JetBrains Mono 等宽对齐（tabular-nums）。</li><li>全局 0px 直角与 2px 利落边线，强化硬核终端机械感。</li><li>全幅主视觉叠左向实底渐变遮罩，保证左侧标题与三步引导拥有 AAA 级对比度。</li></ul></div><div class="c-card"><div class="c-k">不用</div><ul><li>青色、荧光绿、洋红等多种霓虹色混用（告别杂乱灯牌感）</li><li>大面积黄色背景或超过三个词的黄色正文</li><li>柔和圆角卡片与弥散彩色发光阴影</li><li>在实拍配图内嵌任何文字或杂乱街景背景</li></ul></div></div></section><section class="c-sec"><h2>05 · 视觉语言 · 图形语法</h2><div class="gram"><div class="cell"><div class="c-k">基本单元 Primitive</div><div class="sk live flat labels-mono-caps btn-accent card-box acc-ok"><div class="gcell"><div class="panel"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.75'><path d='M48 56V36h22M192 56V36h-22M48 104v20h22M192 104v20h-22'/><path d='M92 80h18M130 80h18M120 56v14M120 90v14' stroke='var(--ink-soft)' stroke-width='1.25'/><rect x='114' y='74' width='12' height='12' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="c-note" style="margin:0">Reticle Lock · 109° 机械准星角标加单点赛博黄锁定块。</div></div><div class="cell"><div class="c-k">组合 Module</div><div class="sk live flat labels-mono-caps btn-accent card-box acc-ok"><div class="gcell"><div class="panel"><div class="gfx"><svg viewBox='0 0 240 160' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.75'><path d='M24 128h192M24 36h192' stroke='var(--hairline)' stroke-width='1'/><path d='M46 112 108 62l54 22 36-40'/><rect x='40' y='106' width='12' height='12' fill='var(--ground-alt)'/><rect x='156' y='78' width='12' height='12' fill='var(--ground-alt)'/><rect x='192' y='38' width='12' height='12' stroke-dasharray='3 2'/><rect x='101' y='55' width='14' height='14' fill='var(--accent)' stroke='none'/></svg></div></div></div></div><div class="c-note" style="margin:0">Vector Keyframes · 三步折线关节轨迹，当前激活帧以赛博黄标定。</div></div><div class="cell"><div class="c-k">层 Layer</div><div class="sk live flat labels-mono-caps btn-accent card-box acc-ok"><div class="gcell"><div class="panel"><div class="gfx"><svg viewBox='0 0 480 480' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='var(--ink)' stroke-width='1.6'><g stroke='var(--hairline)' stroke-width='1'><path d='M40 120h400M40 240h400M40 360h400M120 40v400M240 40v400M360 40v400'/></g><path d='M52 108V64l24-24h60M428 108V64l-24-24h-60M52 372v44l24 24h60M428 372v44l-24 24h-60' stroke-width='2.2'/><path d='M138 356l48-84 54-26 68-62M186 272l58 18 64-12M186 272l-26-66 38-44' stroke-width='2'/><g fill='var(--ground-alt)'><rect x='131' y='349' width='14' height='14'/><rect x='179' y='265' width='14' height='14'/><rect x='233' y='239' width='14' height='14'/><rect x='237' y='283' width='12' height='12'/><rect x='191' y='155' width='12' height='12'/></g><rect x='298' y='174' width='20' height='20' fill='var(--accent)' stroke='none'/><path d='M286 184h-22M338 184h-22M308 162v-22M308 226v-22' stroke='var(--accent)' stroke-width='1.6'/></svg></div></div></div></div><div class="c-note" style="margin:0">Cyber Telemetry Visor · 第一视角战术取景层：切角视界、手部骨架折线与俯仰刻度。</div></div></div><div class="c-k" style="margin-top:26px">取景装置 · 刻度</div><div class="sk live labels-mono-caps btn-accent card-box acc-ok"><div class="demo"><div class="a"><div class="shot dev-ticks"><div class="panel"><img src="assets/A_screw.jpg" alt=""></div></div></div><div class="b"><div class="shot dev-ticks"><div class="panel"><div class="in"><b class="dsp" style="font-size:72px">$86.40</b><span class="lab">Total Earned</span></div></div></div></div></div></div><p class="c-note">框一张图，框一个数字。它不是 logo，也不铺成壁纸。</p></section><section class="c-sec"><h2>06 · 视觉语言 · 图</h2><p class="c-lead" style="font-size:15px"><b>家族</b>：高对比暗调碳素台面实拍套图（1 张右侧构图 16:9 硬件主视觉 + 5 张 109° 第一视角双手操作图），冷白顶光勾勒边缘，仅留单点赛博黄微光，主任务套入刻度（ticks）取景框。</p><div class="c-g3" style="margin-top:16px"><div><img src="assets/A_hero.jpg" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff"><div class="c-note">主视觉（16:9）：暗调碳素工作台上的智能眼镜与精密机械手模组，单点赛博黄指示灯</div></div><div><img src="assets/A_screw.jpg" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff"><div class="c-note">任务 01 · Fasten M3 Screws（109° POV 高对比暗调实拍）</div></div><div><img src="assets/A_coffee.jpg" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff"><div class="c-note">任务 02 · Tamp Espresso Portafilter（暗色不锈钢吧台与单点黄光）</div></div><div><img src="assets/A_cable.jpg" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff"><div class="c-note">任务 03 · Route Braided Patch Cables（黑曜机柜与赛博黄理线扣）</div></div><div><img src="assets/A_dishes.jpg" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff"><div class="c-note">任务 04 · Wash &amp; Rack Ceramic Dishes（暗灰水槽与哑光黑陶盘）</div></div><div><img src="assets/A_jacket.jpg" alt="" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff"><div class="c-note">验片回放 · Fold Long-Sleeve Jacket（机能风冲锋衣折叠实拍）</div></div></div><div class="c-k" style="margin-top:22px">配方</div><div class="c-scroll" style="max-width:900px"><table class="c-t"><tr><th>主体模板</th><td>主视觉为智能眼镜与机械关节同台静物（主体偏右 55%，左侧留纯黑负空间承托标题）；配图为 109° 第一视角俯拍双手精细动作，无人物正脸。</td></tr><tr><th>材质与光</th><td>碳纤维与哑光黑阳极氧化金属台面，冷白硬质顶光勾勒手部与工具棱角。</td></tr><tr><th>背景</th><td>深曜石暗灰台面（#080a0f–#111621），严控明度以衬托前景文字与列表层级。</td></tr><tr><th>颜色锁</th><td>冷白高光 + 深炭暗部，每张图最多允许一处微弱暖黄指示灯或标贴呼应 #fcee09。</td></tr><tr><th>画幅与构图</th><td>主视觉 16:9（1600×900，左留白右主体），任务缩略图 3:2（960×640，双手居中占 60%）。</td></tr><tr><th>否定项</th><td>无多色霓虹招牌、无画中文字与相机电池水印、无运动模糊、无卡通感。</td></tr><tr><th>工具与参数</th><td>AI 图像生成模型成套生成 6 张颜色锁实拍图（已落地于 design/assets/A/）</td></tr><tr><th>费用</th><td>已完成全套 6 张出图并压缩入库（共 ~520 KB）</td></tr></table></div></section><section class="c-sec"><h2>07 · 组件与状态</h2><div class="c-scroll"><div class="kit labels-mono-caps" style="min-width:900px"><div class="kit-row head"><span></span><span class="kit-k">默认</span><span class="kit-k">悬停</span><span class="kit-k">焦点</span><span class="kit-k">禁用</span></div><div class="kit-row"><span class="kit-k">主按钮</span><span><span class="k-btn v-accent ">Continue with Google</span></span><span><span class="k-btn v-accent is-hover">Continue with Google</span></span><span><span class="k-btn v-accent is-focus">Continue with Google</span></span><span><span class="k-btn v-accent is-disabled">Continue with Google</span></span></div><div class="kit-row"><span class="kit-k">次按钮</span><span><span class="k-btn sec ">Preview open bounties</span></span><span><span class="k-btn sec is-hover">Preview open bounties</span></span><span><span class="k-btn sec is-focus">Preview open bounties</span></span><span><span class="k-btn sec is-disabled">Preview open bounties</span></span></div><div class="kit-row"><span class="kit-k">输入框</span><span><span class="k-in " style="display:block">First-person robotics bounties</span></span><span><span class="k-in is-hover" style="display:block">First-person robotics bounties</span></span><span><span class="k-in is-focus" style="display:block">First-person robotics bounties</span></span><span><span class="k-in is-disabled" style="display:block">First-person robotics bounties</span></span></div><div class="kit-row"><span class="kit-k">标签</span><span><span class="k-tag">默认</span></span><span><span class="k-tag on">悬停</span></span><span><span class="k-tag is-focus" style="outline:var(--rule) solid var(--accent);outline-offset:3px">焦点</span></span><span><span class="k-tag is-disabled">禁用</span></span></div><div class="kit-row"><span class="kit-k">链接</span><span><span class="k-link ">Preview open bounties</span></span><span><span class="k-link is-hover">Preview open bounties</span></span><span><span class="k-link is-focus">Preview open bounties</span></span><span><span class="k-link is-disabled">Preview open bounties</span></span></div><div class="kit-row wide"><span class="kit-k">表格</span><table class="k-table"><tr><th>First-person robotics bounties</th><th class="num">#</th></tr><tr><td>Total Earned</td><td class="num">$86.40</td></tr><tr><td>Verified Clips</td><td class="num">14</td></tr><tr><td>QC Pass Rate</td><td class="num">94%</td></tr></table></div><div class="kit-row wide"><span class="kit-k">卡片</span><div class="k-cards"><div class="k-card v-box"><h3>Pair Glasses</h3><p>Scan one QR code on Rokid Glasses.</p></div><div class="k-card v-box"><h3>Record POV</h3><p>Follow three hands-free HUD steps.</p></div><div class="k-card v-box"><h3>Get Paid</h3><p>Auto-verified clips settle instantly.</p></div></div></div></div></div><p class="c-note">组件只用 tokens 里的值。组件里要用一个 tokens 之外的值，先回去给 tokens 加一项。</p></section><section class="c-sec"><h2>08 · 应用示例</h2><div class="apps"><div class="cap1"><div class="fit" data-w="1440" data-h="900" style="aspect-ratio:1440/900"><div class="sk mock labels-mono-caps btn-accent card-box acc-ok" style="width:1440px;height:900px"><div class="amb"><img src="assets/A_hero.jpg" alt=""></div><div class="app-top"><div class="wm">ROKID // BOUNTY</div><div class="tabs"><span class="tab lab on"><i class="mark"></i>Bounties</span><span class="tab lab">My Status</span><span class="tab lab">Glasses</span></div><div class="top-r"><div class="dev-pill lab"><i></i><span>RKD-884A · 94%</span></div></div></div><div class="app-main"><div class="blk-hd"><div class="blk-hd-l"><div class="eyebrow"><i class="mark"></i><span class="lab">Live bounty board</span></div><h2 class="dsp" style="font-size:36px">Open Household Bounties</h2></div><span class="lab soft">6 active quests · Instant payout</span></div><div class="b-list"><div class="b-row feat"><div class="b-thumb"><div class="shot dev-ticks"><div class="panel"><img src="assets/A_screw.jpg" alt=""><span class="cam-chip"><i class="mark" style="width:6px;height:6px"></i>REC · 60s · 109° POV</span></div></div></div><div class="b-info"><div class="b-meta"><span class="n">01</span><span class="lab soft">60s · 18 slots left</span><span class="sbar"><i style="width:78%"></i></span></div><h3 class="b-title">Fasten Precision M3 Screws</h3><div class="step-pills"><span class="sp-pill">01 Hold module steady</span><span class="sp-pill">02 Tighten M3 screw</span><span class="sp-pill">03 Say Done</span></div></div><div class="b-pay"><b class="dsp num">$8.00</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="btn sm">Send to Glasses</span></div></div><div class="b-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><img src="assets/A_coffee.jpg" alt=""></div></div></div><div class="b-info"><div class="b-meta"><span class="n muted">02</span><span class="lab soft">50s · 24 slots left</span><span class="sbar"><i style="width:76%"></i></span></div><h3 class="b-title">Tamp &amp; Lock Espresso Portafilter</h3></div><div class="b-pay"><b class="dsp num">$7.50</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="b-go lab">Select →</span></div></div><div class="b-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><img src="assets/A_cable.jpg" alt=""></div></div></div><div class="b-info"><div class="b-meta"><span class="n muted">03</span><span class="lab soft">40s · 41 slots left</span><span class="sbar"><i style="width:66%"></i></span></div><h3 class="b-title">Route &amp; Plug Braided Patch Cables</h3></div><div class="b-pay"><b class="dsp num">$5.60</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="b-go lab">Select →</span></div></div><div class="b-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><img src="assets/A_dishes.jpg" alt=""></div></div></div><div class="b-info"><div class="b-meta"><span class="n muted">04</span><span class="lab soft">45s · 58 slots left</span><span class="sbar"><i style="width:71%"></i></span></div><h3 class="b-title">Wash &amp; Rack Ceramic Dishes</h3></div><div class="b-pay"><b class="dsp num">$4.50</b><span class="lab soft">Per clip</span></div><div class="b-act"><span class="b-go lab">Select →</span></div></div></div></div></div></div></div><div class="cap1"><div class="fit" data-w="1440" data-h="900" style="aspect-ratio:1440/900"><div class="sk mock labels-mono-caps btn-accent card-box acc-ok" style="width:1440px;height:900px"><div class="amb"><img src="assets/A_hero.jpg" alt=""></div><div class="app-top"><div class="wm">ROKID // BOUNTY</div><div class="tabs"><span class="tab lab">Bounties</span><span class="tab lab on"><i class="mark"></i>My Status</span><span class="tab lab">Glasses</span></div><div class="top-r"><div class="dev-pill lab"><i></i><span>RKD-884A · 94%</span></div></div></div><div class="app-main"><div class="blk-hd"><div class="blk-hd-l"><div class="eyebrow"><i class="mark"></i><span class="lab">Contributor telemetry</span></div><h2 class="dsp" style="font-size:36px">Completed Tasks &amp; Data Status</h2></div><span class="lab soft">2-stage QC · OpenCV + VLM</span></div><div class="st-kpis"><div class="st-kpi"><span class="lab soft">Total Earned</span><b class="dsp num">$86.40</b><span class="st-sub">+$20.70 today · Instant payout</span></div><div class="st-kpi"><span class="lab soft">Verified Clips</span><b class="dsp num">14</b><span class="st-sub">LeRobot v2 · 3D hand trajectory</span></div><div class="st-kpi"><span class="lab soft">QC Pass Rate</span><b class="dsp num">94%</b><span class="st-sub">OpenCV + VLM two-stage gate</span></div></div><div class="s-list"><div class="s-row"><div class="b-thumb"><div class="shot dev-ticks"><div class="panel"><img src="assets/A_screw.jpg" alt=""></div></div></div><div class="b-info"><div class="b-meta"><span class="lab soft">Today 20:42 · 60s · 200Hz IMU synced</span></div><h3 class="b-title">Fasten Precision M3 Screws</h3><div class="qc-track">Gate 1: 109° FOV ✓  →  Gate 2: VLM step check…</div></div><div><span class="s-badge lab live"><i class="mark"></i>Validating · VLM step check</span></div><div class="s-amt num">$8.00</div></div><div class="s-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><img src="assets/A_coffee.jpg" alt=""></div></div></div><div class="b-info"><div class="b-meta"><span class="lab soft">Today 20:15 · LeRobot v2 #104</span></div><h3 class="b-title">Tamp &amp; Lock Espresso Portafilter</h3><div class="qc-track">Gate 1: 109° FOV ✓  →  Gate 2: VLM verified ✓</div></div><div><span class="s-badge lab ready">Dataset ready · Paid</span></div><div class="s-amt num">+$7.50</div></div><div class="s-row"><div class="b-thumb"><div class="shot"><div class="panel quiet"><img src="assets/A_jacket.jpg" alt=""></div></div></div><div class="b-info"><div class="b-meta"><span class="lab soft">Yesterday · Hands left 109° FOV (00:09)</span></div><h3 class="b-title">Fold Long-Sleeve Jacket</h3><div class="qc-track">Gate 1: 109° FOV ✗  ·  Hands left frame at 00:09</div></div><div><span class="s-badge lab">Needs re-record</span></div><div class="s-amt num soft">$0.00</div></div></div></div></div></div></div></div></section><section class="c-sec"><h2>09 · 怎么用</h2><div class="c-g2"><div class="c-card"><ul><li>网页直接引用 tokens.css；deck、文档、社媒模板引用同一份，或按换算表生成各自的值。</li><li>样式里只出现 tokens 的变量，不写死色值和尺寸。</li><li>每个衍生物用一页 STYLE.md 写它和主规则的差异。</li></ul></div><pre class="c-pre">&lt;link rel=&quot;stylesheet&quot; href=&quot;tokens.css&quot;&gt;
+
+.hero h1 { font: var(--weight-display) var(--text-xl)/var(--leading-tight) var(--font-display); color: var(--ink); }
+.card   { border-top: var(--rule) solid var(--ink); padding-top: var(--space-2); }
+.cover  { background: var(--ground); color: var(--ink); }   /* 加 data-surface=&quot;inverted&quot; 即深浅对调 */</pre></div></section>
+</div>
+<script>
+(function(){
+  function fit(){
+    document.querySelectorAll('.fit').forEach(function(w){
+      var f=w.firstElementChild, fw=+w.dataset.w, fh=+w.dataset.h;
+      if(!f||!fw||!w.clientWidth) return;
+      var s=w.clientWidth/fw; f.style.transform='scale('+s+')'; w.style.height=(fh*s)+'px';
+    });
+  }
+  window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var a=e.key==='ArrowLeft'?document.querySelector('a[rel=prev]'):e.key==='ArrowRight'?document.querySelector('a[rel=next]'):null;
+    if(a) location.href=a.href;
+  });
+})();
+
+(function(){
+  var want=window.__webfonts||[], msg=document.body.getAttribute('data-fontwarn');
+  if(!want.length||!document.fonts||!msg) return;
+  var el=null, t0=Date.now();
+  function bad(){
+    var st={};
+    document.fonts.forEach(function(f){ var k=f.family.replace(/["']/g,''); (st[k]=st[k]||{})[f.status]=1; });
+    return want.filter(function(n){ var s=st[n]; return !s||(!s.loaded&&(s.error||s.loading)); });
+  }
+  function show(list){
+    if(list.length){
+      if(!el){ el=document.createElement('p'); el.className='c-warn c-fontwarn'; var top=document.querySelector('.c-top');
+        if(top&&top.parentNode) top.parentNode.insertBefore(el,top.nextSibling); else document.body.insertBefore(el,document.body.firstChild); }
+      el.textContent=msg.replace('{}',list.join(', '));
+    } else if(el){ el.parentNode.removeChild(el); el=null; }
+  }
+  function tick(){
+    var list=bad(), age=Date.now()-t0;
+    if(age>3000||!list.length) show(list);
+    if(list.length&&age<90000) setTimeout(tick,1000);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>

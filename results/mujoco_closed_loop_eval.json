@@ -1,0 +1,81 @@
+{
+  "benchmark": "HumanEgo MuJoCo Bimanual Soft-Body Manipulation (ServeBread)",
+  "config": {
+    "profile": "tuned",
+    "num_scenes": 32,
+    "total_arm_trials": 64,
+    "seed": 7777,
+    "note": "Training data contains right-hand human demonstrations only; left arm is evaluated zero-shot via camera and SE(3) pose mirroring."
+  },
+  "official_released_checkpoint": {
+    "n": 32,
+    "n_success": 20,
+    "success_rate": 0.625,
+    "side_success": {
+      "right": 0.96875,
+      "left": 0.65625
+    },
+    "per_side_success_rate": 0.8125,
+    "failure_modes": {
+      "success": 52,
+      "grasp_missed": 4,
+      "rim_or_edge": 2,
+      "dropped_in_transit": 3,
+      "timeout": 3
+    },
+    "mean_dist_to_plate_m": 0.0688,
+    "wilson95_ci": {
+      "per_arm": [
+        0.7002563943589847,
+        0.8893535682705119
+      ],
+      "right": [
+        0.8425573617998744,
+        0.9944621398359969
+      ],
+      "left": [
+        0.4831108797896222,
+        0.7958956207556682
+      ],
+      "both": [
+        0.4525440735307745,
+        0.7706611269054578
+      ]
+    }
+  },
+  "reproduced_400ep_from_scratch": {
+    "n": 32,
+    "n_success": 19,
+    "success_rate": 0.59375,
+    "side_success": {
+      "right": 0.84375,
+      "left": 0.71875
+    },
+    "per_side_success_rate": 0.78125,
+    "failure_modes": {
+      "success": 50,
+      "dropped_in_transit": 8,
+      "grasp_missed": 4,
+      "timeout": 2
+    },
+    "mean_dist_to_plate_m": 0.0875390625,
+    "wilson95_ci": {
+      "per_arm": [
+        0.6656721604337418,
+        0.8649768059328052
+      ],
+      "right": [
+        0.682458504024696,
+        0.9313557971749429
+      ],
+      "left": [
+        0.5462549057408342,
+        0.8443541950225723
+      ],
+      "both": [
+        0.42260024875382873,
+        0.7448036515733456
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+# OS & Editors
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node / Web Apps
+node_modules/
+dist/
+build/
+.next/
+
+# Android / Rokid Glasses APK
+.gradle/
+local.properties
+*.apk
+*.aab
+*.keystore
+
+# Local Media & Generated Artifacts
+uploads/
+outputs/
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.webm
+*.[mM]4[aA]
+!/rokid-glasses-app/app/src/main/res/raw/*.m4a
+
+# Local reconstruction inputs, model weights and predictions
+/mono3d/track2_monocular3d/data/
+/mono3d/track2_monocular3d/preds/
+/mono3d/**/*.npz
+/mono3d/**/*.pth
+/mono3d/**/*.safetensors
+
+# Track Hackathon slides demo videos
+!slides/assets/demo_10s.mp4
+!slides/assets/orange_demo_3x.mp4
+!slides/assets/orange_rgb_cloud.mp4
+!slides/assets/glasses_v1/step*.mp4

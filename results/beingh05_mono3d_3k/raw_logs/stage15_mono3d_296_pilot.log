@@ -1,0 +1,250 @@
+[2026-12-13 23:38:28] [Flow Matching] action_token_num = action_chunk_length = 16
+[2026-12-13 23:38:28] Initializing MLLM from: ~/gpu-workspace/track1_beingh05/models/InternVL3_5-2B
+[2026-12-13 23:38:43] Initializing LLM decoder from MLLM weights
+[2026-12-13 23:38:44] Initializing connector from MLLM weights
+[2026-12-13 23:38:44] Initializing expert from separate checkpoint
+[2026-12-13 23:38:44] LLM Config: Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "debug": false,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "ep_size": 1,
+  "expert_config": {
+    "_name_or_path": "",
+    "add_cross_attention": false,
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "bad_words_ids": null,
+    "begin_suppress_tokens": null,
+    "bos_token_id": 151643,
+    "chunk_size_feed_forward": 0,
+    "cross_attention_hidden_size": null,
+    "decoder_start_token_id": null,
+    "diversity_penalty": 0.0,
+    "do_sample": false,
+    "dtype": "bfloat16",
+    "early_stopping": false,
+    "encoder_no_repeat_ngram_size": 0,
+    "eos_token_id": 151645,
+    "exponential_decay_length_penalty": null,
+    "finetuning_task": null,
+    "forced_bos_token_id": null,
+    "forced_eos_token_id": null,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 1024,
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "initializer_range": 0.02,
+    "intermediate_size": 3072,
+    "is_causal": true,
+    "is_decoder": false,
+    "is_encoder_decoder": false,
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "layer_module": "Qwen3DecoderLayer",
+    "length_penalty": 1.0,
+    "max_length": 20,
+    "max_position_embeddings": 40960,
+    "max_window_layers": 28,
+    "min_length": 0,
+    "model_type": "qwen3",
+    "no_repeat_ngram_size": 0,
+    "num_attention_heads": 16,
+    "num_beam_groups": 1,
+    "num_beams": 1,
+    "num_hidden_layers": 28,
+    "num_key_value_heads": 8,
+    "num_return_sequences": 1,
+    "output_attentions": false,
+    "output_hidden_states": false,
+    "output_scores": false,
+    "pad_token_id": null,
+    "prefix": null,
+    "problem_type": null,
+    "pruned_heads": {},
+    "qk_norm": true,
+    "remove_invalid_values": false,
+    "repetition_penalty": 1.0,
+    "return_dict": true,
+    "return_dict_in_generate": false,
+    "rms_norm_eps": 1e-06,
+    "rope_scaling": null,
+    "rope_theta": 1000000,
+    "sep_token_id": null,
+    "sliding_window": null,
+    "suppress_tokens": null,
+    "task_specific_params": null,
+    "temperature": 1.0,
+    "tf_legacy_loss": false,
+    "tie_encoder_decoder": false,
+    "tie_word_embeddings": true,
+    "tokenizer_class": null,
+    "top_k": 50,
+    "top_p": 1.0,
+    "torchscript": false,
+    "typical_p": 1.0,
+    "use_bfloat16": false,
+    "use_cache": true,
+    "use_sliding_window": false,
+    "vocab_size": 151936
+  },
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2048,
+  "initializer_range": 0.02,
+  "intermediate_size": 6144,
+  "is_causal": true,
+  "layer_module": "Qwen3MoTDecoderLayer",
+  "max_position_embeddings": 40960,
+  "max_window_layers": 28,
+  "micro_forward": false,
+  "model_type": "qwen3",
+  "num_attention_heads": 16,
+  "num_hidden_layers": 28,
+  "num_key_value_heads": 8,
+  "qk_norm": true,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 1000000,
+  "skip_checkpoint": false,
+  "sliding_window": null,
+  "tie_word_embeddings": false,
+  "transformers_version": "4.57.1",
+  "use_cache": false,
+  "use_deepep": false,
+  "use_mot": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+[2026-12-13 23:38:44] ViT Config: InternVisionConfig {
+  "architectures": [
+    "InternVisionModel"
+  ],
+  "attention_dropout": 0.0,
+  "auto_map": {
+    "AutoConfig": "configuration_intern_vit.InternVisionConfig",
+    "AutoModel": "modeling_intern_vit.InternVisionModel"
+  },
+  "downsample_ratio": 0.5,
+  "drop_path_rate": 0.0,
+  "dropout": 0.0,
+  "dtype": "bfloat16",
+  "hidden_act": "gelu",
+  "hidden_size": 1024,
+  "image_size": 448,
+  "initializer_factor": 1.0,
+  "initializer_range": 0.02,
+  "intermediate_size": 4096,
+  "layer_norm_eps": 1e-06,
+  "model_type": "intern_vit_6b",
+  "norm_type": "layer_norm",
+  "num_attention_heads": 16,
+  "num_channels": 3,
+  "num_hidden_layers": 24,
+  "patch_size": 14,
+  "qk_normalization": false,
+  "qkv_bias": true,
+  "select_layer": -1,
+  "transformers_version": "4.57.1",
+  "use_fa3": false,
+  "use_flash_attn": true
+}
+
+[2026-12-13 23:38:45] Added 30 new special tokens
+[2026-12-13 23:38:45] Tokenizer padding side: left
+[2026-12-13 23:38:45] Tokenizer truncation side: right
+[2026-12-13 23:38:45] Using Flow Matching for action generation.
+[2026-12-13 23:38:45] Initializing MPG enhancement module.
+[2026-12-13 23:38:45] MPG: Created projection layers (1024 <-> 2048)
+[2026-12-13 23:38:45] MPG initialized: lambda=0.1, projections=32, gate_temp=1.0
+[2026-12-13 23:38:47] Added 30 new tokens, initialized with average embeddings
+[2026-12-13 23:38:47] model.config.vision_config.image_size: 448
+[2026-12-13 23:38:47] Resizing position embedding from 448 to 224
+[2026-12-13 23:38:47] Resized position embeddings from 448 to 224
+[2026-12-13 23:38:52] [UniHandV3] Loaded 296 valid episodes from mono_multihop_lerobot_v3
+[2026-12-13 23:39:07] [UniHandV3] Loaded 1000 valid episodes from h2o
+[2026-12-13 23:39:13] [UniHandV3] Loaded 500 valid episodes from fpha
+[2026-12-13 23:39:19] [UniHandV3] Loaded 500 valid episodes from dex-ycb
+[2026-12-13 23:39:19] Froze multimodal LLM (except action expert)
+[2026-12-13 23:39:19] Total parameters: 2807.62M
+[2026-12-13 23:39:19] Trainable parameters: 461.02M
+[2026-12-13 23:39:19] Trainable percentage: 16.42%
+[2026-12-13 23:39:19] Loading checkpoint from ~/gpu-workspace/track1_beingh05/models/Being-H05-2B.
+[2026-12-13 23:39:19] Remapping checkpoint keys for compatibility...
+[2026-12-13 23:39:19] Checking for size mismatches between checkpoint and model...
+[2026-12-13 23:42:10] <All keys matched successfully>
+[2026-12-13 23:42:25] Injected VLM LoRA (r=16, alpha=16.0) across 196 VLM linear layers; final trainable params: 478.45M
+[2026-12-13 23:42:40] Starting training from step 0 to 1000
+[2026-12-13 23:43:42] step: 0000020/1000 | act_loss: 1.1482 | und_loss: 0.0000 | lr: 8.40e-06 | steps/s: 0.32 | ETA: 0:51:21 | max_mem: 15360MB
+[2026-12-13 23:44:04] step: 0000040/1000 | act_loss: 0.9634 | und_loss: 0.0000 | lr: 1.64e-05 | steps/s: 0.48 | ETA: 0:33:36 | max_mem: 15360MB
+[2026-12-13 23:44:25] step: 0000060/1000 | act_loss: 0.4431 | und_loss: 0.0000 | lr: 2.00e-05 | steps/s: 0.57 | ETA: 0:27:31 | max_mem: 15360MB
+[2026-12-13 23:44:46] step: 0000080/1000 | act_loss: 0.1642 | und_loss: 0.0000 | lr: 1.99e-05 | steps/s: 0.63 | ETA: 0:24:18 | max_mem: 15362MB
+[2026-12-13 23:45:07] step: 0000100/1000 | act_loss: 0.1179 | und_loss: 0.0000 | lr: 1.99e-05 | steps/s: 0.68 | ETA: 0:22:07 | max_mem: 15362MB
+[2026-12-13 23:45:28] step: 0000120/1000 | act_loss: 0.0949 | und_loss: 0.0000 | lr: 1.97e-05 | steps/s: 0.71 | ETA: 0:20:33 | max_mem: 15362MB
+[2026-12-13 23:45:48] step: 0000140/1000 | act_loss: 0.0914 | und_loss: 0.0000 | lr: 1.96e-05 | steps/s: 0.74 | ETA: 0:19:19 | max_mem: 15362MB
+[2026-12-13 23:46:09] step: 0000160/1000 | act_loss: 0.0788 | und_loss: 0.0000 | lr: 1.93e-05 | steps/s: 0.76 | ETA: 0:18:18 | max_mem: 15362MB
+[2026-12-13 23:46:29] step: 0000180/1000 | act_loss: 0.0742 | und_loss: 0.0000 | lr: 1.91e-05 | steps/s: 0.78 | ETA: 0:17:26 | max_mem: 15362MB
+[2026-12-13 23:46:50] step: 0000200/1000 | act_loss: 0.0700 | und_loss: 0.0000 | lr: 1.88e-05 | steps/s: 0.80 | ETA: 0:16:42 | max_mem: 15362MB
+[2026-12-13 23:46:50] ###########| elapsed_time: 0:04:10| num_und: 0| num_gen: 40
+[2026-12-13 23:47:11] step: 0000220/1000 | act_loss: 0.0746 | und_loss: 0.0000 | lr: 1.85e-05 | steps/s: 0.81 | ETA: 0:16:00 | max_mem: 15362MB
+[2026-12-13 23:47:31] step: 0000240/1000 | act_loss: 0.0689 | und_loss: 0.0000 | lr: 1.81e-05 | steps/s: 0.82 | ETA: 0:15:23 | max_mem: 15362MB
+[2026-12-13 23:47:51] step: 0000260/1000 | act_loss: 0.0714 | und_loss: 0.0000 | lr: 1.77e-05 | steps/s: 0.83 | ETA: 0:14:47 | max_mem: 15362MB
+[2026-12-13 23:48:12] step: 0000280/1000 | act_loss: 0.0741 | und_loss: 0.0000 | lr: 1.72e-05 | steps/s: 0.84 | ETA: 0:14:15 | max_mem: 15362MB
+[2026-12-13 23:48:33] step: 0000300/1000 | act_loss: 0.0723 | und_loss: 0.0000 | lr: 1.68e-05 | steps/s: 0.85 | ETA: 0:13:43 | max_mem: 15362MB
+[2026-12-13 23:48:53] step: 0000320/1000 | act_loss: 0.0709 | und_loss: 0.0000 | lr: 1.63e-05 | steps/s: 0.86 | ETA: 0:13:13 | max_mem: 15362MB
+[2026-12-13 23:49:14] step: 0000340/1000 | act_loss: 0.0659 | und_loss: 0.0000 | lr: 1.57e-05 | steps/s: 0.86 | ETA: 0:12:45 | max_mem: 15362MB
+[2026-12-13 23:49:34] step: 0000360/1000 | act_loss: 0.0627 | und_loss: 0.0000 | lr: 1.52e-05 | steps/s: 0.87 | ETA: 0:12:17 | max_mem: 15362MB
+[2026-12-13 23:49:55] step: 0000380/1000 | act_loss: 0.0630 | und_loss: 0.0000 | lr: 1.46e-05 | steps/s: 0.87 | ETA: 0:11:50 | max_mem: 15362MB
+[2026-12-13 23:50:16] step: 0000400/1000 | act_loss: 0.0604 | und_loss: 0.0000 | lr: 1.40e-05 | steps/s: 0.88 | ETA: 0:11:24 | max_mem: 15362MB
+[2026-12-13 23:50:16] ###########| elapsed_time: 0:07:36| num_und: 0| num_gen: 40
+[2026-12-13 23:50:36] step: 0000420/1000 | act_loss: 0.0621 | und_loss: 0.0000 | lr: 1.34e-05 | steps/s: 0.88 | ETA: 0:10:58 | max_mem: 15362MB
+[2026-12-13 23:50:57] step: 0000440/1000 | act_loss: 0.0674 | und_loss: 0.0000 | lr: 1.28e-05 | steps/s: 0.88 | ETA: 0:10:33 | max_mem: 15362MB
+[2026-12-13 23:51:18] step: 0000460/1000 | act_loss: 0.0579 | und_loss: 0.0000 | lr: 1.21e-05 | steps/s: 0.89 | ETA: 0:10:08 | max_mem: 15362MB
+[2026-12-13 23:51:39] step: 0000480/1000 | act_loss: 0.0589 | und_loss: 0.0000 | lr: 1.15e-05 | steps/s: 0.89 | ETA: 0:09:43 | max_mem: 15362MB
+[2026-12-13 23:51:59] step: 0000500/1000 | act_loss: 0.0590 | und_loss: 0.0000 | lr: 1.08e-05 | steps/s: 0.89 | ETA: 0:09:19 | max_mem: 15362MB
+[2026-12-13 23:52:20] step: 0000520/1000 | act_loss: 0.0529 | und_loss: 0.0000 | lr: 1.02e-05 | steps/s: 0.90 | ETA: 0:08:55 | max_mem: 15362MB
+[2026-12-13 23:52:40] step: 0000540/1000 | act_loss: 0.0638 | und_loss: 0.0000 | lr: 9.52e-06 | steps/s: 0.90 | ETA: 0:08:31 | max_mem: 15362MB
+[2026-12-13 23:53:01] step: 0000560/1000 | act_loss: 0.0614 | und_loss: 0.0000 | lr: 8.87e-06 | steps/s: 0.90 | ETA: 0:08:08 | max_mem: 15362MB
+[2026-12-13 23:53:22] step: 0000580/1000 | act_loss: 0.0622 | und_loss: 0.0000 | lr: 8.22e-06 | steps/s: 0.90 | ETA: 0:07:44 | max_mem: 15362MB
+[2026-12-13 23:53:42] step: 0000600/1000 | act_loss: 0.0574 | und_loss: 0.0000 | lr: 7.58e-06 | steps/s: 0.91 | ETA: 0:07:21 | max_mem: 15362MB
+[2026-12-13 23:53:42] ###########| elapsed_time: 0:11:02| num_und: 0| num_gen: 41
+[2026-12-13 23:54:03] step: 0000620/1000 | act_loss: 0.0613 | und_loss: 0.0000 | lr: 6.94e-06 | steps/s: 0.91 | ETA: 0:06:58 | max_mem: 15362MB
+[2026-12-13 23:54:23] step: 0000640/1000 | act_loss: 0.0535 | und_loss: 0.0000 | lr: 6.33e-06 | steps/s: 0.91 | ETA: 0:06:35 | max_mem: 15362MB
+[2026-12-13 23:54:44] step: 0000660/1000 | act_loss: 0.0539 | und_loss: 0.0000 | lr: 5.72e-06 | steps/s: 0.91 | ETA: 0:06:13 | max_mem: 15362MB
+[2026-12-13 23:55:04] step: 0000680/1000 | act_loss: 0.0575 | und_loss: 0.0000 | lr: 5.14e-06 | steps/s: 0.91 | ETA: 0:05:50 | max_mem: 15362MB
+[2026-12-13 23:55:25] step: 0000700/1000 | act_loss: 0.0606 | und_loss: 0.0000 | lr: 4.58e-06 | steps/s: 0.91 | ETA: 0:05:27 | max_mem: 15362MB
+[2026-12-13 23:55:45] step: 0000720/1000 | act_loss: 0.0620 | und_loss: 0.0000 | lr: 4.04e-06 | steps/s: 0.92 | ETA: 0:05:05 | max_mem: 15362MB
+[2026-12-13 23:56:06] step: 0000740/1000 | act_loss: 0.0553 | und_loss: 0.0000 | lr: 3.53e-06 | steps/s: 0.92 | ETA: 0:04:43 | max_mem: 15362MB
+[2026-12-13 23:56:26] step: 0000760/1000 | act_loss: 0.0527 | und_loss: 0.0000 | lr: 3.05e-06 | steps/s: 0.92 | ETA: 0:04:21 | max_mem: 15362MB
+[2026-12-13 23:56:47] step: 0000780/1000 | act_loss: 0.0565 | und_loss: 0.0000 | lr: 2.60e-06 | steps/s: 0.92 | ETA: 0:03:58 | max_mem: 15362MB
+[2026-12-13 23:57:07] step: 0000800/1000 | act_loss: 0.0651 | und_loss: 0.0000 | lr: 2.18e-06 | steps/s: 0.92 | ETA: 0:03:36 | max_mem: 15362MB
+[2026-12-13 23:57:07] ###########| elapsed_time: 0:14:27| num_und: 0| num_gen: 40
+[2026-12-13 23:57:28] step: 0000820/1000 | act_loss: 0.0609 | und_loss: 0.0000 | lr: 1.79e-06 | steps/s: 0.92 | ETA: 0:03:14 | max_mem: 15362MB
+[2026-12-13 23:57:48] step: 0000840/1000 | act_loss: 0.0552 | und_loss: 0.0000 | lr: 1.44e-06 | steps/s: 0.92 | ETA: 0:02:53 | max_mem: 15362MB
+[2026-12-13 23:58:09] step: 0000860/1000 | act_loss: 0.0571 | und_loss: 0.0000 | lr: 1.13e-06 | steps/s: 0.93 | ETA: 0:02:31 | max_mem: 15362MB
+[2026-12-13 23:58:30] step: 0000880/1000 | act_loss: 0.0573 | und_loss: 0.0000 | lr: 8.61e-07 | steps/s: 0.93 | ETA: 0:02:09 | max_mem: 15362MB
+[2026-12-13 23:58:50] step: 0000900/1000 | act_loss: 0.0610 | und_loss: 0.0000 | lr: 6.28e-07 | steps/s: 0.93 | ETA: 0:01:47 | max_mem: 15362MB
+[2026-12-13 23:59:11] step: 0000920/1000 | act_loss: 0.0628 | und_loss: 0.0000 | lr: 4.38e-07 | steps/s: 0.93 | ETA: 0:01:26 | max_mem: 15362MB
+[2026-12-13 23:59:31] step: 0000940/1000 | act_loss: 0.0532 | und_loss: 0.0000 | lr: 2.89e-07 | steps/s: 0.93 | ETA: 0:01:04 | max_mem: 15362MB
+[2026-12-13 23:59:52] step: 0000960/1000 | act_loss: 0.0608 | und_loss: 0.0000 | lr: 1.83e-07 | steps/s: 0.93 | ETA: 0:00:43 | max_mem: 15362MB
+[2026-12-14 00:00:13] step: 0000980/1000 | act_loss: 0.0616 | und_loss: 0.0000 | lr: 1.20e-07 | steps/s: 0.93 | ETA: 0:00:21 | max_mem: 15362MB
+[2026-12-14 00:00:33] step: 0001000/1000 | act_loss: 0.0671 | und_loss: 0.0000 | lr: 1.00e-07 | steps/s: 0.93 | ETA: 0:00:00 | max_mem: 15362MB
+[2026-12-14 00:00:33] ###########| elapsed_time: 0:17:53| num_und: 0| num_gen: 40
+[2026-12-14 00:00:33] Saving checkpoint to ~/gpu-workspace/track1_beingh05/checkpoints/stage15_mono3d_multihop/0001000.
+[2026-12-14 00:02:37] Metadata file not found: ~/gpu-workspace/track1_beingh05/checkpoints/stage15_mono3d_multihop/experiment_cfg/mono_multihop_v3_metadata.json
+[2026-12-14 00:02:38] Reached total_steps=1000, stopping training.
+[2026-12-14 00:02:38] Done!

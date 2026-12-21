@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Processing Workflow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .figure-card {
+      width: min(1240px, 100%);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 32px 36px 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      user-select: none;
+    }
+    svg { width: 100%; height: auto; display: block; }
+    .region-box {
+      fill: #f8fafc;
+      stroke: #94a3b8;
+      stroke-width: 1.4px;
+      stroke-dasharray: 6 4;
+      transition: all 0.15s ease;
+    }
+    .card-box {
+      fill: #ffffff;
+      stroke: #cbd5e1;
+      stroke-width: 1.5px;
+      transition: all 0.15s ease;
+    }
+    .node-hit { cursor: pointer; }
+    .node-hit:hover .card-box:not(.is-selected),
+    .node-hit:hover .region-box:not(.is-selected) {
+      stroke: #475569;
+    }
+    .region-box.is-selected {
+      fill: #eff6ff;
+      stroke: #2563eb;
+      stroke-width: 2.4px;
+      stroke-dasharray: none;
+    }
+    .card-box.is-selected {
+      fill: #dbeafe;
+      stroke: #2563eb;
+      stroke-width: 2.6px;
+    }
+    .detail-panel {
+      margin-top: 20px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .detail-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .detail-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .detail-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .detail-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .detail-hint { font-size: 12px; color: #64748b; }
+    .nav-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .nav-link:hover { text-decoration: underline; }
+    .detail-desc { font-size: 14px; line-height: 1.55; color: #334155; }
+    .detail-stack {
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+    .detail-stack span { color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="figure-card">
+    <svg viewBox="0 0 1116 308" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+        </marker>
+      </defs>
+
+      <!-- ================= LEVEL 1: 4 PIPELINE STAGES ================= -->
+      <g class="node-hit" onclick="selectNode('stage_prep')">
+        <rect id="box-stage_prep" class="region-box" x="12" y="10" width="192" height="288" rx="12" />
+        <text x="24" y="31" font-size="12" font-weight="700" fill="#0f172a">1. Input &amp; Rectification</text>
+      </g>
+
+      <g class="node-hit" onclick="selectNode('stage_extract')">
+        <rect id="box-stage_extract" class="region-box" x="260" y="10" width="212" height="288" rx="12" />
+        <text x="272" y="31" font-size="12" font-weight="700" fill="#0f172a">2. Parallel Extraction</text>
+      </g>
+
+      <g class="node-hit" onclick="selectNode('stage_align')">
+        <rect id="box-stage_align" class="region-box" x="560" y="10" width="316" height="198" rx="12" />
+        <text x="572" y="31" font-size="12" font-weight="700" fill="#0f172a">3. 3D Alignment &amp; Chunking</text>
+      </g>
+
+      <g class="node-hit" onclick="selectNode('stage_output')">
+        <rect id="box-stage_output" class="region-box" x="956" y="10" width="148" height="288" rx="12" />
+        <text x="968" y="31" font-size="12" font-weight="700" fill="#0f172a">4. Dataset Output</text>
+      </g>
+
+      <!-- ================= DATA-FLOW ARROWS ================= -->
+      <!-- Stage 1 internal: Approved Recording + Calibration -> Undistort -->
+      <line x1="108" y1="100" x2="108" y2="125" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+      <line x1="108" y1="232" x2="108" y2="207" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)" />
+
+      <!-- Stage 1 -> Stage 2 symmetric 3-way fork -->
+      <line x1="192" y1="166" x2="232" y2="166" stroke="#475569" stroke-width="1.7" />
+      <path d="M 232 166 L 232 82 L 269 82" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+      <line x1="232" y1="166" x2="269" y2="166" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+      <path d="M 232 166 L 232 250 L 269 250" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+
+      <!-- Stage 2 -> Stage 3 (Camera Pose + 3D Hands converge) -->
+      <path d="M 460 82 L 544 82 L 544 108 L 569 108" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+      <text x="514" y="74" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">Pose + Depth</text>
+
+      <path d="M 460 166 L 544 166 L 544 140 L 569 140" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+      <text x="514" y="158" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">3D Hands</text>
+
+      <!-- Stage 3 internal: World-Space Fusion -> Action Chunking -->
+      <line x1="708" y1="124" x2="729" y2="124" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+
+      <!-- Stage 3 -> Stage 4 (3D Chunks) -->
+      <path d="M 864 124 L 938 124 L 938 172 L 965 172" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr)" />
+      <text x="910" y="115" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">3D Chunks</text>
+
+      <!-- Stage 2 (Subtask Segmentation) -> Stage 4 (Step Labels bypass lane) -->
+      <path d="M 460 250 L 938 250 L 938 202 L 965 202" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+      <text x="718" y="241" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">Timestamped Step Labels</text>
+
+      <!-- ================= LEVEL 2: PIPELINE COMPONENT CARDS ================= -->
+      <!-- Stage 1 Cards -->
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('raw_clip')">
+        <rect id="box-raw_clip" class="card-box" x="24" y="46" width="168" height="54" rx="8" />
+        <text x="108" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Approved Recording</text>
+        <text x="108" y="86" text-anchor="middle" font-size="10" fill="#64748b">Monocular MP4 + Synced IMU</text>
+      </g>
+
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('rectify')">
+        <rect id="box-rectify" class="card-box" x="24" y="128" width="168" height="76" rx="8" />
+        <text x="108" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Undistort &amp; Filter</text>
+        <text x="108" y="170" text-anchor="middle" font-size="10" fill="#64748b">109° Lens Rectification</text>
+        <text x="108" y="186" text-anchor="middle" font-size="10" fill="#64748b">Blur Flagging &amp; Clock Sync</text>
+      </g>
+
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('calib')">
+        <rect id="box-calib" class="card-box" x="24" y="232" width="168" height="52" rx="8" />
+        <text x="108" y="254" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Device Calibration</text>
+        <text x="108" y="271" text-anchor="middle" font-size="10" fill="#64748b">Fixed Rokid Intrinsics K</text>
+      </g>
+
+      <!-- Stage 2 Cards -->
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('cam_pose')">
+        <rect id="box-cam_pose" class="card-box" x="272" y="48" width="188" height="68" rx="8" />
+        <text x="366" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Camera Pose &amp; Scale</text>
+        <text x="366" y="89" text-anchor="middle" font-size="10" fill="#64748b">Windowed Tracking + IMU Gravity</text>
+        <text x="366" y="104" text-anchor="middle" font-size="10" fill="#64748b">Metric Scene Depth Anchoring</text>
+      </g>
+
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('hand_mesh')">
+        <rect id="box-hand_mesh" class="card-box" x="272" y="132" width="188" height="68" rx="8" />
+        <text x="366" y="155" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3D Hand Reconstruction</text>
+        <text x="366" y="173" text-anchor="middle" font-size="10" fill="#64748b">Wearer Hand Detection</text>
+        <text x="366" y="188" text-anchor="middle" font-size="10" fill="#64748b">Temporal MANO &amp; 21 Keypoints</text>
+      </g>
+
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('step_seg')">
+        <rect id="box-step_seg" class="card-box" x="272" y="216" width="188" height="68" rx="8" />
+        <text x="366" y="239" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Subtask Segmentation</text>
+        <text x="366" y="257" text-anchor="middle" font-size="10" fill="#64748b">Keyframe Sampling</text>
+        <text x="366" y="272" text-anchor="middle" font-size="10" fill="#64748b">Atomic Action Step Labeling</text>
+      </g>
+
+      <!-- Stage 3 Cards -->
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('world_fusion')">
+        <rect id="box-world_fusion" class="card-box" x="572" y="80" width="136" height="88" rx="8" />
+        <text x="640" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">World-Space Fusion</text>
+        <text x="640" y="127" text-anchor="middle" font-size="10" fill="#64748b">Depth-Anchor Wrist</text>
+        <text x="640" y="143" text-anchor="middle" font-size="10" fill="#64748b">Lift to Gravity Frame</text>
+      </g>
+
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('action_chunk')">
+        <rect id="box-action_chunk" class="card-box" x="732" y="80" width="132" height="88" rx="8" />
+        <text x="798" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Action Chunking</text>
+        <text x="798" y="127" text-anchor="middle" font-size="10" fill="#64748b">Relative SE(3) Deltas</text>
+        <text x="798" y="143" text-anchor="middle" font-size="10" fill="#64748b">Out-of-View Splitting</text>
+      </g>
+
+      <!-- Stage 4 Card -->
+      <g class="node-hit" onclick="event.stopPropagation(); selectNode('episode_pkg')">
+        <rect id="box-episode_pkg" class="card-box" x="968" y="143" width="124" height="88" rx="8" />
+        <text x="1030" y="171" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">LeRobot Episode</text>
+        <text x="1030" y="190" text-anchor="middle" font-size="10" fill="#64748b">Rectified MP4</text>
+        <text x="1030" y="206" text-anchor="middle" font-size="10" fill="#64748b">Parquet 3D Actions</text>
+      </g>
+    </svg>
+
+    <div class="detail-panel">
+      <div class="detail-header">
+        <div class="detail-title-wrap">
+          <div class="detail-title" id="detail-title"></div>
+          <span class="detail-badge" id="detail-group"></span>
+        </div>
+        <div class="detail-meta">
+          <span class="detail-hint">Click any stage or card in the diagram</span>
+          <a class="nav-link" href="architecture.html">&larr; System Architecture</a>
+        </div>
+      </div>
+      <div class="detail-desc" id="detail-desc"></div>
+      <div class="detail-stack">
+        <span>Implementation: </span><strong id="detail-stack"></strong>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DETAILS = {
+      stage_prep: {
+        title: '1. Input & Rectification',
+        group: 'Stage',
+        desc: 'Ingests quality-approved Rokid Glasses recordings, aligns video frames with hardware IMU timestamps, and removes wide-angle radial distortion using pre-calibrated camera intrinsics.',
+        stack: 'OpenCV · Pre-calibrated ChArUco Intrinsics · Android Monotonic Clock'
+      },
+      raw_clip: {
+        title: 'Approved Recording',
+        group: '1. Input & Rectification',
+        desc: 'Raw first-person MP4 video paired with a lightweight 200–500 Hz gyroscope and accelerometer log recorded on the glasses.',
+        stack: 'H.264 / HEVC MP4 · Synchronized IMU CSV / JSONL'
+      },
+      rectify: {
+        title: 'Undistort & Filter',
+        group: '1. Input & Rectification',
+        desc: 'Applies a fixed remap table to rectify the 109° lens, aligns frame exposure timestamps to IMU samples, and flags motion-blurred frames.',
+        stack: 'OpenCV (cv2.remap · Laplacian Sharpness)'
+      },
+      calib: {
+        title: 'Device Calibration',
+        group: '1. Input & Rectification',
+        desc: 'One-time laboratory calibration of the fixed-focus Rokid Glasses lens intrinsics K and camera-to-IMU extrinsics, reused across all devices.',
+        stack: 'ChArUco Board · Kalibr Camera-IMU Calibration'
+      },
+      stage_extract: {
+        title: '2. Parallel Extraction',
+        group: 'Stage',
+        desc: 'Runs three independent GPU perception tracks over rectified frames to recover metric scene geometry, 3D hand articulation, and semantic step boundaries.',
+        stack: 'PyTorch · Async GPU Worker Pool'
+      },
+      cam_pose: {
+        title: 'Camera Pose & Scale',
+        group: '2. Parallel Extraction',
+        desc: 'Estimates continuous 6-DoF head trajectory while masking dynamic hands, locks vertical gravity via IMU, and anchors true metric depth scale on static background regions.',
+        stack: 'VGGT / MegaSaM · UniDepth v2 (with Fixed K) · IMU Gravity Alignment'
+      },
+      hand_mesh: {
+        title: '3D Hand Reconstruction',
+        group: '2. Parallel Extraction',
+        desc: 'Filters out bystander hands and recovers temporally coherent bimanual 3D MANO meshes, wrist orientations, and 21 hand keypoints with short-gap motion infilling.',
+        stack: 'WiLoR (Detection) · HaWoR (Temporal MANO & Motion Infiller)'
+      },
+      step_seg: {
+        title: 'Subtask Segmentation',
+        group: '2. Parallel Extraction',
+        desc: 'Samples keyframes across the recording to annotate timestamped atomic manipulation subtasks (e.g., grasp sponge, scrub plate, rinse).',
+        stack: 'Vision-Language Model · Temporal Keyframe Sampling'
+      },
+      stage_align: {
+        title: '3. 3D Alignment & Chunking',
+        group: 'Stage',
+        desc: 'Decouples head motion from hand motion in a metric gravity-aligned world frame and slices continuous trajectories into drift-resilient relative action chunks.',
+        stack: 'NumPy / PyTorch SE(3) Math · Trajectory Filtering'
+      },
+      world_fusion: {
+        title: 'World-Space Fusion',
+        group: '3. 3D Alignment & Chunking',
+        desc: 'Registers camera-frame wrist depth against metric scene depth maps and transforms bimanual hand poses into the static gravity-aligned world coordinate system.',
+        stack: 'Depth Registration · SE(3) Pose Composition · Anthropomorphic Scale Check'
+      },
+      action_chunk: {
+        title: 'Action Chunking',
+        group: '3. 3D Alignment & Chunking',
+        desc: 'Splits trajectories whenever hands leave the field of view and converts world wrist poses into short-horizon relative SE(3) deltas (ΔW) to absorb long-term SLAM drift.',
+        stack: 'Relative SE(3) Chunk Formulation · 1€ Smoothing Filter'
+      },
+      stage_output: {
+        title: '4. Dataset Output',
+        group: 'Stage',
+        desc: 'Packages synchronized visual frames, world-space 3D hand action chunks, MANO keypoints, validity masks, and subtask instructions into ready-to-train robotics episodes.',
+        stack: 'Hugging Face LeRobot v2 Schema (Parquet + MP4)'
+      },
+      episode_pkg: {
+        title: 'LeRobot Episode',
+        group: '4. Dataset Output',
+        desc: 'Standardized dataset bundle containing rectified RGB video alongside frame-aligned Parquet columns for camera 6DoF, relative wrist SE(3), 21 3D joints, confidence masks, and language subtasks.',
+        stack: 'Python · PyArrow Parquet · LeRobotDataset v2'
+      }
+    };
+
+    const ALL_KEYS = Object.keys(DETAILS);
+
+    function selectNode(key) {
+      const info = DETAILS[key];
+      if (!info) return;
+      document.getElementById('detail-title').textContent = info.title;
+      document.getElementById('detail-group').textContent = info.group;
+      document.getElementById('detail-desc').textContent = info.desc;
+      document.getElementById('detail-stack').textContent = info.stack;
+
+      ALL_KEYS.forEach(k => {
+        const el = document.getElementById('box-' + k);
+        if (el) el.classList.remove('is-selected');
+      });
+      const active = document.getElementById('box-' + key);
+      if (active) active.classList.add('is-selected');
+    }
+
+    selectNode('world_fusion');
+  </script>
+</body>
+</html>

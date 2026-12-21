@@ -1,0 +1,43 @@
+Starting evaluation run: EVAL-2026_12_17-22_40_45--mono3d_3k_joint_libero_goal
+Evaluating on all 10 tasks in libero_goal
+Task suite: libero_goal
+Created 200 trials to run in parallel.
+  So far: 7 successes out of 20 valid episodes.
+  Current Overall Success Rate: 0.3500 (35.0%)
+  So far: 27 successes out of 40 valid episodes.
+  Current Overall Success Rate: 0.6750 (67.5%)
+  So far: 47 successes out of 60 valid episodes.
+  Current Overall Success Rate: 0.7833 (78.3%)
+  So far: 59 successes out of 80 valid episodes.
+  Current Overall Success Rate: 0.7375 (73.8%)
+  So far: 79 successes out of 100 valid episodes.
+  Current Overall Success Rate: 0.7900 (79.0%)
+  So far: 88 successes out of 120 valid episodes.
+  Current Overall Success Rate: 0.7333 (73.3%)
+  So far: 107 successes out of 140 valid episodes.
+  Current Overall Success Rate: 0.7643 (76.4%)
+  So far: 127 successes out of 160 valid episodes.
+  Current Overall Success Rate: 0.7937 (79.4%)
+  So far: 147 successes out of 180 valid episodes.
+  Current Overall Success Rate: 0.8167 (81.7%)
+  So far: 160 successes out of 200 valid episodes.
+  Current Overall Success Rate: 0.8000 (80.0%)
+
+==================================================
+--- DETAILED RESULTS PER TASK ---
+==================================================
+  - Task ID 00 (open the middle drawer of the cabinet): Success Rate = 0.3500 (7/20)
+  - Task ID 01 (put the bowl on the stove): Success Rate = 1.0000 (20/20)
+  - Task ID 02 (put the wine bottle on top of the cabinet): Success Rate = 1.0000 (20/20)
+  - Task ID 03 (open the top drawer and put the bowl inside): Success Rate = 0.6000 (12/20)
+  - Task ID 04 (put the bowl on top of the cabinet): Success Rate = 1.0000 (20/20)
+  - Task ID 05 (push the plate to the front of the stove): Success Rate = 0.4500 (9/20)
+  - Task ID 06 (put the cream cheese in the bowl): Success Rate = 0.9500 (19/20)
+  - Task ID 07 (turn on the stove): Success Rate = 1.0000 (20/20)
+  - Task ID 08 (put the bowl on the plate): Success Rate = 1.0000 (20/20)
+  - Task ID 09 (put the wine bottle on the rack): Success Rate = 0.6500 (13/20)
+
+--- FINAL SUMMARY ---
+Total episodes evaluated: 200
+Total successes: 160
+Overall success rate: 0.8000 (80.0%)

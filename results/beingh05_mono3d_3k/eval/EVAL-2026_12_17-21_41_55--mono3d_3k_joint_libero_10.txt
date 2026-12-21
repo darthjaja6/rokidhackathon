@@ -1,0 +1,43 @@
+Starting evaluation run: EVAL-2026_12_17-21_41_55--mono3d_3k_joint_libero_10
+Evaluating on all 10 tasks in libero_10
+Task suite: libero_10
+Created 200 trials to run in parallel.
+  So far: 5 successes out of 20 valid episodes.
+  Current Overall Success Rate: 0.2500 (25.0%)
+  So far: 17 successes out of 40 valid episodes.
+  Current Overall Success Rate: 0.4250 (42.5%)
+  So far: 36 successes out of 60 valid episodes.
+  Current Overall Success Rate: 0.6000 (60.0%)
+  So far: 54 successes out of 80 valid episodes.
+  Current Overall Success Rate: 0.6750 (67.5%)
+  So far: 62 successes out of 100 valid episodes.
+  Current Overall Success Rate: 0.6200 (62.0%)
+  So far: 82 successes out of 120 valid episodes.
+  Current Overall Success Rate: 0.6833 (68.3%)
+  So far: 96 successes out of 140 valid episodes.
+  Current Overall Success Rate: 0.6857 (68.6%)
+  So far: 101 successes out of 160 valid episodes.
+  Current Overall Success Rate: 0.6312 (63.1%)
+  So far: 120 successes out of 180 valid episodes.
+  Current Overall Success Rate: 0.6667 (66.7%)
+  So far: 132 successes out of 200 valid episodes.
+  Current Overall Success Rate: 0.6600 (66.0%)
+
+==================================================
+--- DETAILED RESULTS PER TASK ---
+==================================================
+  - Task ID 00 (put both the alphabet soup and the tomato sauce in the basket): Success Rate = 0.2500 (5/20)
+  - Task ID 01 (put both the cream cheese box and the butter in the basket): Success Rate = 0.6000 (12/20)
+  - Task ID 02 (turn on the stove and put the moka pot on it): Success Rate = 0.9500 (19/20)
+  - Task ID 03 (put the black bowl in the bottom drawer of the cabinet and close it): Success Rate = 0.9000 (18/20)
+  - Task ID 04 (put the white mug on the left plate and put the yellow and white mug on the right plate): Success Rate = 0.4000 (8/20)
+  - Task ID 05 (pick up the book and place it in the back compartment of the caddy): Success Rate = 1.0000 (20/20)
+  - Task ID 06 (put the white mug on the plate and put the chocolate pudding to the right of the plate): Success Rate = 0.7000 (14/20)
+  - Task ID 07 (put both the alphabet soup and the cream cheese box in the basket): Success Rate = 0.2500 (5/20)
+  - Task ID 08 (put both moka pots on the stove): Success Rate = 0.9500 (19/20)
+  - Task ID 09 (put the yellow and white mug in the microwave and close it): Success Rate = 0.6000 (12/20)
+
+--- FINAL SUMMARY ---
+Total episodes evaluated: 200
+Total successes: 132
+Overall success rate: 0.6600 (66.0%)

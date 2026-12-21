@@ -1,0 +1,768 @@
+[2026-12-14 00:10:50] [Flow Matching] action_token_num = action_chunk_length = 16
+[2026-12-14 00:10:50] Initializing MLLM from: ~/gpu-workspace/track1_beingh05/models/InternVL3_5-2B
+[2026-12-14 00:11:05] Initializing LLM decoder from MLLM weights
+[2026-12-14 00:11:11] Initializing connector from MLLM weights
+[2026-12-14 00:11:11] Initializing expert from separate checkpoint
+[2026-12-14 00:11:11] LLM Config: Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "debug": false,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "ep_size": 1,
+  "expert_config": {
+    "_name_or_path": "",
+    "add_cross_attention": false,
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "bad_words_ids": null,
+    "begin_suppress_tokens": null,
+    "bos_token_id": 151643,
+    "chunk_size_feed_forward": 0,
+    "cross_attention_hidden_size": null,
+    "decoder_start_token_id": null,
+    "diversity_penalty": 0.0,
+    "do_sample": false,
+    "dtype": "bfloat16",
+    "early_stopping": false,
+    "encoder_no_repeat_ngram_size": 0,
+    "eos_token_id": 151645,
+    "exponential_decay_length_penalty": null,
+    "finetuning_task": null,
+    "forced_bos_token_id": null,
+    "forced_eos_token_id": null,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 1024,
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "initializer_range": 0.02,
+    "intermediate_size": 3072,
+    "is_causal": true,
+    "is_decoder": false,
+    "is_encoder_decoder": false,
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "layer_module": "Qwen3DecoderLayer",
+    "length_penalty": 1.0,
+    "max_length": 20,
+    "max_position_embeddings": 40960,
+    "max_window_layers": 28,
+    "min_length": 0,
+    "model_type": "qwen3",
+    "no_repeat_ngram_size": 0,
+    "num_attention_heads": 16,
+    "num_beam_groups": 1,
+    "num_beams": 1,
+    "num_hidden_layers": 28,
+    "num_key_value_heads": 8,
+    "num_return_sequences": 1,
+    "output_attentions": false,
+    "output_hidden_states": false,
+    "output_scores": false,
+    "pad_token_id": null,
+    "prefix": null,
+    "problem_type": null,
+    "pruned_heads": {},
+    "qk_norm": true,
+    "remove_invalid_values": false,
+    "repetition_penalty": 1.0,
+    "return_dict": true,
+    "return_dict_in_generate": false,
+    "rms_norm_eps": 1e-06,
+    "rope_scaling": null,
+    "rope_theta": 1000000,
+    "sep_token_id": null,
+    "sliding_window": null,
+    "suppress_tokens": null,
+    "task_specific_params": null,
+    "temperature": 1.0,
+    "tf_legacy_loss": false,
+    "tie_encoder_decoder": false,
+    "tie_word_embeddings": true,
+    "tokenizer_class": null,
+    "top_k": 50,
+    "top_p": 1.0,
+    "torchscript": false,
+    "typical_p": 1.0,
+    "use_bfloat16": false,
+    "use_cache": true,
+    "use_sliding_window": false,
+    "vocab_size": 151936
+  },
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2048,
+  "initializer_range": 0.02,
+  "intermediate_size": 6144,
+  "is_causal": true,
+  "layer_module": "Qwen3MoTDecoderLayer",
+  "max_position_embeddings": 40960,
+  "max_window_layers": 28,
+  "micro_forward": false,
+  "model_type": "qwen3",
+  "num_attention_heads": 16,
+  "num_hidden_layers": 28,
+  "num_key_value_heads": 8,
+  "qk_norm": true,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 1000000,
+  "skip_checkpoint": false,
+  "sliding_window": null,
+  "tie_word_embeddings": false,
+  "transformers_version": "4.57.1",
+  "use_cache": false,
+  "use_deepep": false,
+  "use_mot": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+[2026-12-14 00:11:11] ViT Config: InternVisionConfig {
+  "architectures": [
+    "InternVisionModel"
+  ],
+  "attention_dropout": 0.0,
+  "auto_map": {
+    "AutoConfig": "configuration_intern_vit.InternVisionConfig",
+    "AutoModel": "modeling_intern_vit.InternVisionModel"
+  },
+  "downsample_ratio": 0.5,
+  "drop_path_rate": 0.0,
+  "dropout": 0.0,
+  "dtype": "bfloat16",
+  "hidden_act": "gelu",
+  "hidden_size": 1024,
+  "image_size": 448,
+  "initializer_factor": 1.0,
+  "initializer_range": 0.02,
+  "intermediate_size": 4096,
+  "layer_norm_eps": 1e-06,
+  "model_type": "intern_vit_6b",
+  "norm_type": "layer_norm",
+  "num_attention_heads": 16,
+  "num_channels": 3,
+  "num_hidden_layers": 24,
+  "patch_size": 14,
+  "qk_normalization": false,
+  "qkv_bias": true,
+  "select_layer": -1,
+  "transformers_version": "4.57.1",
+  "use_fa3": false,
+  "use_flash_attn": true
+}
+
+[2026-12-14 00:11:12] Added 30 new special tokens
+[2026-12-14 00:11:12] Tokenizer padding side: left
+[2026-12-14 00:11:12] Tokenizer truncation side: right
+[2026-12-14 00:11:12] Using Flow Matching for action generation.
+[2026-12-14 00:11:12] Initializing MPG enhancement module.
+[2026-12-14 00:11:12] MPG: Created projection layers (1024 <-> 2048)
+[2026-12-14 00:11:12] MPG initialized: lambda=0.1, projections=32, gate_temp=1.0
+[2026-12-14 00:11:15] Added 30 new tokens, initialized with average embeddings
+[2026-12-14 00:11:15] model.config.vision_config.image_size: 448
+[2026-12-14 00:11:15] Resizing position embedding from 448 to 224
+[2026-12-14 00:11:15] Resized position embeddings from 448 to 224
+[2026-12-14 00:11:15] Preparing baseline statistics for dataset group 'libero_posttrain' (stats_level=auto)...
+[2026-12-14 00:11:15] Using weight 0.1K for libero_spatial_no_noops_1.0.0_lerobot based on 'total_frames'.
+[2026-12-14 00:11:15] Using weight 0.1K for libero_object_no_noops_1.0.0_lerobot based on 'total_frames'.
+[2026-12-14 00:11:15] Using weight 0.1K for libero_goal_no_noops_1.0.0_lerobot based on 'total_frames'.
+[2026-12-14 00:11:15] Using weight 0.1K for libero_10_no_noops_1.0.0_lerobot based on 'total_frames'.
+[2026-12-14 00:11:15] Merging statistics into a structured format across all datasets...
+[2026-12-14 00:11:15] Filtering episodes for sampling...
+[2026-12-14 00:11:15] Filtering top 0.0K episodes per task for ~/gpu-workspace/track1_beingh05/datasets/libero/libero_spatial_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:15] Filtering top 0.0K episodes per task for ~/gpu-workspace/track1_beingh05/datasets/libero/libero_object_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:15] Filtering top 0.0K episodes per task for ~/gpu-workspace/track1_beingh05/datasets/libero/libero_goal_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:15] Filtering top 0.0K episodes per task for ~/gpu-workspace/track1_beingh05/datasets/libero/libero_10_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:15] Preparing sample index from filtered data...
+[2026-12-14 00:11:15] Building manifest from pre-loaded metadata for 50 episodes in libero_spatial_no_noops_1.0.0_lerobot...
+[2026-12-14 00:11:15] Sampling 0.006M steps, Using all 0.006M steps with frame_step_size 1 from libero_spatial_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:15] Building manifest from pre-loaded metadata for 50 episodes in libero_object_no_noops_1.0.0_lerobot...
+[2026-12-14 00:11:15] Sampling 0.007M steps, Using all 0.007M steps with frame_step_size 1 from libero_object_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:16] Building manifest from pre-loaded metadata for 50 episodes in libero_goal_no_noops_1.0.0_lerobot...
+[2026-12-14 00:11:16] Sampling 0.006M steps, Using all 0.006M steps with frame_step_size 1 from libero_goal_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:16] Building manifest from pre-loaded metadata for 50 episodes in libero_10_no_noops_1.0.0_lerobot...
+[2026-12-14 00:11:16] Sampling 0.013M steps, Using all 0.013M steps with frame_step_size 1 from libero_10_no_noops_1.0.0_lerobot.
+[2026-12-14 00:11:16] VLA dataset group 'libero_posttrain' initialized with 0.033M total sample units.
+[2026-12-14 00:11:16] Froze multimodal LLM (except action expert)
+[2026-12-14 00:11:16] Total parameters: 2807.62M
+[2026-12-14 00:11:16] Trainable parameters: 473.62M
+[2026-12-14 00:11:16] Trainable percentage: 16.87%
+[2026-12-14 00:11:16] Saving hierarchical stats metadata for 'libero_posttrain'
+[2026-12-14 00:11:16] ✓ Hierarchical stats saved:
+[2026-12-14 00:11:16]   - Default: libero_spatial_no_noops_1.0.0_lerobot
+[2026-12-14 00:11:16]   - Level 1 (task): ['libero_spatial_no_noops_1.0.0_lerobot', 'libero_object_no_noops_1.0.0_lerobot', 'libero_goal_no_noops_1.0.0_lerobot', 'libero_10_no_noops_1.0.0_lerobot']
+[2026-12-14 00:11:16]   - Level 2 (embodiment): []
+[2026-12-14 00:11:16]   - Total: 4 variants
+[2026-12-14 00:11:16] Successfully saved dataset metadata to ~/gpu-workspace/track1_beingh05/checkpoints/mono3d_decoupled_stage2_libero_5shot/experiment_cfg/libero_posttrain_metadata.json
+[2026-12-14 00:11:16] Loading checkpoint from ~/gpu-workspace/track1_beingh05/checkpoints/stage15_mono3d_decoupled_vlm/0001000.
+[2026-12-14 00:11:16] Remapping checkpoint keys for compatibility...
+[2026-12-14 00:11:16] Checking for size mismatches between checkpoint and model...
+[2026-12-14 00:11:23] <All keys matched successfully>
+[2026-12-14 00:11:26] Starting training from step 0 to 10000
+[2026-12-14 00:12:00] step: 0000020/10000 | act_loss: 1.1950 | und_loss: 0.0000 | lr: 4.20e-06 | steps/s: 0.58 | ETA: 4:45:47 | max_mem: 15532MB
+[2026-12-14 00:12:20] step: 0000040/10000 | act_loss: 1.1041 | und_loss: 0.0000 | lr: 8.20e-06 | steps/s: 0.74 | ETA: 3:43:53 | max_mem: 15568MB
+[2026-12-14 00:12:40] step: 0000060/10000 | act_loss: 1.0097 | und_loss: 0.0000 | lr: 1.22e-05 | steps/s: 0.81 | ETA: 3:23:16 | max_mem: 15642MB
+[2026-12-14 00:12:59] step: 0000080/10000 | act_loss: 0.7039 | und_loss: 0.0000 | lr: 1.62e-05 | steps/s: 0.86 | ETA: 3:12:36 | max_mem: 15644MB
+[2026-12-14 00:13:19] step: 0000100/10000 | act_loss: 0.3580 | und_loss: 0.0000 | lr: 2.02e-05 | steps/s: 0.89 | ETA: 3:05:41 | max_mem: 15644MB
+[2026-12-14 00:13:38] step: 0000120/10000 | act_loss: 0.2876 | und_loss: 0.0000 | lr: 2.42e-05 | steps/s: 0.91 | ETA: 3:01:31 | max_mem: 15644MB
+[2026-12-14 00:13:58] step: 0000140/10000 | act_loss: 0.2622 | und_loss: 0.0000 | lr: 2.82e-05 | steps/s: 0.92 | ETA: 2:57:59 | max_mem: 15644MB
+[2026-12-14 00:14:17] step: 0000160/10000 | act_loss: 0.2371 | und_loss: 0.0000 | lr: 3.22e-05 | steps/s: 0.93 | ETA: 2:55:37 | max_mem: 15644MB
+[2026-12-14 00:14:37] step: 0000180/10000 | act_loss: 0.2212 | und_loss: 0.0000 | lr: 3.62e-05 | steps/s: 0.94 | ETA: 2:53:22 | max_mem: 15644MB
+[2026-12-14 00:14:56] step: 0000200/10000 | act_loss: 0.2072 | und_loss: 0.0000 | lr: 4.02e-05 | steps/s: 0.95 | ETA: 2:51:31 | max_mem: 15644MB
+[2026-12-14 00:14:56] ###########| elapsed_time: 0:03:30| num_und: 0| num_gen: 19
+[2026-12-14 00:15:15] step: 0000220/10000 | act_loss: 0.1804 | und_loss: 0.0000 | lr: 4.42e-05 | steps/s: 0.96 | ETA: 2:49:49 | max_mem: 15644MB
+[2026-12-14 00:15:35] step: 0000240/10000 | act_loss: 0.1748 | und_loss: 0.0000 | lr: 4.82e-05 | steps/s: 0.97 | ETA: 2:48:28 | max_mem: 15644MB
+[2026-12-14 00:15:54] step: 0000260/10000 | act_loss: 0.1816 | und_loss: 0.0000 | lr: 5.22e-05 | steps/s: 0.97 | ETA: 2:47:17 | max_mem: 15644MB
+[2026-12-14 00:16:13] step: 0000280/10000 | act_loss: 0.1612 | und_loss: 0.0000 | lr: 5.62e-05 | steps/s: 0.97 | ETA: 2:46:14 | max_mem: 15644MB
+[2026-12-14 00:16:33] step: 0000300/10000 | act_loss: 0.1607 | und_loss: 0.0000 | lr: 6.02e-05 | steps/s: 0.98 | ETA: 2:45:11 | max_mem: 15644MB
+[2026-12-14 00:16:52] step: 0000320/10000 | act_loss: 0.1566 | und_loss: 0.0000 | lr: 6.42e-05 | steps/s: 0.98 | ETA: 2:44:16 | max_mem: 15644MB
+[2026-12-14 00:17:11] step: 0000340/10000 | act_loss: 0.1486 | und_loss: 0.0000 | lr: 6.82e-05 | steps/s: 0.98 | ETA: 2:43:30 | max_mem: 15644MB
+[2026-12-14 00:17:31] step: 0000360/10000 | act_loss: 0.1406 | und_loss: 0.0000 | lr: 7.22e-05 | steps/s: 0.99 | ETA: 2:42:52 | max_mem: 15644MB
+[2026-12-14 00:17:50] step: 0000380/10000 | act_loss: 0.1410 | und_loss: 0.0000 | lr: 7.62e-05 | steps/s: 0.99 | ETA: 2:42:07 | max_mem: 15644MB
+[2026-12-14 00:18:10] step: 0000400/10000 | act_loss: 0.1378 | und_loss: 0.0000 | lr: 8.02e-05 | steps/s: 0.99 | ETA: 2:41:29 | max_mem: 15644MB
+[2026-12-14 00:18:10] ###########| elapsed_time: 0:06:43| num_und: 0| num_gen: 17
+[2026-12-14 00:18:29] step: 0000420/10000 | act_loss: 0.1303 | und_loss: 0.0000 | lr: 8.42e-05 | steps/s: 0.99 | ETA: 2:40:50 | max_mem: 15644MB
+[2026-12-14 00:18:49] step: 0000440/10000 | act_loss: 0.1353 | und_loss: 0.0000 | lr: 8.82e-05 | steps/s: 0.99 | ETA: 2:40:16 | max_mem: 15644MB
+[2026-12-14 00:19:08] step: 0000460/10000 | act_loss: 0.1311 | und_loss: 0.0000 | lr: 9.22e-05 | steps/s: 1.00 | ETA: 2:39:39 | max_mem: 15644MB
+[2026-12-14 00:19:27] step: 0000480/10000 | act_loss: 0.1330 | und_loss: 0.0000 | lr: 9.62e-05 | steps/s: 1.00 | ETA: 2:38:59 | max_mem: 15644MB
+[2026-12-14 00:19:46] step: 0000500/10000 | act_loss: 0.1348 | und_loss: 0.0000 | lr: 1.00e-04 | steps/s: 1.00 | ETA: 2:38:24 | max_mem: 15644MB
+[2026-12-14 00:20:06] step: 0000520/10000 | act_loss: 0.1251 | und_loss: 0.0000 | lr: 1.00e-04 | steps/s: 1.00 | ETA: 2:37:54 | max_mem: 15644MB
+[2026-12-14 00:20:25] step: 0000540/10000 | act_loss: 0.1172 | und_loss: 0.0000 | lr: 1.00e-04 | steps/s: 1.00 | ETA: 2:37:25 | max_mem: 15644MB
+[2026-12-14 00:20:45] step: 0000560/10000 | act_loss: 0.1223 | und_loss: 0.0000 | lr: 1.00e-04 | steps/s: 1.00 | ETA: 2:36:55 | max_mem: 15644MB
+[2026-12-14 00:21:04] step: 0000580/10000 | act_loss: 0.1173 | und_loss: 0.0000 | lr: 1.00e-04 | steps/s: 1.00 | ETA: 2:36:24 | max_mem: 15644MB
+[2026-12-14 00:21:24] step: 0000600/10000 | act_loss: 0.1089 | und_loss: 0.0000 | lr: 1.00e-04 | steps/s: 1.00 | ETA: 2:35:59 | max_mem: 15644MB
+[2026-12-14 00:21:24] ###########| elapsed_time: 0:09:57| num_und: 0| num_gen: 20
+[2026-12-14 00:21:43] step: 0000620/10000 | act_loss: 0.1134 | und_loss: 0.0000 | lr: 1.00e-04 | steps/s: 1.01 | ETA: 2:35:30 | max_mem: 15644MB
+[2026-12-14 00:22:02] step: 0000640/10000 | act_loss: 0.1192 | und_loss: 0.0000 | lr: 9.99e-05 | steps/s: 1.01 | ETA: 2:35:03 | max_mem: 15644MB
+[2026-12-14 00:22:21] step: 0000660/10000 | act_loss: 0.1056 | und_loss: 0.0000 | lr: 9.99e-05 | steps/s: 1.01 | ETA: 2:34:34 | max_mem: 15644MB
+[2026-12-14 00:22:41] step: 0000680/10000 | act_loss: 0.1124 | und_loss: 0.0000 | lr: 9.99e-05 | steps/s: 1.01 | ETA: 2:34:09 | max_mem: 15644MB
+[2026-12-14 00:23:01] step: 0000700/10000 | act_loss: 0.1106 | und_loss: 0.0000 | lr: 9.99e-05 | steps/s: 1.01 | ETA: 2:33:45 | max_mem: 15644MB
+[2026-12-14 00:23:20] step: 0000720/10000 | act_loss: 0.1163 | und_loss: 0.0000 | lr: 9.99e-05 | steps/s: 1.01 | ETA: 2:33:16 | max_mem: 15644MB
+[2026-12-14 00:23:39] step: 0000740/10000 | act_loss: 0.1094 | und_loss: 0.0000 | lr: 9.98e-05 | steps/s: 1.01 | ETA: 2:32:53 | max_mem: 15644MB
+[2026-12-14 00:23:58] step: 0000760/10000 | act_loss: 0.1006 | und_loss: 0.0000 | lr: 9.98e-05 | steps/s: 1.01 | ETA: 2:32:26 | max_mem: 15644MB
+[2026-12-14 00:24:18] step: 0000780/10000 | act_loss: 0.0904 | und_loss: 0.0000 | lr: 9.98e-05 | steps/s: 1.01 | ETA: 2:32:02 | max_mem: 15644MB
+[2026-12-14 00:24:37] step: 0000800/10000 | act_loss: 0.1011 | und_loss: 0.0000 | lr: 9.98e-05 | steps/s: 1.01 | ETA: 2:31:39 | max_mem: 15644MB
+[2026-12-14 00:24:37] ###########| elapsed_time: 0:13:11| num_und: 0| num_gen: 17
+[2026-12-14 00:24:57] step: 0000820/10000 | act_loss: 0.0932 | und_loss: 0.0000 | lr: 9.97e-05 | steps/s: 1.01 | ETA: 2:31:15 | max_mem: 15644MB
+[2026-12-14 00:25:16] step: 0000840/10000 | act_loss: 0.0961 | und_loss: 0.0000 | lr: 9.97e-05 | steps/s: 1.01 | ETA: 2:30:50 | max_mem: 15644MB
+[2026-12-14 00:25:35] step: 0000860/10000 | act_loss: 0.1107 | und_loss: 0.0000 | lr: 9.96e-05 | steps/s: 1.01 | ETA: 2:30:26 | max_mem: 15644MB
+[2026-12-14 00:25:55] step: 0000880/10000 | act_loss: 0.0938 | und_loss: 0.0000 | lr: 9.96e-05 | steps/s: 1.01 | ETA: 2:30:01 | max_mem: 15644MB
+[2026-12-14 00:26:14] step: 0000900/10000 | act_loss: 0.1018 | und_loss: 0.0000 | lr: 9.96e-05 | steps/s: 1.01 | ETA: 2:29:40 | max_mem: 15644MB
+[2026-12-14 00:26:34] step: 0000920/10000 | act_loss: 0.1103 | und_loss: 0.0000 | lr: 9.95e-05 | steps/s: 1.01 | ETA: 2:29:18 | max_mem: 15644MB
+[2026-12-14 00:26:53] step: 0000940/10000 | act_loss: 0.0971 | und_loss: 0.0000 | lr: 9.95e-05 | steps/s: 1.01 | ETA: 2:28:54 | max_mem: 15644MB
+[2026-12-14 00:27:13] step: 0000960/10000 | act_loss: 0.0930 | und_loss: 0.0000 | lr: 9.94e-05 | steps/s: 1.01 | ETA: 2:28:32 | max_mem: 15644MB
+[2026-12-14 00:27:32] step: 0000980/10000 | act_loss: 0.0807 | und_loss: 0.0000 | lr: 9.94e-05 | steps/s: 1.01 | ETA: 2:28:09 | max_mem: 15644MB
+[2026-12-14 00:27:51] step: 0001000/10000 | act_loss: 0.0948 | und_loss: 0.0000 | lr: 9.93e-05 | steps/s: 1.02 | ETA: 2:27:46 | max_mem: 15644MB
+[2026-12-14 00:27:51] ###########| elapsed_time: 0:16:25| num_und: 0| num_gen: 19
+[2026-12-14 00:28:11] step: 0001020/10000 | act_loss: 0.1013 | und_loss: 0.0000 | lr: 9.93e-05 | steps/s: 1.02 | ETA: 2:27:23 | max_mem: 15644MB
+[2026-12-14 00:28:30] step: 0001040/10000 | act_loss: 0.0901 | und_loss: 0.0000 | lr: 9.92e-05 | steps/s: 1.02 | ETA: 2:27:01 | max_mem: 15644MB
+[2026-12-14 00:28:49] step: 0001060/10000 | act_loss: 0.0919 | und_loss: 0.0000 | lr: 9.91e-05 | steps/s: 1.02 | ETA: 2:26:39 | max_mem: 15644MB
+[2026-12-14 00:29:09] step: 0001080/10000 | act_loss: 0.0893 | und_loss: 0.0000 | lr: 9.91e-05 | steps/s: 1.02 | ETA: 2:26:17 | max_mem: 15644MB
+[2026-12-14 00:29:28] step: 0001100/10000 | act_loss: 0.0821 | und_loss: 0.0000 | lr: 9.90e-05 | steps/s: 1.02 | ETA: 2:25:56 | max_mem: 15644MB
+[2026-12-14 00:29:48] step: 0001120/10000 | act_loss: 0.0859 | und_loss: 0.0000 | lr: 9.90e-05 | steps/s: 1.02 | ETA: 2:25:34 | max_mem: 15644MB
+[2026-12-14 00:30:07] step: 0001140/10000 | act_loss: 0.0892 | und_loss: 0.0000 | lr: 9.89e-05 | steps/s: 1.02 | ETA: 2:25:11 | max_mem: 15644MB
+[2026-12-14 00:30:26] step: 0001160/10000 | act_loss: 0.0960 | und_loss: 0.0000 | lr: 9.88e-05 | steps/s: 1.02 | ETA: 2:24:48 | max_mem: 15644MB
+[2026-12-14 00:30:46] step: 0001180/10000 | act_loss: 0.0804 | und_loss: 0.0000 | lr: 9.87e-05 | steps/s: 1.02 | ETA: 2:24:29 | max_mem: 15644MB
+[2026-12-14 00:31:06] step: 0001200/10000 | act_loss: 0.0722 | und_loss: 0.0000 | lr: 9.87e-05 | steps/s: 1.02 | ETA: 2:24:08 | max_mem: 15644MB
+[2026-12-14 00:31:06] ###########| elapsed_time: 0:19:39| num_und: 0| num_gen: 18
+[2026-12-14 00:31:25] step: 0001220/10000 | act_loss: 0.0833 | und_loss: 0.0000 | lr: 9.86e-05 | steps/s: 1.02 | ETA: 2:23:49 | max_mem: 15644MB
+[2026-12-14 00:31:45] step: 0001240/10000 | act_loss: 0.0863 | und_loss: 0.0000 | lr: 9.85e-05 | steps/s: 1.02 | ETA: 2:23:28 | max_mem: 15644MB
+[2026-12-14 00:32:04] step: 0001260/10000 | act_loss: 0.0722 | und_loss: 0.0000 | lr: 9.84e-05 | steps/s: 1.02 | ETA: 2:23:05 | max_mem: 15644MB
+[2026-12-14 00:32:24] step: 0001280/10000 | act_loss: 0.0852 | und_loss: 0.0000 | lr: 9.83e-05 | steps/s: 1.02 | ETA: 2:22:46 | max_mem: 15644MB
+[2026-12-14 00:32:43] step: 0001300/10000 | act_loss: 0.0924 | und_loss: 0.0000 | lr: 9.83e-05 | steps/s: 1.02 | ETA: 2:22:22 | max_mem: 15644MB
+[2026-12-14 00:33:02] step: 0001320/10000 | act_loss: 0.0859 | und_loss: 0.0000 | lr: 9.82e-05 | steps/s: 1.02 | ETA: 2:22:00 | max_mem: 15644MB
+[2026-12-14 00:33:21] step: 0001340/10000 | act_loss: 0.0806 | und_loss: 0.0000 | lr: 9.81e-05 | steps/s: 1.02 | ETA: 2:21:40 | max_mem: 15644MB
+[2026-12-14 00:33:41] step: 0001360/10000 | act_loss: 0.0737 | und_loss: 0.0000 | lr: 9.80e-05 | steps/s: 1.02 | ETA: 2:21:18 | max_mem: 15644MB
+[2026-12-14 00:34:00] step: 0001380/10000 | act_loss: 0.0689 | und_loss: 0.0000 | lr: 9.79e-05 | steps/s: 1.02 | ETA: 2:20:58 | max_mem: 15644MB
+[2026-12-14 00:34:20] step: 0001400/10000 | act_loss: 0.0738 | und_loss: 0.0000 | lr: 9.78e-05 | steps/s: 1.02 | ETA: 2:20:37 | max_mem: 15644MB
+[2026-12-14 00:34:20] ###########| elapsed_time: 0:22:53| num_und: 0| num_gen: 19
+[2026-12-14 00:34:39] step: 0001420/10000 | act_loss: 0.0804 | und_loss: 0.0000 | lr: 9.77e-05 | steps/s: 1.02 | ETA: 2:20:15 | max_mem: 15644MB
+[2026-12-14 00:34:58] step: 0001440/10000 | act_loss: 0.0705 | und_loss: 0.0000 | lr: 9.76e-05 | steps/s: 1.02 | ETA: 2:19:55 | max_mem: 15644MB
+[2026-12-14 00:35:18] step: 0001460/10000 | act_loss: 0.0774 | und_loss: 0.0000 | lr: 9.75e-05 | steps/s: 1.02 | ETA: 2:19:33 | max_mem: 15644MB
+[2026-12-14 00:35:37] step: 0001480/10000 | act_loss: 0.0694 | und_loss: 0.0000 | lr: 9.74e-05 | steps/s: 1.02 | ETA: 2:19:12 | max_mem: 15644MB
+[2026-12-14 00:35:57] step: 0001500/10000 | act_loss: 0.0855 | und_loss: 0.0000 | lr: 9.73e-05 | steps/s: 1.02 | ETA: 2:18:53 | max_mem: 15644MB
+[2026-12-14 00:36:16] step: 0001520/10000 | act_loss: 0.0815 | und_loss: 0.0000 | lr: 9.72e-05 | steps/s: 1.02 | ETA: 2:18:32 | max_mem: 15644MB
+[2026-12-14 00:36:35] step: 0001540/10000 | act_loss: 0.0771 | und_loss: 0.0000 | lr: 9.71e-05 | steps/s: 1.02 | ETA: 2:18:11 | max_mem: 15644MB
+[2026-12-14 00:36:55] step: 0001560/10000 | act_loss: 0.0859 | und_loss: 0.0000 | lr: 9.70e-05 | steps/s: 1.02 | ETA: 2:17:51 | max_mem: 15644MB
+[2026-12-14 00:37:14] step: 0001580/10000 | act_loss: 0.0692 | und_loss: 0.0000 | lr: 9.68e-05 | steps/s: 1.02 | ETA: 2:17:30 | max_mem: 15644MB
+[2026-12-14 00:37:34] step: 0001600/10000 | act_loss: 0.0707 | und_loss: 0.0000 | lr: 9.67e-05 | steps/s: 1.02 | ETA: 2:17:10 | max_mem: 15644MB
+[2026-12-14 00:37:34] ###########| elapsed_time: 0:26:07| num_und: 0| num_gen: 20
+[2026-12-14 00:37:53] step: 0001620/10000 | act_loss: 0.0749 | und_loss: 0.0000 | lr: 9.66e-05 | steps/s: 1.02 | ETA: 2:16:49 | max_mem: 15644MB
+[2026-12-14 00:38:12] step: 0001640/10000 | act_loss: 0.0842 | und_loss: 0.0000 | lr: 9.65e-05 | steps/s: 1.02 | ETA: 2:16:28 | max_mem: 15644MB
+[2026-12-14 00:38:32] step: 0001660/10000 | act_loss: 0.0677 | und_loss: 0.0000 | lr: 9.64e-05 | steps/s: 1.02 | ETA: 2:16:09 | max_mem: 15644MB
+[2026-12-14 00:38:52] step: 0001680/10000 | act_loss: 0.0775 | und_loss: 0.0000 | lr: 9.62e-05 | steps/s: 1.02 | ETA: 2:15:49 | max_mem: 15644MB
+[2026-12-14 00:39:11] step: 0001700/10000 | act_loss: 0.0712 | und_loss: 0.0000 | lr: 9.61e-05 | steps/s: 1.02 | ETA: 2:15:29 | max_mem: 15644MB
+[2026-12-14 00:39:30] step: 0001720/10000 | act_loss: 0.0935 | und_loss: 0.0000 | lr: 9.60e-05 | steps/s: 1.02 | ETA: 2:15:07 | max_mem: 15644MB
+[2026-12-14 00:39:50] step: 0001740/10000 | act_loss: 0.0801 | und_loss: 0.0000 | lr: 9.59e-05 | steps/s: 1.02 | ETA: 2:14:47 | max_mem: 15644MB
+[2026-12-14 00:40:09] step: 0001760/10000 | act_loss: 0.0754 | und_loss: 0.0000 | lr: 9.57e-05 | steps/s: 1.02 | ETA: 2:14:27 | max_mem: 15644MB
+[2026-12-14 00:40:29] step: 0001780/10000 | act_loss: 0.0623 | und_loss: 0.0000 | lr: 9.56e-05 | steps/s: 1.02 | ETA: 2:14:08 | max_mem: 15644MB
+[2026-12-14 00:40:49] step: 0001800/10000 | act_loss: 0.0664 | und_loss: 0.0000 | lr: 9.54e-05 | steps/s: 1.02 | ETA: 2:13:48 | max_mem: 15644MB
+[2026-12-14 00:40:49] ###########| elapsed_time: 0:29:22| num_und: 0| num_gen: 19
+[2026-12-14 00:41:08] step: 0001820/10000 | act_loss: 0.0706 | und_loss: 0.0000 | lr: 9.53e-05 | steps/s: 1.02 | ETA: 2:13:29 | max_mem: 15644MB
+[2026-12-14 00:41:28] step: 0001840/10000 | act_loss: 0.0870 | und_loss: 0.0000 | lr: 9.52e-05 | steps/s: 1.02 | ETA: 2:13:08 | max_mem: 15644MB
+[2026-12-14 00:41:47] step: 0001860/10000 | act_loss: 0.0697 | und_loss: 0.0000 | lr: 9.50e-05 | steps/s: 1.02 | ETA: 2:12:48 | max_mem: 15644MB
+[2026-12-14 00:42:06] step: 0001880/10000 | act_loss: 0.0679 | und_loss: 0.0000 | lr: 9.49e-05 | steps/s: 1.02 | ETA: 2:12:28 | max_mem: 15644MB
+[2026-12-14 00:42:26] step: 0001900/10000 | act_loss: 0.0681 | und_loss: 0.0000 | lr: 9.47e-05 | steps/s: 1.02 | ETA: 2:12:07 | max_mem: 15644MB
+[2026-12-14 00:42:45] step: 0001920/10000 | act_loss: 0.0779 | und_loss: 0.0000 | lr: 9.46e-05 | steps/s: 1.02 | ETA: 2:11:47 | max_mem: 15644MB
+[2026-12-14 00:43:05] step: 0001940/10000 | act_loss: 0.0628 | und_loss: 0.0000 | lr: 9.44e-05 | steps/s: 1.02 | ETA: 2:11:27 | max_mem: 15644MB
+[2026-12-14 00:43:24] step: 0001960/10000 | act_loss: 0.0764 | und_loss: 0.0000 | lr: 9.43e-05 | steps/s: 1.02 | ETA: 2:11:06 | max_mem: 15644MB
+[2026-12-14 00:43:43] step: 0001980/10000 | act_loss: 0.0635 | und_loss: 0.0000 | lr: 9.41e-05 | steps/s: 1.02 | ETA: 2:10:47 | max_mem: 15644MB
+[2026-12-14 00:44:03] step: 0002000/10000 | act_loss: 0.0694 | und_loss: 0.0000 | lr: 9.40e-05 | steps/s: 1.02 | ETA: 2:10:26 | max_mem: 15644MB
+[2026-12-14 00:44:03] ###########| elapsed_time: 0:32:36| num_und: 0| num_gen: 20
+[2026-12-14 00:44:22] step: 0002020/10000 | act_loss: 0.0730 | und_loss: 0.0000 | lr: 9.38e-05 | steps/s: 1.02 | ETA: 2:10:06 | max_mem: 15644MB
+[2026-12-14 00:44:42] step: 0002040/10000 | act_loss: 0.0590 | und_loss: 0.0000 | lr: 9.37e-05 | steps/s: 1.02 | ETA: 2:09:46 | max_mem: 15644MB
+[2026-12-14 00:45:01] step: 0002060/10000 | act_loss: 0.0720 | und_loss: 0.0000 | lr: 9.35e-05 | steps/s: 1.02 | ETA: 2:09:26 | max_mem: 15644MB
+[2026-12-14 00:45:21] step: 0002080/10000 | act_loss: 0.0704 | und_loss: 0.0000 | lr: 9.33e-05 | steps/s: 1.02 | ETA: 2:09:06 | max_mem: 15644MB
+[2026-12-14 00:45:40] step: 0002100/10000 | act_loss: 0.0664 | und_loss: 0.0000 | lr: 9.32e-05 | steps/s: 1.02 | ETA: 2:08:46 | max_mem: 15644MB
+[2026-12-14 00:45:59] step: 0002120/10000 | act_loss: 0.0678 | und_loss: 0.0000 | lr: 9.30e-05 | steps/s: 1.02 | ETA: 2:08:26 | max_mem: 15644MB
+[2026-12-14 00:46:19] step: 0002140/10000 | act_loss: 0.0700 | und_loss: 0.0000 | lr: 9.28e-05 | steps/s: 1.02 | ETA: 2:08:07 | max_mem: 15644MB
+[2026-12-14 00:46:39] step: 0002160/10000 | act_loss: 0.0692 | und_loss: 0.0000 | lr: 9.27e-05 | steps/s: 1.02 | ETA: 2:07:47 | max_mem: 15644MB
+[2026-12-14 00:46:58] step: 0002180/10000 | act_loss: 0.0719 | und_loss: 0.0000 | lr: 9.25e-05 | steps/s: 1.02 | ETA: 2:07:27 | max_mem: 15644MB
+[2026-12-14 00:47:18] step: 0002200/10000 | act_loss: 0.0651 | und_loss: 0.0000 | lr: 9.23e-05 | steps/s: 1.02 | ETA: 2:07:08 | max_mem: 15644MB
+[2026-12-14 00:47:18] ###########| elapsed_time: 0:35:51| num_und: 0| num_gen: 18
+[2026-12-14 00:47:38] step: 0002220/10000 | act_loss: 0.0598 | und_loss: 0.0000 | lr: 9.21e-05 | steps/s: 1.02 | ETA: 2:06:50 | max_mem: 15644MB
+[2026-12-14 00:47:57] step: 0002240/10000 | act_loss: 0.0632 | und_loss: 0.0000 | lr: 9.19e-05 | steps/s: 1.02 | ETA: 2:06:29 | max_mem: 15644MB
+[2026-12-14 00:48:17] step: 0002260/10000 | act_loss: 0.0710 | und_loss: 0.0000 | lr: 9.18e-05 | steps/s: 1.02 | ETA: 2:06:10 | max_mem: 15644MB
+[2026-12-14 00:48:36] step: 0002280/10000 | act_loss: 0.0563 | und_loss: 0.0000 | lr: 9.16e-05 | steps/s: 1.02 | ETA: 2:05:50 | max_mem: 15644MB
+[2026-12-14 00:48:56] step: 0002300/10000 | act_loss: 0.0660 | und_loss: 0.0000 | lr: 9.14e-05 | steps/s: 1.02 | ETA: 2:05:31 | max_mem: 15644MB
+[2026-12-14 00:49:15] step: 0002320/10000 | act_loss: 0.0558 | und_loss: 0.0000 | lr: 9.12e-05 | steps/s: 1.02 | ETA: 2:05:10 | max_mem: 15644MB
+[2026-12-14 00:49:34] step: 0002340/10000 | act_loss: 0.0600 | und_loss: 0.0000 | lr: 9.10e-05 | steps/s: 1.02 | ETA: 2:04:50 | max_mem: 15644MB
+[2026-12-14 00:49:53] step: 0002360/10000 | act_loss: 0.0548 | und_loss: 0.0000 | lr: 9.08e-05 | steps/s: 1.02 | ETA: 2:04:29 | max_mem: 15644MB
+[2026-12-14 00:50:13] step: 0002380/10000 | act_loss: 0.0675 | und_loss: 0.0000 | lr: 9.06e-05 | steps/s: 1.02 | ETA: 2:04:09 | max_mem: 15644MB
+[2026-12-14 00:50:32] step: 0002400/10000 | act_loss: 0.0604 | und_loss: 0.0000 | lr: 9.05e-05 | steps/s: 1.02 | ETA: 2:03:50 | max_mem: 15644MB
+[2026-12-14 00:50:32] ###########| elapsed_time: 0:39:06| num_und: 0| num_gen: 19
+[2026-12-14 00:50:52] step: 0002420/10000 | act_loss: 0.0561 | und_loss: 0.0000 | lr: 9.03e-05 | steps/s: 1.02 | ETA: 2:03:29 | max_mem: 15644MB
+[2026-12-14 00:51:11] step: 0002440/10000 | act_loss: 0.0613 | und_loss: 0.0000 | lr: 9.01e-05 | steps/s: 1.02 | ETA: 2:03:10 | max_mem: 15644MB
+[2026-12-14 00:51:31] step: 0002460/10000 | act_loss: 0.0631 | und_loss: 0.0000 | lr: 8.99e-05 | steps/s: 1.02 | ETA: 2:02:50 | max_mem: 15644MB
+[2026-12-14 00:51:50] step: 0002480/10000 | act_loss: 0.0608 | und_loss: 0.0000 | lr: 8.97e-05 | steps/s: 1.02 | ETA: 2:02:29 | max_mem: 15644MB
+[2026-12-14 00:52:09] step: 0002500/10000 | act_loss: 0.0622 | und_loss: 0.0000 | lr: 8.95e-05 | steps/s: 1.02 | ETA: 2:02:10 | max_mem: 15644MB
+[2026-12-14 00:52:29] step: 0002520/10000 | act_loss: 0.0608 | und_loss: 0.0000 | lr: 8.93e-05 | steps/s: 1.02 | ETA: 2:01:50 | max_mem: 15644MB
+[2026-12-14 00:52:48] step: 0002540/10000 | act_loss: 0.0689 | und_loss: 0.0000 | lr: 8.90e-05 | steps/s: 1.02 | ETA: 2:01:30 | max_mem: 15644MB
+[2026-12-14 00:53:08] step: 0002560/10000 | act_loss: 0.0670 | und_loss: 0.0000 | lr: 8.88e-05 | steps/s: 1.02 | ETA: 2:01:11 | max_mem: 15644MB
+[2026-12-14 00:53:28] step: 0002580/10000 | act_loss: 0.0574 | und_loss: 0.0000 | lr: 8.86e-05 | steps/s: 1.02 | ETA: 2:00:52 | max_mem: 15644MB
+[2026-12-14 00:53:47] step: 0002600/10000 | act_loss: 0.0494 | und_loss: 0.0000 | lr: 8.84e-05 | steps/s: 1.02 | ETA: 2:00:31 | max_mem: 15644MB
+[2026-12-14 00:53:47] ###########| elapsed_time: 0:42:20| num_und: 0| num_gen: 20
+[2026-12-14 00:54:06] step: 0002620/10000 | act_loss: 0.0610 | und_loss: 0.0000 | lr: 8.82e-05 | steps/s: 1.02 | ETA: 2:00:11 | max_mem: 15644MB
+[2026-12-14 00:54:26] step: 0002640/10000 | act_loss: 0.0570 | und_loss: 0.0000 | lr: 8.80e-05 | steps/s: 1.02 | ETA: 1:59:52 | max_mem: 15644MB
+[2026-12-14 00:54:46] step: 0002660/10000 | act_loss: 0.0606 | und_loss: 0.0000 | lr: 8.78e-05 | steps/s: 1.02 | ETA: 1:59:33 | max_mem: 15644MB
+[2026-12-14 00:55:05] step: 0002680/10000 | act_loss: 0.0672 | und_loss: 0.0000 | lr: 8.76e-05 | steps/s: 1.02 | ETA: 1:59:14 | max_mem: 15644MB
+[2026-12-14 00:55:25] step: 0002700/10000 | act_loss: 0.0666 | und_loss: 0.0000 | lr: 8.73e-05 | steps/s: 1.02 | ETA: 1:58:54 | max_mem: 15644MB
+[2026-12-14 00:55:44] step: 0002720/10000 | act_loss: 0.0618 | und_loss: 0.0000 | lr: 8.71e-05 | steps/s: 1.02 | ETA: 1:58:34 | max_mem: 15644MB
+[2026-12-14 00:56:04] step: 0002740/10000 | act_loss: 0.0620 | und_loss: 0.0000 | lr: 8.69e-05 | steps/s: 1.02 | ETA: 1:58:14 | max_mem: 15644MB
+[2026-12-14 00:56:23] step: 0002760/10000 | act_loss: 0.0555 | und_loss: 0.0000 | lr: 8.67e-05 | steps/s: 1.02 | ETA: 1:57:54 | max_mem: 15644MB
+[2026-12-14 00:56:43] step: 0002780/10000 | act_loss: 0.0469 | und_loss: 0.0000 | lr: 8.65e-05 | steps/s: 1.02 | ETA: 1:57:35 | max_mem: 15644MB
+[2026-12-14 00:57:02] step: 0002800/10000 | act_loss: 0.0539 | und_loss: 0.0000 | lr: 8.62e-05 | steps/s: 1.02 | ETA: 1:57:15 | max_mem: 15644MB
+[2026-12-14 00:57:02] ###########| elapsed_time: 0:45:36| num_und: 0| num_gen: 21
+[2026-12-14 00:57:22] step: 0002820/10000 | act_loss: 0.0632 | und_loss: 0.0000 | lr: 8.60e-05 | steps/s: 1.02 | ETA: 1:56:55 | max_mem: 15644MB
+[2026-12-14 00:57:41] step: 0002840/10000 | act_loss: 0.0538 | und_loss: 0.0000 | lr: 8.58e-05 | steps/s: 1.02 | ETA: 1:56:36 | max_mem: 15644MB
+[2026-12-14 00:58:01] step: 0002860/10000 | act_loss: 0.0554 | und_loss: 0.0000 | lr: 8.55e-05 | steps/s: 1.02 | ETA: 1:56:16 | max_mem: 15644MB
+[2026-12-14 00:58:20] step: 0002880/10000 | act_loss: 0.0579 | und_loss: 0.0000 | lr: 8.53e-05 | steps/s: 1.02 | ETA: 1:55:56 | max_mem: 15644MB
+[2026-12-14 00:58:39] step: 0002900/10000 | act_loss: 0.0604 | und_loss: 0.0000 | lr: 8.51e-05 | steps/s: 1.02 | ETA: 1:55:36 | max_mem: 15644MB
+[2026-12-14 00:58:59] step: 0002920/10000 | act_loss: 0.0595 | und_loss: 0.0000 | lr: 8.48e-05 | steps/s: 1.02 | ETA: 1:55:16 | max_mem: 15644MB
+[2026-12-14 00:59:18] step: 0002940/10000 | act_loss: 0.0546 | und_loss: 0.0000 | lr: 8.46e-05 | steps/s: 1.02 | ETA: 1:54:56 | max_mem: 15644MB
+[2026-12-14 00:59:38] step: 0002960/10000 | act_loss: 0.0619 | und_loss: 0.0000 | lr: 8.44e-05 | steps/s: 1.02 | ETA: 1:54:37 | max_mem: 15644MB
+[2026-12-14 00:59:57] step: 0002980/10000 | act_loss: 0.0606 | und_loss: 0.0000 | lr: 8.41e-05 | steps/s: 1.02 | ETA: 1:54:17 | max_mem: 15644MB
+[2026-12-14 01:00:16] step: 0003000/10000 | act_loss: 0.0602 | und_loss: 0.0000 | lr: 8.39e-05 | steps/s: 1.02 | ETA: 1:53:57 | max_mem: 15644MB
+[2026-12-14 01:00:16] ###########| elapsed_time: 0:48:50| num_und: 0| num_gen: 19
+[2026-12-14 01:00:36] step: 0003020/10000 | act_loss: 0.0633 | und_loss: 0.0000 | lr: 8.36e-05 | steps/s: 1.02 | ETA: 1:53:37 | max_mem: 15644MB
+[2026-12-14 01:00:55] step: 0003040/10000 | act_loss: 0.0620 | und_loss: 0.0000 | lr: 8.34e-05 | steps/s: 1.02 | ETA: 1:53:17 | max_mem: 15644MB
+[2026-12-14 01:01:14] step: 0003060/10000 | act_loss: 0.0501 | und_loss: 0.0000 | lr: 8.31e-05 | steps/s: 1.02 | ETA: 1:52:57 | max_mem: 15644MB
+[2026-12-14 01:01:34] step: 0003080/10000 | act_loss: 0.0562 | und_loss: 0.0000 | lr: 8.29e-05 | steps/s: 1.02 | ETA: 1:52:37 | max_mem: 15644MB
+[2026-12-14 01:01:53] step: 0003100/10000 | act_loss: 0.0450 | und_loss: 0.0000 | lr: 8.26e-05 | steps/s: 1.02 | ETA: 1:52:17 | max_mem: 15644MB
+[2026-12-14 01:02:13] step: 0003120/10000 | act_loss: 0.0493 | und_loss: 0.0000 | lr: 8.24e-05 | steps/s: 1.02 | ETA: 1:51:57 | max_mem: 15644MB
+[2026-12-14 01:02:32] step: 0003140/10000 | act_loss: 0.0527 | und_loss: 0.0000 | lr: 8.21e-05 | steps/s: 1.02 | ETA: 1:51:38 | max_mem: 15644MB
+[2026-12-14 01:02:52] step: 0003160/10000 | act_loss: 0.0616 | und_loss: 0.0000 | lr: 8.19e-05 | steps/s: 1.02 | ETA: 1:51:19 | max_mem: 15644MB
+[2026-12-14 01:03:11] step: 0003180/10000 | act_loss: 0.0426 | und_loss: 0.0000 | lr: 8.16e-05 | steps/s: 1.02 | ETA: 1:50:59 | max_mem: 15644MB
+[2026-12-14 01:03:31] step: 0003200/10000 | act_loss: 0.0482 | und_loss: 0.0000 | lr: 8.14e-05 | steps/s: 1.02 | ETA: 1:50:39 | max_mem: 15644MB
+[2026-12-14 01:03:31] ###########| elapsed_time: 0:52:04| num_und: 0| num_gen: 20
+[2026-12-14 01:03:50] step: 0003220/10000 | act_loss: 0.0582 | und_loss: 0.0000 | lr: 8.11e-05 | steps/s: 1.02 | ETA: 1:50:19 | max_mem: 15644MB
+[2026-12-14 01:04:10] step: 0003240/10000 | act_loss: 0.0707 | und_loss: 0.0000 | lr: 8.08e-05 | steps/s: 1.02 | ETA: 1:50:00 | max_mem: 15644MB
+[2026-12-14 01:04:29] step: 0003260/10000 | act_loss: 0.0554 | und_loss: 0.0000 | lr: 8.06e-05 | steps/s: 1.02 | ETA: 1:49:40 | max_mem: 15644MB
+[2026-12-14 01:04:48] step: 0003280/10000 | act_loss: 0.0518 | und_loss: 0.0000 | lr: 8.03e-05 | steps/s: 1.02 | ETA: 1:49:20 | max_mem: 15644MB
+[2026-12-14 01:05:08] step: 0003300/10000 | act_loss: 0.0585 | und_loss: 0.0000 | lr: 8.01e-05 | steps/s: 1.02 | ETA: 1:49:01 | max_mem: 15644MB
+[2026-12-14 01:05:27] step: 0003320/10000 | act_loss: 0.0541 | und_loss: 0.0000 | lr: 7.98e-05 | steps/s: 1.02 | ETA: 1:48:41 | max_mem: 15644MB
+[2026-12-14 01:05:47] step: 0003340/10000 | act_loss: 0.0515 | und_loss: 0.0000 | lr: 7.95e-05 | steps/s: 1.02 | ETA: 1:48:22 | max_mem: 15644MB
+[2026-12-14 01:06:06] step: 0003360/10000 | act_loss: 0.0549 | und_loss: 0.0000 | lr: 7.93e-05 | steps/s: 1.02 | ETA: 1:48:02 | max_mem: 15644MB
+[2026-12-14 01:06:26] step: 0003380/10000 | act_loss: 0.0543 | und_loss: 0.0000 | lr: 7.90e-05 | steps/s: 1.02 | ETA: 1:47:42 | max_mem: 15644MB
+[2026-12-14 01:06:45] step: 0003400/10000 | act_loss: 0.0469 | und_loss: 0.0000 | lr: 7.87e-05 | steps/s: 1.02 | ETA: 1:47:22 | max_mem: 15644MB
+[2026-12-14 01:06:45] ###########| elapsed_time: 0:55:18| num_und: 0| num_gen: 20
+[2026-12-14 01:07:04] step: 0003420/10000 | act_loss: 0.0563 | und_loss: 0.0000 | lr: 7.85e-05 | steps/s: 1.02 | ETA: 1:47:02 | max_mem: 15644MB
+[2026-12-14 01:07:24] step: 0003440/10000 | act_loss: 0.0488 | und_loss: 0.0000 | lr: 7.82e-05 | steps/s: 1.02 | ETA: 1:46:42 | max_mem: 15644MB
+[2026-12-14 01:07:43] step: 0003460/10000 | act_loss: 0.0569 | und_loss: 0.0000 | lr: 7.79e-05 | steps/s: 1.02 | ETA: 1:46:23 | max_mem: 15644MB
+[2026-12-14 01:08:03] step: 0003480/10000 | act_loss: 0.0585 | und_loss: 0.0000 | lr: 7.76e-05 | steps/s: 1.02 | ETA: 1:46:03 | max_mem: 15644MB
+[2026-12-14 01:08:22] step: 0003500/10000 | act_loss: 0.0544 | und_loss: 0.0000 | lr: 7.74e-05 | steps/s: 1.02 | ETA: 1:45:44 | max_mem: 15644MB
+[2026-12-14 01:08:42] step: 0003520/10000 | act_loss: 0.0529 | und_loss: 0.0000 | lr: 7.71e-05 | steps/s: 1.02 | ETA: 1:45:24 | max_mem: 15644MB
+[2026-12-14 01:09:01] step: 0003540/10000 | act_loss: 0.0499 | und_loss: 0.0000 | lr: 7.68e-05 | steps/s: 1.02 | ETA: 1:45:05 | max_mem: 15644MB
+[2026-12-14 01:09:21] step: 0003560/10000 | act_loss: 0.0494 | und_loss: 0.0000 | lr: 7.65e-05 | steps/s: 1.02 | ETA: 1:44:45 | max_mem: 15644MB
+[2026-12-14 01:09:40] step: 0003580/10000 | act_loss: 0.0490 | und_loss: 0.0000 | lr: 7.62e-05 | steps/s: 1.02 | ETA: 1:44:25 | max_mem: 15644MB
+[2026-12-14 01:10:00] step: 0003600/10000 | act_loss: 0.0452 | und_loss: 0.0000 | lr: 7.60e-05 | steps/s: 1.02 | ETA: 1:44:06 | max_mem: 15644MB
+[2026-12-14 01:10:00] ###########| elapsed_time: 0:58:33| num_und: 0| num_gen: 18
+[2026-12-14 01:10:19] step: 0003620/10000 | act_loss: 0.0447 | und_loss: 0.0000 | lr: 7.57e-05 | steps/s: 1.02 | ETA: 1:43:46 | max_mem: 15644MB
+[2026-12-14 01:10:38] step: 0003640/10000 | act_loss: 0.0475 | und_loss: 0.0000 | lr: 7.54e-05 | steps/s: 1.02 | ETA: 1:43:26 | max_mem: 15644MB
+[2026-12-14 01:10:58] step: 0003660/10000 | act_loss: 0.0516 | und_loss: 0.0000 | lr: 7.51e-05 | steps/s: 1.02 | ETA: 1:43:07 | max_mem: 15644MB
+[2026-12-14 01:11:17] step: 0003680/10000 | act_loss: 0.0511 | und_loss: 0.0000 | lr: 7.48e-05 | steps/s: 1.02 | ETA: 1:42:47 | max_mem: 15644MB
+[2026-12-14 01:11:37] step: 0003700/10000 | act_loss: 0.0455 | und_loss: 0.0000 | lr: 7.45e-05 | steps/s: 1.02 | ETA: 1:42:27 | max_mem: 15644MB
+[2026-12-14 01:11:56] step: 0003720/10000 | act_loss: 0.0484 | und_loss: 0.0000 | lr: 7.42e-05 | steps/s: 1.02 | ETA: 1:42:07 | max_mem: 15644MB
+[2026-12-14 01:12:15] step: 0003740/10000 | act_loss: 0.0480 | und_loss: 0.0000 | lr: 7.40e-05 | steps/s: 1.02 | ETA: 1:41:47 | max_mem: 15644MB
+[2026-12-14 01:12:35] step: 0003760/10000 | act_loss: 0.0439 | und_loss: 0.0000 | lr: 7.37e-05 | steps/s: 1.02 | ETA: 1:41:28 | max_mem: 15644MB
+[2026-12-14 01:12:54] step: 0003780/10000 | act_loss: 0.0428 | und_loss: 0.0000 | lr: 7.34e-05 | steps/s: 1.03 | ETA: 1:41:07 | max_mem: 15644MB
+[2026-12-14 01:13:13] step: 0003800/10000 | act_loss: 0.0517 | und_loss: 0.0000 | lr: 7.31e-05 | steps/s: 1.03 | ETA: 1:40:47 | max_mem: 15644MB
+[2026-12-14 01:13:13] ###########| elapsed_time: 1:01:46| num_und: 0| num_gen: 21
+[2026-12-14 01:13:32] step: 0003820/10000 | act_loss: 0.0458 | und_loss: 0.0000 | lr: 7.28e-05 | steps/s: 1.03 | ETA: 1:40:28 | max_mem: 15644MB
+[2026-12-14 01:13:52] step: 0003840/10000 | act_loss: 0.0449 | und_loss: 0.0000 | lr: 7.25e-05 | steps/s: 1.03 | ETA: 1:40:08 | max_mem: 15644MB
+[2026-12-14 01:14:11] step: 0003860/10000 | act_loss: 0.0500 | und_loss: 0.0000 | lr: 7.22e-05 | steps/s: 1.03 | ETA: 1:39:49 | max_mem: 15644MB
+[2026-12-14 01:14:31] step: 0003880/10000 | act_loss: 0.0468 | und_loss: 0.0000 | lr: 7.19e-05 | steps/s: 1.03 | ETA: 1:39:29 | max_mem: 15644MB
+[2026-12-14 01:14:51] step: 0003900/10000 | act_loss: 0.0436 | und_loss: 0.0000 | lr: 7.16e-05 | steps/s: 1.03 | ETA: 1:39:10 | max_mem: 15644MB
+[2026-12-14 01:15:10] step: 0003920/10000 | act_loss: 0.0519 | und_loss: 0.0000 | lr: 7.13e-05 | steps/s: 1.03 | ETA: 1:38:50 | max_mem: 15644MB
+[2026-12-14 01:15:29] step: 0003940/10000 | act_loss: 0.0477 | und_loss: 0.0000 | lr: 7.10e-05 | steps/s: 1.03 | ETA: 1:38:30 | max_mem: 15644MB
+[2026-12-14 01:15:49] step: 0003960/10000 | act_loss: 0.0475 | und_loss: 0.0000 | lr: 7.07e-05 | steps/s: 1.03 | ETA: 1:38:11 | max_mem: 15644MB
+[2026-12-14 01:16:08] step: 0003980/10000 | act_loss: 0.0517 | und_loss: 0.0000 | lr: 7.04e-05 | steps/s: 1.03 | ETA: 1:37:51 | max_mem: 15644MB
+[2026-12-14 01:16:28] step: 0004000/10000 | act_loss: 0.0493 | und_loss: 0.0000 | lr: 7.01e-05 | steps/s: 1.03 | ETA: 1:37:32 | max_mem: 15644MB
+[2026-12-14 01:16:28] ###########| elapsed_time: 1:05:01| num_und: 0| num_gen: 18
+[2026-12-14 01:16:47] step: 0004020/10000 | act_loss: 0.0461 | und_loss: 0.0000 | lr: 6.98e-05 | steps/s: 1.03 | ETA: 1:37:12 | max_mem: 15644MB
+[2026-12-14 01:17:06] step: 0004040/10000 | act_loss: 0.0420 | und_loss: 0.0000 | lr: 6.95e-05 | steps/s: 1.03 | ETA: 1:36:52 | max_mem: 15644MB
+[2026-12-14 01:17:26] step: 0004060/10000 | act_loss: 0.0516 | und_loss: 0.0000 | lr: 6.92e-05 | steps/s: 1.03 | ETA: 1:36:33 | max_mem: 15644MB
+[2026-12-14 01:17:45] step: 0004080/10000 | act_loss: 0.0435 | und_loss: 0.0000 | lr: 6.89e-05 | steps/s: 1.03 | ETA: 1:36:13 | max_mem: 15644MB
+[2026-12-14 01:18:05] step: 0004100/10000 | act_loss: 0.0561 | und_loss: 0.0000 | lr: 6.86e-05 | steps/s: 1.03 | ETA: 1:35:54 | max_mem: 15644MB
+[2026-12-14 01:18:24] step: 0004120/10000 | act_loss: 0.0381 | und_loss: 0.0000 | lr: 6.83e-05 | steps/s: 1.03 | ETA: 1:35:34 | max_mem: 15644MB
+[2026-12-14 01:18:44] step: 0004140/10000 | act_loss: 0.0438 | und_loss: 0.0000 | lr: 6.80e-05 | steps/s: 1.03 | ETA: 1:35:15 | max_mem: 15644MB
+[2026-12-14 01:19:03] step: 0004160/10000 | act_loss: 0.0476 | und_loss: 0.0000 | lr: 6.77e-05 | steps/s: 1.03 | ETA: 1:34:55 | max_mem: 15644MB
+[2026-12-14 01:19:23] step: 0004180/10000 | act_loss: 0.0448 | und_loss: 0.0000 | lr: 6.73e-05 | steps/s: 1.03 | ETA: 1:34:36 | max_mem: 15644MB
+[2026-12-14 01:19:43] step: 0004200/10000 | act_loss: 0.0464 | und_loss: 0.0000 | lr: 6.70e-05 | steps/s: 1.03 | ETA: 1:34:17 | max_mem: 15644MB
+[2026-12-14 01:19:43] ###########| elapsed_time: 1:08:16| num_und: 0| num_gen: 19
+[2026-12-14 01:20:02] step: 0004220/10000 | act_loss: 0.0498 | und_loss: 0.0000 | lr: 6.67e-05 | steps/s: 1.03 | ETA: 1:33:57 | max_mem: 15644MB
+[2026-12-14 01:20:22] step: 0004240/10000 | act_loss: 0.0418 | und_loss: 0.0000 | lr: 6.64e-05 | steps/s: 1.03 | ETA: 1:33:38 | max_mem: 15644MB
+[2026-12-14 01:20:41] step: 0004260/10000 | act_loss: 0.0482 | und_loss: 0.0000 | lr: 6.61e-05 | steps/s: 1.03 | ETA: 1:33:18 | max_mem: 15644MB
+[2026-12-14 01:21:01] step: 0004280/10000 | act_loss: 0.0397 | und_loss: 0.0000 | lr: 6.58e-05 | steps/s: 1.03 | ETA: 1:32:59 | max_mem: 15644MB
+[2026-12-14 01:21:20] step: 0004300/10000 | act_loss: 0.0457 | und_loss: 0.0000 | lr: 6.55e-05 | steps/s: 1.03 | ETA: 1:32:39 | max_mem: 15644MB
+[2026-12-14 01:21:40] step: 0004320/10000 | act_loss: 0.0391 | und_loss: 0.0000 | lr: 6.52e-05 | steps/s: 1.03 | ETA: 1:32:19 | max_mem: 15644MB
+[2026-12-14 01:21:59] step: 0004340/10000 | act_loss: 0.0469 | und_loss: 0.0000 | lr: 6.48e-05 | steps/s: 1.03 | ETA: 1:32:00 | max_mem: 15644MB
+[2026-12-14 01:22:19] step: 0004360/10000 | act_loss: 0.0382 | und_loss: 0.0000 | lr: 6.45e-05 | steps/s: 1.03 | ETA: 1:31:40 | max_mem: 15644MB
+[2026-12-14 01:22:38] step: 0004380/10000 | act_loss: 0.0386 | und_loss: 0.0000 | lr: 6.42e-05 | steps/s: 1.03 | ETA: 1:31:21 | max_mem: 15644MB
+[2026-12-14 01:22:58] step: 0004400/10000 | act_loss: 0.0429 | und_loss: 0.0000 | lr: 6.39e-05 | steps/s: 1.03 | ETA: 1:31:02 | max_mem: 15644MB
+[2026-12-14 01:22:58] ###########| elapsed_time: 1:11:31| num_und: 0| num_gen: 19
+[2026-12-14 01:23:17] step: 0004420/10000 | act_loss: 0.0529 | und_loss: 0.0000 | lr: 6.36e-05 | steps/s: 1.03 | ETA: 1:30:42 | max_mem: 15644MB
+[2026-12-14 01:23:37] step: 0004440/10000 | act_loss: 0.0545 | und_loss: 0.0000 | lr: 6.33e-05 | steps/s: 1.03 | ETA: 1:30:23 | max_mem: 15644MB
+[2026-12-14 01:23:56] step: 0004460/10000 | act_loss: 0.0403 | und_loss: 0.0000 | lr: 6.29e-05 | steps/s: 1.03 | ETA: 1:30:03 | max_mem: 15644MB
+[2026-12-14 01:24:16] step: 0004480/10000 | act_loss: 0.0430 | und_loss: 0.0000 | lr: 6.26e-05 | steps/s: 1.03 | ETA: 1:29:44 | max_mem: 15644MB
+[2026-12-14 01:24:35] step: 0004500/10000 | act_loss: 0.0399 | und_loss: 0.0000 | lr: 6.23e-05 | steps/s: 1.03 | ETA: 1:29:24 | max_mem: 15644MB
+[2026-12-14 01:24:55] step: 0004520/10000 | act_loss: 0.0396 | und_loss: 0.0000 | lr: 6.20e-05 | steps/s: 1.03 | ETA: 1:29:04 | max_mem: 15644MB
+[2026-12-14 01:25:14] step: 0004540/10000 | act_loss: 0.0388 | und_loss: 0.0000 | lr: 6.17e-05 | steps/s: 1.03 | ETA: 1:28:45 | max_mem: 15644MB
+[2026-12-14 01:25:34] step: 0004560/10000 | act_loss: 0.0387 | und_loss: 0.0000 | lr: 6.13e-05 | steps/s: 1.03 | ETA: 1:28:25 | max_mem: 15644MB
+[2026-12-14 01:25:53] step: 0004580/10000 | act_loss: 0.0418 | und_loss: 0.0000 | lr: 6.10e-05 | steps/s: 1.03 | ETA: 1:28:06 | max_mem: 15644MB
+[2026-12-14 01:26:13] step: 0004600/10000 | act_loss: 0.0465 | und_loss: 0.0000 | lr: 6.07e-05 | steps/s: 1.03 | ETA: 1:27:46 | max_mem: 15644MB
+[2026-12-14 01:26:13] ###########| elapsed_time: 1:14:46| num_und: 0| num_gen: 18
+[2026-12-14 01:26:32] step: 0004620/10000 | act_loss: 0.0352 | und_loss: 0.0000 | lr: 6.04e-05 | steps/s: 1.03 | ETA: 1:27:27 | max_mem: 15644MB
+[2026-12-14 01:26:51] step: 0004640/10000 | act_loss: 0.0407 | und_loss: 0.0000 | lr: 6.00e-05 | steps/s: 1.03 | ETA: 1:27:07 | max_mem: 15644MB
+[2026-12-14 01:27:11] step: 0004660/10000 | act_loss: 0.0475 | und_loss: 0.0000 | lr: 5.97e-05 | steps/s: 1.03 | ETA: 1:26:47 | max_mem: 15644MB
+[2026-12-14 01:27:30] step: 0004680/10000 | act_loss: 0.0465 | und_loss: 0.0000 | lr: 5.94e-05 | steps/s: 1.03 | ETA: 1:26:28 | max_mem: 15644MB
+[2026-12-14 01:27:50] step: 0004700/10000 | act_loss: 0.0377 | und_loss: 0.0000 | lr: 5.91e-05 | steps/s: 1.03 | ETA: 1:26:08 | max_mem: 15644MB
+[2026-12-14 01:28:09] step: 0004720/10000 | act_loss: 0.0431 | und_loss: 0.0000 | lr: 5.87e-05 | steps/s: 1.03 | ETA: 1:25:49 | max_mem: 15644MB
+[2026-12-14 01:28:28] step: 0004740/10000 | act_loss: 0.0428 | und_loss: 0.0000 | lr: 5.84e-05 | steps/s: 1.03 | ETA: 1:25:29 | max_mem: 15644MB
+[2026-12-14 01:28:48] step: 0004760/10000 | act_loss: 0.0443 | und_loss: 0.0000 | lr: 5.81e-05 | steps/s: 1.03 | ETA: 1:25:09 | max_mem: 15644MB
+[2026-12-14 01:29:07] step: 0004780/10000 | act_loss: 0.0389 | und_loss: 0.0000 | lr: 5.78e-05 | steps/s: 1.03 | ETA: 1:24:50 | max_mem: 15644MB
+[2026-12-14 01:29:27] step: 0004800/10000 | act_loss: 0.0308 | und_loss: 0.0000 | lr: 5.74e-05 | steps/s: 1.03 | ETA: 1:24:30 | max_mem: 15644MB
+[2026-12-14 01:29:27] ###########| elapsed_time: 1:18:00| num_und: 0| num_gen: 19
+[2026-12-14 01:29:46] step: 0004820/10000 | act_loss: 0.0324 | und_loss: 0.0000 | lr: 5.71e-05 | steps/s: 1.03 | ETA: 1:24:10 | max_mem: 15644MB
+[2026-12-14 01:30:05] step: 0004840/10000 | act_loss: 0.0421 | und_loss: 0.0000 | lr: 5.68e-05 | steps/s: 1.03 | ETA: 1:23:51 | max_mem: 15644MB
+[2026-12-14 01:30:25] step: 0004860/10000 | act_loss: 0.0430 | und_loss: 0.0000 | lr: 5.65e-05 | steps/s: 1.03 | ETA: 1:23:31 | max_mem: 15644MB
+[2026-12-14 01:30:44] step: 0004880/10000 | act_loss: 0.0433 | und_loss: 0.0000 | lr: 5.61e-05 | steps/s: 1.03 | ETA: 1:23:11 | max_mem: 15644MB
+[2026-12-14 01:31:03] step: 0004900/10000 | act_loss: 0.0415 | und_loss: 0.0000 | lr: 5.58e-05 | steps/s: 1.03 | ETA: 1:22:52 | max_mem: 15644MB
+[2026-12-14 01:31:23] step: 0004920/10000 | act_loss: 0.0435 | und_loss: 0.0000 | lr: 5.55e-05 | steps/s: 1.03 | ETA: 1:22:32 | max_mem: 15644MB
+[2026-12-14 01:31:42] step: 0004940/10000 | act_loss: 0.0447 | und_loss: 0.0000 | lr: 5.51e-05 | steps/s: 1.03 | ETA: 1:22:12 | max_mem: 15644MB
+[2026-12-14 01:32:02] step: 0004960/10000 | act_loss: 0.0421 | und_loss: 0.0000 | lr: 5.48e-05 | steps/s: 1.03 | ETA: 1:21:53 | max_mem: 15644MB
+[2026-12-14 01:32:21] step: 0004980/10000 | act_loss: 0.0385 | und_loss: 0.0000 | lr: 5.45e-05 | steps/s: 1.03 | ETA: 1:21:33 | max_mem: 15644MB
+[2026-12-14 01:32:40] step: 0005000/10000 | act_loss: 0.0383 | und_loss: 0.0000 | lr: 5.42e-05 | steps/s: 1.03 | ETA: 1:21:14 | max_mem: 15644MB
+[2026-12-14 01:32:40] ###########| elapsed_time: 1:21:14| num_und: 0| num_gen: 20
+[2026-12-14 01:33:00] step: 0005020/10000 | act_loss: 0.0353 | und_loss: 0.0000 | lr: 5.38e-05 | steps/s: 1.03 | ETA: 1:20:54 | max_mem: 15644MB
+[2026-12-14 01:33:19] step: 0005040/10000 | act_loss: 0.0418 | und_loss: 0.0000 | lr: 5.35e-05 | steps/s: 1.03 | ETA: 1:20:35 | max_mem: 15644MB
+[2026-12-14 01:33:39] step: 0005060/10000 | act_loss: 0.0494 | und_loss: 0.0000 | lr: 5.32e-05 | steps/s: 1.03 | ETA: 1:20:15 | max_mem: 15644MB
+[2026-12-14 01:33:58] step: 0005080/10000 | act_loss: 0.0396 | und_loss: 0.0000 | lr: 5.28e-05 | steps/s: 1.03 | ETA: 1:19:56 | max_mem: 15644MB
+[2026-12-14 01:34:18] step: 0005100/10000 | act_loss: 0.0406 | und_loss: 0.0000 | lr: 5.25e-05 | steps/s: 1.03 | ETA: 1:19:36 | max_mem: 15644MB
+[2026-12-14 01:34:37] step: 0005120/10000 | act_loss: 0.0410 | und_loss: 0.0000 | lr: 5.22e-05 | steps/s: 1.03 | ETA: 1:19:17 | max_mem: 15644MB
+[2026-12-14 01:34:57] step: 0005140/10000 | act_loss: 0.0326 | und_loss: 0.0000 | lr: 5.19e-05 | steps/s: 1.03 | ETA: 1:18:57 | max_mem: 15644MB
+[2026-12-14 01:35:16] step: 0005160/10000 | act_loss: 0.0439 | und_loss: 0.0000 | lr: 5.15e-05 | steps/s: 1.03 | ETA: 1:18:38 | max_mem: 15644MB
+[2026-12-14 01:35:36] step: 0005180/10000 | act_loss: 0.0352 | und_loss: 0.0000 | lr: 5.12e-05 | steps/s: 1.03 | ETA: 1:18:18 | max_mem: 15644MB
+[2026-12-14 01:35:55] step: 0005200/10000 | act_loss: 0.0391 | und_loss: 0.0000 | lr: 5.09e-05 | steps/s: 1.03 | ETA: 1:17:59 | max_mem: 15644MB
+[2026-12-14 01:35:55] ###########| elapsed_time: 1:24:29| num_und: 0| num_gen: 20
+[2026-12-14 01:36:15] step: 0005220/10000 | act_loss: 0.0375 | und_loss: 0.0000 | lr: 5.05e-05 | steps/s: 1.03 | ETA: 1:17:39 | max_mem: 15644MB
+[2026-12-14 01:36:34] step: 0005240/10000 | act_loss: 0.0376 | und_loss: 0.0000 | lr: 5.02e-05 | steps/s: 1.03 | ETA: 1:17:20 | max_mem: 15644MB
+[2026-12-14 01:36:53] step: 0005260/10000 | act_loss: 0.0397 | und_loss: 0.0000 | lr: 4.99e-05 | steps/s: 1.03 | ETA: 1:17:00 | max_mem: 15644MB
+[2026-12-14 01:37:13] step: 0005280/10000 | act_loss: 0.0378 | und_loss: 0.0000 | lr: 4.95e-05 | steps/s: 1.03 | ETA: 1:16:40 | max_mem: 15644MB
+[2026-12-14 01:37:32] step: 0005300/10000 | act_loss: 0.0368 | und_loss: 0.0000 | lr: 4.92e-05 | steps/s: 1.03 | ETA: 1:16:20 | max_mem: 15644MB
+[2026-12-14 01:37:51] step: 0005320/10000 | act_loss: 0.0346 | und_loss: 0.0000 | lr: 4.89e-05 | steps/s: 1.03 | ETA: 1:16:01 | max_mem: 15644MB
+[2026-12-14 01:38:11] step: 0005340/10000 | act_loss: 0.0448 | und_loss: 0.0000 | lr: 4.85e-05 | steps/s: 1.03 | ETA: 1:15:41 | max_mem: 15644MB
+[2026-12-14 01:38:30] step: 0005360/10000 | act_loss: 0.0387 | und_loss: 0.0000 | lr: 4.82e-05 | steps/s: 1.03 | ETA: 1:15:22 | max_mem: 15644MB
+[2026-12-14 01:38:50] step: 0005380/10000 | act_loss: 0.0356 | und_loss: 0.0000 | lr: 4.79e-05 | steps/s: 1.03 | ETA: 1:15:02 | max_mem: 15644MB
+[2026-12-14 01:39:09] step: 0005400/10000 | act_loss: 0.0369 | und_loss: 0.0000 | lr: 4.76e-05 | steps/s: 1.03 | ETA: 1:14:43 | max_mem: 15644MB
+[2026-12-14 01:39:09] ###########| elapsed_time: 1:27:42| num_und: 0| num_gen: 19
+[2026-12-14 01:39:28] step: 0005420/10000 | act_loss: 0.0350 | und_loss: 0.0000 | lr: 4.72e-05 | steps/s: 1.03 | ETA: 1:14:23 | max_mem: 15644MB
+[2026-12-14 01:39:47] step: 0005440/10000 | act_loss: 0.0348 | und_loss: 0.0000 | lr: 4.69e-05 | steps/s: 1.03 | ETA: 1:14:03 | max_mem: 15644MB
+[2026-12-14 01:40:07] step: 0005460/10000 | act_loss: 0.0349 | und_loss: 0.0000 | lr: 4.66e-05 | steps/s: 1.03 | ETA: 1:13:44 | max_mem: 15644MB
+[2026-12-14 01:40:26] step: 0005480/10000 | act_loss: 0.0307 | und_loss: 0.0000 | lr: 4.62e-05 | steps/s: 1.03 | ETA: 1:13:24 | max_mem: 15644MB
+[2026-12-14 01:40:46] step: 0005500/10000 | act_loss: 0.0363 | und_loss: 0.0000 | lr: 4.59e-05 | steps/s: 1.03 | ETA: 1:13:05 | max_mem: 15644MB
+[2026-12-14 01:41:05] step: 0005520/10000 | act_loss: 0.0346 | und_loss: 0.0000 | lr: 4.56e-05 | steps/s: 1.03 | ETA: 1:12:45 | max_mem: 15644MB
+[2026-12-14 01:41:25] step: 0005540/10000 | act_loss: 0.0310 | und_loss: 0.0000 | lr: 4.53e-05 | steps/s: 1.03 | ETA: 1:12:26 | max_mem: 15644MB
+[2026-12-14 01:41:44] step: 0005560/10000 | act_loss: 0.0380 | und_loss: 0.0000 | lr: 4.49e-05 | steps/s: 1.03 | ETA: 1:12:06 | max_mem: 15644MB
+[2026-12-14 01:42:04] step: 0005580/10000 | act_loss: 0.0404 | und_loss: 0.0000 | lr: 4.46e-05 | steps/s: 1.03 | ETA: 1:11:47 | max_mem: 15644MB
+[2026-12-14 01:42:23] step: 0005600/10000 | act_loss: 0.0384 | und_loss: 0.0000 | lr: 4.43e-05 | steps/s: 1.03 | ETA: 1:11:27 | max_mem: 15644MB
+[2026-12-14 01:42:23] ###########| elapsed_time: 1:30:56| num_und: 0| num_gen: 19
+[2026-12-14 01:42:42] step: 0005620/10000 | act_loss: 0.0323 | und_loss: 0.0000 | lr: 4.39e-05 | steps/s: 1.03 | ETA: 1:11:07 | max_mem: 15644MB
+[2026-12-14 01:43:02] step: 0005640/10000 | act_loss: 0.0380 | und_loss: 0.0000 | lr: 4.36e-05 | steps/s: 1.03 | ETA: 1:10:48 | max_mem: 15644MB
+[2026-12-14 01:43:21] step: 0005660/10000 | act_loss: 0.0373 | und_loss: 0.0000 | lr: 4.33e-05 | steps/s: 1.03 | ETA: 1:10:28 | max_mem: 15644MB
+[2026-12-14 01:43:41] step: 0005680/10000 | act_loss: 0.0368 | und_loss: 0.0000 | lr: 4.30e-05 | steps/s: 1.03 | ETA: 1:10:09 | max_mem: 15644MB
+[2026-12-14 01:44:00] step: 0005700/10000 | act_loss: 0.0437 | und_loss: 0.0000 | lr: 4.26e-05 | steps/s: 1.03 | ETA: 1:09:49 | max_mem: 15644MB
+[2026-12-14 01:44:19] step: 0005720/10000 | act_loss: 0.0377 | und_loss: 0.0000 | lr: 4.23e-05 | steps/s: 1.03 | ETA: 1:09:30 | max_mem: 15644MB
+[2026-12-14 01:44:39] step: 0005740/10000 | act_loss: 0.0336 | und_loss: 0.0000 | lr: 4.20e-05 | steps/s: 1.03 | ETA: 1:09:10 | max_mem: 15644MB
+[2026-12-14 01:44:58] step: 0005760/10000 | act_loss: 0.0381 | und_loss: 0.0000 | lr: 4.16e-05 | steps/s: 1.03 | ETA: 1:08:50 | max_mem: 15644MB
+[2026-12-14 01:45:17] step: 0005780/10000 | act_loss: 0.0331 | und_loss: 0.0000 | lr: 4.13e-05 | steps/s: 1.03 | ETA: 1:08:31 | max_mem: 15644MB
+[2026-12-14 01:45:37] step: 0005800/10000 | act_loss: 0.0348 | und_loss: 0.0000 | lr: 4.10e-05 | steps/s: 1.03 | ETA: 1:08:11 | max_mem: 15644MB
+[2026-12-14 01:45:37] ###########| elapsed_time: 1:34:10| num_und: 0| num_gen: 20
+[2026-12-14 01:45:56] step: 0005820/10000 | act_loss: 0.0328 | und_loss: 0.0000 | lr: 4.07e-05 | steps/s: 1.03 | ETA: 1:07:52 | max_mem: 15644MB
+[2026-12-14 01:46:16] step: 0005840/10000 | act_loss: 0.0326 | und_loss: 0.0000 | lr: 4.03e-05 | steps/s: 1.03 | ETA: 1:07:32 | max_mem: 15644MB
+[2026-12-14 01:46:36] step: 0005860/10000 | act_loss: 0.0313 | und_loss: 0.0000 | lr: 4.00e-05 | steps/s: 1.03 | ETA: 1:07:13 | max_mem: 15644MB
+[2026-12-14 01:46:55] step: 0005880/10000 | act_loss: 0.0312 | und_loss: 0.0000 | lr: 3.97e-05 | steps/s: 1.03 | ETA: 1:06:53 | max_mem: 15644MB
+[2026-12-14 01:47:14] step: 0005900/10000 | act_loss: 0.0333 | und_loss: 0.0000 | lr: 3.94e-05 | steps/s: 1.03 | ETA: 1:06:34 | max_mem: 15644MB
+[2026-12-14 01:47:34] step: 0005920/10000 | act_loss: 0.0335 | und_loss: 0.0000 | lr: 3.91e-05 | steps/s: 1.03 | ETA: 1:06:14 | max_mem: 15644MB
+[2026-12-14 01:47:53] step: 0005940/10000 | act_loss: 0.0342 | und_loss: 0.0000 | lr: 3.87e-05 | steps/s: 1.03 | ETA: 1:05:55 | max_mem: 15644MB
+[2026-12-14 01:48:13] step: 0005960/10000 | act_loss: 0.0347 | und_loss: 0.0000 | lr: 3.84e-05 | steps/s: 1.03 | ETA: 1:05:35 | max_mem: 15644MB
+[2026-12-14 01:48:32] step: 0005980/10000 | act_loss: 0.0343 | und_loss: 0.0000 | lr: 3.81e-05 | steps/s: 1.03 | ETA: 1:05:16 | max_mem: 15644MB
+[2026-12-14 01:48:52] step: 0006000/10000 | act_loss: 0.0378 | und_loss: 0.0000 | lr: 3.78e-05 | steps/s: 1.03 | ETA: 1:04:57 | max_mem: 15644MB
+[2026-12-14 01:48:52] ###########| elapsed_time: 1:37:25| num_und: 0| num_gen: 17
+[2026-12-14 01:49:11] step: 0006020/10000 | act_loss: 0.0321 | und_loss: 0.0000 | lr: 3.75e-05 | steps/s: 1.03 | ETA: 1:04:37 | max_mem: 15644MB
+[2026-12-14 01:49:30] step: 0006040/10000 | act_loss: 0.0319 | und_loss: 0.0000 | lr: 3.71e-05 | steps/s: 1.03 | ETA: 1:04:17 | max_mem: 15644MB
+[2026-12-14 01:49:50] step: 0006060/10000 | act_loss: 0.0360 | und_loss: 0.0000 | lr: 3.68e-05 | steps/s: 1.03 | ETA: 1:03:58 | max_mem: 15644MB
+[2026-12-14 01:50:09] step: 0006080/10000 | act_loss: 0.0352 | und_loss: 0.0000 | lr: 3.65e-05 | steps/s: 1.03 | ETA: 1:03:38 | max_mem: 15644MB
+[2026-12-14 01:50:29] step: 0006100/10000 | act_loss: 0.0337 | und_loss: 0.0000 | lr: 3.62e-05 | steps/s: 1.03 | ETA: 1:03:19 | max_mem: 15644MB
+[2026-12-14 01:50:48] step: 0006120/10000 | act_loss: 0.0365 | und_loss: 0.0000 | lr: 3.59e-05 | steps/s: 1.03 | ETA: 1:02:59 | max_mem: 15644MB
+[2026-12-14 01:51:07] step: 0006140/10000 | act_loss: 0.0377 | und_loss: 0.0000 | lr: 3.55e-05 | steps/s: 1.03 | ETA: 1:02:40 | max_mem: 15644MB
+[2026-12-14 01:51:27] step: 0006160/10000 | act_loss: 0.0332 | und_loss: 0.0000 | lr: 3.52e-05 | steps/s: 1.03 | ETA: 1:02:20 | max_mem: 15644MB
+[2026-12-14 01:51:46] step: 0006180/10000 | act_loss: 0.0300 | und_loss: 0.0000 | lr: 3.49e-05 | steps/s: 1.03 | ETA: 1:02:01 | max_mem: 15644MB
+[2026-12-14 01:52:05] step: 0006200/10000 | act_loss: 0.0393 | und_loss: 0.0000 | lr: 3.46e-05 | steps/s: 1.03 | ETA: 1:01:41 | max_mem: 15644MB
+[2026-12-14 01:52:05] ###########| elapsed_time: 1:40:39| num_und: 0| num_gen: 19
+[2026-12-14 01:52:25] step: 0006220/10000 | act_loss: 0.0332 | und_loss: 0.0000 | lr: 3.43e-05 | steps/s: 1.03 | ETA: 1:01:21 | max_mem: 15644MB
+[2026-12-14 01:52:44] step: 0006240/10000 | act_loss: 0.0308 | und_loss: 0.0000 | lr: 3.40e-05 | steps/s: 1.03 | ETA: 1:01:02 | max_mem: 15644MB
+[2026-12-14 01:53:04] step: 0006260/10000 | act_loss: 0.0386 | und_loss: 0.0000 | lr: 3.37e-05 | steps/s: 1.03 | ETA: 1:00:42 | max_mem: 15644MB
+[2026-12-14 01:53:23] step: 0006280/10000 | act_loss: 0.0463 | und_loss: 0.0000 | lr: 3.33e-05 | steps/s: 1.03 | ETA: 1:00:23 | max_mem: 15644MB
+[2026-12-14 01:53:42] step: 0006300/10000 | act_loss: 0.0301 | und_loss: 0.0000 | lr: 3.30e-05 | steps/s: 1.03 | ETA: 1:00:03 | max_mem: 15644MB
+[2026-12-14 01:54:02] step: 0006320/10000 | act_loss: 0.0301 | und_loss: 0.0000 | lr: 3.27e-05 | steps/s: 1.03 | ETA: 0:59:44 | max_mem: 15644MB
+[2026-12-14 01:54:21] step: 0006340/10000 | act_loss: 0.0335 | und_loss: 0.0000 | lr: 3.24e-05 | steps/s: 1.03 | ETA: 0:59:24 | max_mem: 15644MB
+[2026-12-14 01:54:41] step: 0006360/10000 | act_loss: 0.0284 | und_loss: 0.0000 | lr: 3.21e-05 | steps/s: 1.03 | ETA: 0:59:05 | max_mem: 15644MB
+[2026-12-14 01:55:00] step: 0006380/10000 | act_loss: 0.0369 | und_loss: 0.0000 | lr: 3.18e-05 | steps/s: 1.03 | ETA: 0:58:45 | max_mem: 15644MB
+[2026-12-14 01:55:20] step: 0006400/10000 | act_loss: 0.0273 | und_loss: 0.0000 | lr: 3.15e-05 | steps/s: 1.03 | ETA: 0:58:26 | max_mem: 15644MB
+[2026-12-14 01:55:20] ###########| elapsed_time: 1:43:53| num_und: 0| num_gen: 19
+[2026-12-14 01:55:39] step: 0006420/10000 | act_loss: 0.0328 | und_loss: 0.0000 | lr: 3.12e-05 | steps/s: 1.03 | ETA: 0:58:06 | max_mem: 15644MB
+[2026-12-14 01:55:59] step: 0006440/10000 | act_loss: 0.0359 | und_loss: 0.0000 | lr: 3.09e-05 | steps/s: 1.03 | ETA: 0:57:47 | max_mem: 15644MB
+[2026-12-14 01:56:18] step: 0006460/10000 | act_loss: 0.0395 | und_loss: 0.0000 | lr: 3.06e-05 | steps/s: 1.03 | ETA: 0:57:27 | max_mem: 15644MB
+[2026-12-14 01:56:37] step: 0006480/10000 | act_loss: 0.0243 | und_loss: 0.0000 | lr: 3.03e-05 | steps/s: 1.03 | ETA: 0:57:08 | max_mem: 15644MB
+[2026-12-14 01:56:57] step: 0006500/10000 | act_loss: 0.0318 | und_loss: 0.0000 | lr: 3.00e-05 | steps/s: 1.03 | ETA: 0:56:48 | max_mem: 15644MB
+[2026-12-14 01:57:16] step: 0006520/10000 | act_loss: 0.0337 | und_loss: 0.0000 | lr: 2.97e-05 | steps/s: 1.03 | ETA: 0:56:29 | max_mem: 15644MB
+[2026-12-14 01:57:35] step: 0006540/10000 | act_loss: 0.0336 | und_loss: 0.0000 | lr: 2.94e-05 | steps/s: 1.03 | ETA: 0:56:09 | max_mem: 15644MB
+[2026-12-14 01:57:55] step: 0006560/10000 | act_loss: 0.0338 | und_loss: 0.0000 | lr: 2.91e-05 | steps/s: 1.03 | ETA: 0:55:50 | max_mem: 15644MB
+[2026-12-14 01:58:14] step: 0006580/10000 | act_loss: 0.0367 | und_loss: 0.0000 | lr: 2.88e-05 | steps/s: 1.03 | ETA: 0:55:30 | max_mem: 15644MB
+[2026-12-14 01:58:34] step: 0006600/10000 | act_loss: 0.0259 | und_loss: 0.0000 | lr: 2.85e-05 | steps/s: 1.03 | ETA: 0:55:11 | max_mem: 15644MB
+[2026-12-14 01:58:34] ###########| elapsed_time: 1:47:07| num_und: 0| num_gen: 21
+[2026-12-14 01:58:53] step: 0006620/10000 | act_loss: 0.0313 | und_loss: 0.0000 | lr: 2.82e-05 | steps/s: 1.03 | ETA: 0:54:51 | max_mem: 15644MB
+[2026-12-14 01:59:13] step: 0006640/10000 | act_loss: 0.0321 | und_loss: 0.0000 | lr: 2.79e-05 | steps/s: 1.03 | ETA: 0:54:32 | max_mem: 15644MB
+[2026-12-14 01:59:32] step: 0006660/10000 | act_loss: 0.0353 | und_loss: 0.0000 | lr: 2.76e-05 | steps/s: 1.03 | ETA: 0:54:12 | max_mem: 15644MB
+[2026-12-14 01:59:52] step: 0006680/10000 | act_loss: 0.0315 | und_loss: 0.0000 | lr: 2.73e-05 | steps/s: 1.03 | ETA: 0:53:53 | max_mem: 15644MB
+[2026-12-14 02:00:11] step: 0006700/10000 | act_loss: 0.0376 | und_loss: 0.0000 | lr: 2.70e-05 | steps/s: 1.03 | ETA: 0:53:33 | max_mem: 15644MB
+[2026-12-14 02:00:31] step: 0006720/10000 | act_loss: 0.0293 | und_loss: 0.0000 | lr: 2.67e-05 | steps/s: 1.03 | ETA: 0:53:14 | max_mem: 15644MB
+[2026-12-14 02:00:50] step: 0006740/10000 | act_loss: 0.0336 | und_loss: 0.0000 | lr: 2.64e-05 | steps/s: 1.03 | ETA: 0:52:54 | max_mem: 15644MB
+[2026-12-14 02:01:10] step: 0006760/10000 | act_loss: 0.0320 | und_loss: 0.0000 | lr: 2.61e-05 | steps/s: 1.03 | ETA: 0:52:35 | max_mem: 15644MB
+[2026-12-14 02:01:29] step: 0006780/10000 | act_loss: 0.0300 | und_loss: 0.0000 | lr: 2.58e-05 | steps/s: 1.03 | ETA: 0:52:16 | max_mem: 15644MB
+[2026-12-14 02:01:49] step: 0006800/10000 | act_loss: 0.0328 | und_loss: 0.0000 | lr: 2.55e-05 | steps/s: 1.03 | ETA: 0:51:56 | max_mem: 15644MB
+[2026-12-14 02:01:49] ###########| elapsed_time: 1:50:22| num_und: 0| num_gen: 19
+[2026-12-14 02:02:08] step: 0006820/10000 | act_loss: 0.0269 | und_loss: 0.0000 | lr: 2.53e-05 | steps/s: 1.03 | ETA: 0:51:37 | max_mem: 15644MB
+[2026-12-14 02:02:28] step: 0006840/10000 | act_loss: 0.0314 | und_loss: 0.0000 | lr: 2.50e-05 | steps/s: 1.03 | ETA: 0:51:17 | max_mem: 15644MB
+[2026-12-14 02:02:48] step: 0006860/10000 | act_loss: 0.0295 | und_loss: 0.0000 | lr: 2.47e-05 | steps/s: 1.03 | ETA: 0:50:58 | max_mem: 15644MB
+[2026-12-14 02:03:07] step: 0006880/10000 | act_loss: 0.0291 | und_loss: 0.0000 | lr: 2.44e-05 | steps/s: 1.03 | ETA: 0:50:38 | max_mem: 15644MB
+[2026-12-14 02:03:26] step: 0006900/10000 | act_loss: 0.0308 | und_loss: 0.0000 | lr: 2.41e-05 | steps/s: 1.03 | ETA: 0:50:19 | max_mem: 15644MB
+[2026-12-14 02:03:46] step: 0006920/10000 | act_loss: 0.0298 | und_loss: 0.0000 | lr: 2.38e-05 | steps/s: 1.03 | ETA: 0:49:59 | max_mem: 15644MB
+[2026-12-14 02:04:05] step: 0006940/10000 | act_loss: 0.0355 | und_loss: 0.0000 | lr: 2.36e-05 | steps/s: 1.03 | ETA: 0:49:40 | max_mem: 15644MB
+[2026-12-14 02:04:25] step: 0006960/10000 | act_loss: 0.0285 | und_loss: 0.0000 | lr: 2.33e-05 | steps/s: 1.03 | ETA: 0:49:20 | max_mem: 15644MB
+[2026-12-14 02:04:45] step: 0006980/10000 | act_loss: 0.0296 | und_loss: 0.0000 | lr: 2.30e-05 | steps/s: 1.03 | ETA: 0:49:01 | max_mem: 15644MB
+[2026-12-14 02:05:04] step: 0007000/10000 | act_loss: 0.0320 | und_loss: 0.0000 | lr: 2.27e-05 | steps/s: 1.03 | ETA: 0:48:41 | max_mem: 15644MB
+[2026-12-14 02:05:04] ###########| elapsed_time: 1:53:37| num_und: 0| num_gen: 17
+[2026-12-14 02:05:24] step: 0007020/10000 | act_loss: 0.0311 | und_loss: 0.0000 | lr: 2.24e-05 | steps/s: 1.03 | ETA: 0:48:22 | max_mem: 15644MB
+[2026-12-14 02:05:43] step: 0007040/10000 | act_loss: 0.0324 | und_loss: 0.0000 | lr: 2.22e-05 | steps/s: 1.03 | ETA: 0:48:03 | max_mem: 15644MB
+[2026-12-14 02:06:02] step: 0007060/10000 | act_loss: 0.0358 | und_loss: 0.0000 | lr: 2.19e-05 | steps/s: 1.03 | ETA: 0:47:43 | max_mem: 15644MB
+[2026-12-14 02:06:22] step: 0007080/10000 | act_loss: 0.0310 | und_loss: 0.0000 | lr: 2.16e-05 | steps/s: 1.03 | ETA: 0:47:24 | max_mem: 15644MB
+[2026-12-14 02:06:41] step: 0007100/10000 | act_loss: 0.0280 | und_loss: 0.0000 | lr: 2.13e-05 | steps/s: 1.03 | ETA: 0:47:04 | max_mem: 15644MB
+[2026-12-14 02:07:01] step: 0007120/10000 | act_loss: 0.0342 | und_loss: 0.0000 | lr: 2.11e-05 | steps/s: 1.03 | ETA: 0:46:44 | max_mem: 15644MB
+[2026-12-14 02:07:20] step: 0007140/10000 | act_loss: 0.0390 | und_loss: 0.0000 | lr: 2.08e-05 | steps/s: 1.03 | ETA: 0:46:25 | max_mem: 15644MB
+[2026-12-14 02:07:40] step: 0007160/10000 | act_loss: 0.0323 | und_loss: 0.0000 | lr: 2.05e-05 | steps/s: 1.03 | ETA: 0:46:06 | max_mem: 15644MB
+[2026-12-14 02:07:59] step: 0007180/10000 | act_loss: 0.0243 | und_loss: 0.0000 | lr: 2.03e-05 | steps/s: 1.03 | ETA: 0:45:46 | max_mem: 15644MB
+[2026-12-14 02:08:19] step: 0007200/10000 | act_loss: 0.0335 | und_loss: 0.0000 | lr: 2.00e-05 | steps/s: 1.03 | ETA: 0:45:27 | max_mem: 15644MB
+[2026-12-14 02:08:19] ###########| elapsed_time: 1:56:52| num_und: 0| num_gen: 19
+[2026-12-14 02:08:38] step: 0007220/10000 | act_loss: 0.0270 | und_loss: 0.0000 | lr: 1.97e-05 | steps/s: 1.03 | ETA: 0:45:07 | max_mem: 15644MB
+[2026-12-14 02:08:58] step: 0007240/10000 | act_loss: 0.0236 | und_loss: 0.0000 | lr: 1.95e-05 | steps/s: 1.03 | ETA: 0:44:48 | max_mem: 15644MB
+[2026-12-14 02:09:17] step: 0007260/10000 | act_loss: 0.0350 | und_loss: 0.0000 | lr: 1.92e-05 | steps/s: 1.03 | ETA: 0:44:28 | max_mem: 15644MB
+[2026-12-14 02:09:36] step: 0007280/10000 | act_loss: 0.0302 | und_loss: 0.0000 | lr: 1.90e-05 | steps/s: 1.03 | ETA: 0:44:09 | max_mem: 15644MB
+[2026-12-14 02:09:56] step: 0007300/10000 | act_loss: 0.0269 | und_loss: 0.0000 | lr: 1.87e-05 | steps/s: 1.03 | ETA: 0:43:49 | max_mem: 15644MB
+[2026-12-14 02:10:15] step: 0007320/10000 | act_loss: 0.0363 | und_loss: 0.0000 | lr: 1.85e-05 | steps/s: 1.03 | ETA: 0:43:30 | max_mem: 15644MB
+[2026-12-14 02:10:35] step: 0007340/10000 | act_loss: 0.0343 | und_loss: 0.0000 | lr: 1.82e-05 | steps/s: 1.03 | ETA: 0:43:10 | max_mem: 15644MB
+[2026-12-14 02:10:54] step: 0007360/10000 | act_loss: 0.0254 | und_loss: 0.0000 | lr: 1.79e-05 | steps/s: 1.03 | ETA: 0:42:51 | max_mem: 15644MB
+[2026-12-14 02:11:14] step: 0007380/10000 | act_loss: 0.0265 | und_loss: 0.0000 | lr: 1.77e-05 | steps/s: 1.03 | ETA: 0:42:31 | max_mem: 15644MB
+[2026-12-14 02:11:33] step: 0007400/10000 | act_loss: 0.0326 | und_loss: 0.0000 | lr: 1.74e-05 | steps/s: 1.03 | ETA: 0:42:12 | max_mem: 15644MB
+[2026-12-14 02:11:33] ###########| elapsed_time: 2:00:06| num_und: 0| num_gen: 21
+[2026-12-14 02:11:53] step: 0007420/10000 | act_loss: 0.0303 | und_loss: 0.0000 | lr: 1.72e-05 | steps/s: 1.03 | ETA: 0:41:52 | max_mem: 15644MB
+[2026-12-14 02:12:12] step: 0007440/10000 | act_loss: 0.0272 | und_loss: 0.0000 | lr: 1.69e-05 | steps/s: 1.03 | ETA: 0:41:33 | max_mem: 15644MB
+[2026-12-14 02:12:31] step: 0007460/10000 | act_loss: 0.0256 | und_loss: 0.0000 | lr: 1.67e-05 | steps/s: 1.03 | ETA: 0:41:13 | max_mem: 15644MB
+[2026-12-14 02:12:51] step: 0007480/10000 | act_loss: 0.0255 | und_loss: 0.0000 | lr: 1.65e-05 | steps/s: 1.03 | ETA: 0:40:54 | max_mem: 15644MB
+[2026-12-14 02:13:10] step: 0007500/10000 | act_loss: 0.0291 | und_loss: 0.0000 | lr: 1.62e-05 | steps/s: 1.03 | ETA: 0:40:34 | max_mem: 15644MB
+[2026-12-14 02:13:30] step: 0007520/10000 | act_loss: 0.0262 | und_loss: 0.0000 | lr: 1.60e-05 | steps/s: 1.03 | ETA: 0:40:15 | max_mem: 15644MB
+[2026-12-14 02:13:49] step: 0007540/10000 | act_loss: 0.0279 | und_loss: 0.0000 | lr: 1.57e-05 | steps/s: 1.03 | ETA: 0:39:55 | max_mem: 15644MB
+[2026-12-14 02:14:09] step: 0007560/10000 | act_loss: 0.0301 | und_loss: 0.0000 | lr: 1.55e-05 | steps/s: 1.03 | ETA: 0:39:36 | max_mem: 15644MB
+[2026-12-14 02:14:28] step: 0007580/10000 | act_loss: 0.0279 | und_loss: 0.0000 | lr: 1.52e-05 | steps/s: 1.03 | ETA: 0:39:16 | max_mem: 15644MB
+[2026-12-14 02:14:48] step: 0007600/10000 | act_loss: 0.0277 | und_loss: 0.0000 | lr: 1.50e-05 | steps/s: 1.03 | ETA: 0:38:57 | max_mem: 15644MB
+[2026-12-14 02:14:48] ###########| elapsed_time: 2:03:21| num_und: 0| num_gen: 20
+[2026-12-14 02:15:07] step: 0007620/10000 | act_loss: 0.0296 | und_loss: 0.0000 | lr: 1.48e-05 | steps/s: 1.03 | ETA: 0:38:37 | max_mem: 15644MB
+[2026-12-14 02:15:27] step: 0007640/10000 | act_loss: 0.0292 | und_loss: 0.0000 | lr: 1.45e-05 | steps/s: 1.03 | ETA: 0:38:18 | max_mem: 15644MB
+[2026-12-14 02:15:46] step: 0007660/10000 | act_loss: 0.0303 | und_loss: 0.0000 | lr: 1.43e-05 | steps/s: 1.03 | ETA: 0:37:58 | max_mem: 15644MB
+[2026-12-14 02:16:05] step: 0007680/10000 | act_loss: 0.0331 | und_loss: 0.0000 | lr: 1.41e-05 | steps/s: 1.03 | ETA: 0:37:39 | max_mem: 15644MB
+[2026-12-14 02:16:25] step: 0007700/10000 | act_loss: 0.0311 | und_loss: 0.0000 | lr: 1.39e-05 | steps/s: 1.03 | ETA: 0:37:19 | max_mem: 15644MB
+[2026-12-14 02:16:44] step: 0007720/10000 | act_loss: 0.0314 | und_loss: 0.0000 | lr: 1.36e-05 | steps/s: 1.03 | ETA: 0:37:00 | max_mem: 15644MB
+[2026-12-14 02:17:04] step: 0007740/10000 | act_loss: 0.0280 | und_loss: 0.0000 | lr: 1.34e-05 | steps/s: 1.03 | ETA: 0:36:40 | max_mem: 15644MB
+[2026-12-14 02:17:23] step: 0007760/10000 | act_loss: 0.0333 | und_loss: 0.0000 | lr: 1.32e-05 | steps/s: 1.03 | ETA: 0:36:21 | max_mem: 15644MB
+[2026-12-14 02:17:43] step: 0007780/10000 | act_loss: 0.0277 | und_loss: 0.0000 | lr: 1.30e-05 | steps/s: 1.03 | ETA: 0:36:01 | max_mem: 15644MB
+[2026-12-14 02:18:02] step: 0007800/10000 | act_loss: 0.0309 | und_loss: 0.0000 | lr: 1.27e-05 | steps/s: 1.03 | ETA: 0:35:42 | max_mem: 15644MB
+[2026-12-14 02:18:02] ###########| elapsed_time: 2:06:35| num_und: 0| num_gen: 19
+[2026-12-14 02:18:22] step: 0007820/10000 | act_loss: 0.0304 | und_loss: 0.0000 | lr: 1.25e-05 | steps/s: 1.03 | ETA: 0:35:23 | max_mem: 15644MB
+[2026-12-14 02:18:41] step: 0007840/10000 | act_loss: 0.0291 | und_loss: 0.0000 | lr: 1.23e-05 | steps/s: 1.03 | ETA: 0:35:03 | max_mem: 15644MB
+[2026-12-14 02:19:00] step: 0007860/10000 | act_loss: 0.0302 | und_loss: 0.0000 | lr: 1.21e-05 | steps/s: 1.03 | ETA: 0:34:43 | max_mem: 15644MB
+[2026-12-14 02:19:20] step: 0007880/10000 | act_loss: 0.0269 | und_loss: 0.0000 | lr: 1.19e-05 | steps/s: 1.03 | ETA: 0:34:24 | max_mem: 15644MB
+[2026-12-14 02:19:40] step: 0007900/10000 | act_loss: 0.0252 | und_loss: 0.0000 | lr: 1.17e-05 | steps/s: 1.03 | ETA: 0:34:05 | max_mem: 15644MB
+[2026-12-14 02:19:59] step: 0007920/10000 | act_loss: 0.0324 | und_loss: 0.0000 | lr: 1.14e-05 | steps/s: 1.03 | ETA: 0:33:45 | max_mem: 15644MB
+[2026-12-14 02:20:19] step: 0007940/10000 | act_loss: 0.0293 | und_loss: 0.0000 | lr: 1.12e-05 | steps/s: 1.03 | ETA: 0:33:26 | max_mem: 15644MB
+[2026-12-14 02:20:38] step: 0007960/10000 | act_loss: 0.0283 | und_loss: 0.0000 | lr: 1.10e-05 | steps/s: 1.03 | ETA: 0:33:06 | max_mem: 15644MB
+[2026-12-14 02:20:57] step: 0007980/10000 | act_loss: 0.0260 | und_loss: 0.0000 | lr: 1.08e-05 | steps/s: 1.03 | ETA: 0:32:47 | max_mem: 15644MB
+[2026-12-14 02:21:17] step: 0008000/10000 | act_loss: 0.0301 | und_loss: 0.0000 | lr: 1.06e-05 | steps/s: 1.03 | ETA: 0:32:27 | max_mem: 15644MB
+[2026-12-14 02:21:17] ###########| elapsed_time: 2:09:50| num_und: 0| num_gen: 19
+[2026-12-14 02:21:36] step: 0008020/10000 | act_loss: 0.0340 | und_loss: 0.0000 | lr: 1.04e-05 | steps/s: 1.03 | ETA: 0:32:08 | max_mem: 15644MB
+[2026-12-14 02:21:56] step: 0008040/10000 | act_loss: 0.0302 | und_loss: 0.0000 | lr: 1.02e-05 | steps/s: 1.03 | ETA: 0:31:48 | max_mem: 15644MB
+[2026-12-14 02:22:15] step: 0008060/10000 | act_loss: 0.0306 | und_loss: 0.0000 | lr: 1.00e-05 | steps/s: 1.03 | ETA: 0:31:29 | max_mem: 15644MB
+[2026-12-14 02:22:35] step: 0008080/10000 | act_loss: 0.0275 | und_loss: 0.0000 | lr: 9.82e-06 | steps/s: 1.03 | ETA: 0:31:09 | max_mem: 15644MB
+[2026-12-14 02:22:54] step: 0008100/10000 | act_loss: 0.0295 | und_loss: 0.0000 | lr: 9.63e-06 | steps/s: 1.03 | ETA: 0:30:50 | max_mem: 15644MB
+[2026-12-14 02:23:14] step: 0008120/10000 | act_loss: 0.0320 | und_loss: 0.0000 | lr: 9.44e-06 | steps/s: 1.03 | ETA: 0:30:30 | max_mem: 15644MB
+[2026-12-14 02:23:33] step: 0008140/10000 | act_loss: 0.0343 | und_loss: 0.0000 | lr: 9.25e-06 | steps/s: 1.03 | ETA: 0:30:11 | max_mem: 15644MB
+[2026-12-14 02:23:52] step: 0008160/10000 | act_loss: 0.0279 | und_loss: 0.0000 | lr: 9.06e-06 | steps/s: 1.03 | ETA: 0:29:51 | max_mem: 15644MB
+[2026-12-14 02:24:12] step: 0008180/10000 | act_loss: 0.0311 | und_loss: 0.0000 | lr: 8.87e-06 | steps/s: 1.03 | ETA: 0:29:32 | max_mem: 15644MB
+[2026-12-14 02:24:32] step: 0008200/10000 | act_loss: 0.0254 | und_loss: 0.0000 | lr: 8.68e-06 | steps/s: 1.03 | ETA: 0:29:12 | max_mem: 15644MB
+[2026-12-14 02:24:32] ###########| elapsed_time: 2:13:05| num_und: 0| num_gen: 19
+[2026-12-14 02:24:51] step: 0008220/10000 | act_loss: 0.0304 | und_loss: 0.0000 | lr: 8.50e-06 | steps/s: 1.03 | ETA: 0:28:53 | max_mem: 15644MB
+[2026-12-14 02:25:11] step: 0008240/10000 | act_loss: 0.0379 | und_loss: 0.0000 | lr: 8.32e-06 | steps/s: 1.03 | ETA: 0:28:34 | max_mem: 15644MB
+[2026-12-14 02:25:30] step: 0008260/10000 | act_loss: 0.0284 | und_loss: 0.0000 | lr: 8.13e-06 | steps/s: 1.03 | ETA: 0:28:14 | max_mem: 15644MB
+[2026-12-14 02:25:50] step: 0008280/10000 | act_loss: 0.0327 | und_loss: 0.0000 | lr: 7.96e-06 | steps/s: 1.03 | ETA: 0:27:55 | max_mem: 15644MB
+[2026-12-14 02:26:09] step: 0008300/10000 | act_loss: 0.0408 | und_loss: 0.0000 | lr: 7.78e-06 | steps/s: 1.03 | ETA: 0:27:35 | max_mem: 15644MB
+[2026-12-14 02:26:29] step: 0008320/10000 | act_loss: 0.0304 | und_loss: 0.0000 | lr: 7.60e-06 | steps/s: 1.03 | ETA: 0:27:16 | max_mem: 15644MB
+[2026-12-14 02:26:49] step: 0008340/10000 | act_loss: 0.0257 | und_loss: 0.0000 | lr: 7.43e-06 | steps/s: 1.03 | ETA: 0:26:56 | max_mem: 15644MB
+[2026-12-14 02:27:08] step: 0008360/10000 | act_loss: 0.0272 | und_loss: 0.0000 | lr: 7.26e-06 | steps/s: 1.03 | ETA: 0:26:37 | max_mem: 15644MB
+[2026-12-14 02:27:28] step: 0008380/10000 | act_loss: 0.0309 | und_loss: 0.0000 | lr: 7.09e-06 | steps/s: 1.03 | ETA: 0:26:17 | max_mem: 15644MB
+[2026-12-14 02:27:47] step: 0008400/10000 | act_loss: 0.0264 | und_loss: 0.0000 | lr: 6.92e-06 | steps/s: 1.03 | ETA: 0:25:58 | max_mem: 15644MB
+[2026-12-14 02:27:47] ###########| elapsed_time: 2:16:21| num_und: 0| num_gen: 19
+[2026-12-14 02:28:07] step: 0008420/10000 | act_loss: 0.0301 | und_loss: 0.0000 | lr: 6.76e-06 | steps/s: 1.03 | ETA: 0:25:38 | max_mem: 15644MB
+[2026-12-14 02:28:26] step: 0008440/10000 | act_loss: 0.0346 | und_loss: 0.0000 | lr: 6.59e-06 | steps/s: 1.03 | ETA: 0:25:19 | max_mem: 15644MB
+[2026-12-14 02:28:46] step: 0008460/10000 | act_loss: 0.0299 | und_loss: 0.0000 | lr: 6.43e-06 | steps/s: 1.03 | ETA: 0:24:59 | max_mem: 15644MB
+[2026-12-14 02:29:05] step: 0008480/10000 | act_loss: 0.0304 | und_loss: 0.0000 | lr: 6.27e-06 | steps/s: 1.03 | ETA: 0:24:40 | max_mem: 15644MB
+[2026-12-14 02:29:25] step: 0008500/10000 | act_loss: 0.0347 | und_loss: 0.0000 | lr: 6.11e-06 | steps/s: 1.03 | ETA: 0:24:20 | max_mem: 15644MB
+[2026-12-14 02:29:44] step: 0008520/10000 | act_loss: 0.0287 | und_loss: 0.0000 | lr: 5.96e-06 | steps/s: 1.03 | ETA: 0:24:01 | max_mem: 15644MB
+[2026-12-14 02:30:04] step: 0008540/10000 | act_loss: 0.0337 | und_loss: 0.0000 | lr: 5.80e-06 | steps/s: 1.03 | ETA: 0:23:41 | max_mem: 15644MB
+[2026-12-14 02:30:23] step: 0008560/10000 | act_loss: 0.0288 | und_loss: 0.0000 | lr: 5.65e-06 | steps/s: 1.03 | ETA: 0:23:22 | max_mem: 15644MB
+[2026-12-14 02:30:43] step: 0008580/10000 | act_loss: 0.0323 | und_loss: 0.0000 | lr: 5.50e-06 | steps/s: 1.03 | ETA: 0:23:03 | max_mem: 15644MB
+[2026-12-14 02:31:02] step: 0008600/10000 | act_loss: 0.0310 | und_loss: 0.0000 | lr: 5.35e-06 | steps/s: 1.03 | ETA: 0:22:43 | max_mem: 15644MB
+[2026-12-14 02:31:02] ###########| elapsed_time: 2:19:36| num_und: 0| num_gen: 19
+[2026-12-14 02:31:22] step: 0008620/10000 | act_loss: 0.0310 | und_loss: 0.0000 | lr: 5.20e-06 | steps/s: 1.03 | ETA: 0:22:24 | max_mem: 15644MB
+[2026-12-14 02:31:41] step: 0008640/10000 | act_loss: 0.0270 | und_loss: 0.0000 | lr: 5.06e-06 | steps/s: 1.03 | ETA: 0:22:04 | max_mem: 15644MB
+[2026-12-14 02:32:01] step: 0008660/10000 | act_loss: 0.0308 | und_loss: 0.0000 | lr: 4.92e-06 | steps/s: 1.03 | ETA: 0:21:45 | max_mem: 15644MB
+[2026-12-14 02:32:20] step: 0008680/10000 | act_loss: 0.0271 | und_loss: 0.0000 | lr: 4.78e-06 | steps/s: 1.03 | ETA: 0:21:25 | max_mem: 15644MB
+[2026-12-14 02:32:40] step: 0008700/10000 | act_loss: 0.0288 | und_loss: 0.0000 | lr: 4.64e-06 | steps/s: 1.03 | ETA: 0:21:06 | max_mem: 15644MB
+[2026-12-14 02:32:59] step: 0008720/10000 | act_loss: 0.0304 | und_loss: 0.0000 | lr: 4.50e-06 | steps/s: 1.03 | ETA: 0:20:46 | max_mem: 15644MB
+[2026-12-14 02:33:19] step: 0008740/10000 | act_loss: 0.0269 | und_loss: 0.0000 | lr: 4.37e-06 | steps/s: 1.03 | ETA: 0:20:27 | max_mem: 15644MB
+[2026-12-14 02:33:38] step: 0008760/10000 | act_loss: 0.0350 | und_loss: 0.0000 | lr: 4.23e-06 | steps/s: 1.03 | ETA: 0:20:07 | max_mem: 15644MB
+[2026-12-14 02:33:58] step: 0008780/10000 | act_loss: 0.0219 | und_loss: 0.0000 | lr: 4.10e-06 | steps/s: 1.03 | ETA: 0:19:48 | max_mem: 15644MB
+[2026-12-14 02:34:18] step: 0008800/10000 | act_loss: 0.0351 | und_loss: 0.0000 | lr: 3.98e-06 | steps/s: 1.03 | ETA: 0:19:28 | max_mem: 15644MB
+[2026-12-14 02:34:18] ###########| elapsed_time: 2:22:51| num_und: 0| num_gen: 19
+[2026-12-14 02:34:37] step: 0008820/10000 | act_loss: 0.0294 | und_loss: 0.0000 | lr: 3.85e-06 | steps/s: 1.03 | ETA: 0:19:09 | max_mem: 15644MB
+[2026-12-14 02:34:57] step: 0008840/10000 | act_loss: 0.0316 | und_loss: 0.0000 | lr: 3.72e-06 | steps/s: 1.03 | ETA: 0:18:49 | max_mem: 15644MB
+[2026-12-14 02:35:16] step: 0008860/10000 | act_loss: 0.0328 | und_loss: 0.0000 | lr: 3.60e-06 | steps/s: 1.03 | ETA: 0:18:30 | max_mem: 15644MB
+[2026-12-14 02:35:36] step: 0008880/10000 | act_loss: 0.0297 | und_loss: 0.0000 | lr: 3.48e-06 | steps/s: 1.03 | ETA: 0:18:10 | max_mem: 15644MB
+[2026-12-14 02:35:56] step: 0008900/10000 | act_loss: 0.0342 | und_loss: 0.0000 | lr: 3.36e-06 | steps/s: 1.03 | ETA: 0:17:51 | max_mem: 15644MB
+[2026-12-14 02:36:15] step: 0008920/10000 | act_loss: 0.0309 | und_loss: 0.0000 | lr: 3.25e-06 | steps/s: 1.03 | ETA: 0:17:32 | max_mem: 15644MB
+[2026-12-14 02:36:34] step: 0008940/10000 | act_loss: 0.0303 | und_loss: 0.0000 | lr: 3.13e-06 | steps/s: 1.03 | ETA: 0:17:12 | max_mem: 15644MB
+[2026-12-14 02:36:54] step: 0008960/10000 | act_loss: 0.0305 | und_loss: 0.0000 | lr: 3.02e-06 | steps/s: 1.03 | ETA: 0:16:53 | max_mem: 15644MB
+[2026-12-14 02:37:13] step: 0008980/10000 | act_loss: 0.0292 | und_loss: 0.0000 | lr: 2.91e-06 | steps/s: 1.03 | ETA: 0:16:33 | max_mem: 15644MB
+[2026-12-14 02:37:33] step: 0009000/10000 | act_loss: 0.0237 | und_loss: 0.0000 | lr: 2.80e-06 | steps/s: 1.03 | ETA: 0:16:14 | max_mem: 15644MB
+[2026-12-14 02:37:33] ###########| elapsed_time: 2:26:06| num_und: 0| num_gen: 19
+[2026-12-14 02:37:52] step: 0009020/10000 | act_loss: 0.0270 | und_loss: 0.0000 | lr: 2.69e-06 | steps/s: 1.03 | ETA: 0:15:54 | max_mem: 15644MB
+[2026-12-14 02:38:11] step: 0009040/10000 | act_loss: 0.0292 | und_loss: 0.0000 | lr: 2.59e-06 | steps/s: 1.03 | ETA: 0:15:35 | max_mem: 15644MB
+[2026-12-14 02:38:31] step: 0009060/10000 | act_loss: 0.0262 | und_loss: 0.0000 | lr: 2.49e-06 | steps/s: 1.03 | ETA: 0:15:15 | max_mem: 15644MB
+[2026-12-14 02:38:50] step: 0009080/10000 | act_loss: 0.0312 | und_loss: 0.0000 | lr: 2.39e-06 | steps/s: 1.03 | ETA: 0:14:56 | max_mem: 15644MB
+[2026-12-14 02:39:10] step: 0009100/10000 | act_loss: 0.0278 | und_loss: 0.0000 | lr: 2.29e-06 | steps/s: 1.03 | ETA: 0:14:36 | max_mem: 15644MB
+[2026-12-14 02:39:29] step: 0009120/10000 | act_loss: 0.0295 | und_loss: 0.0000 | lr: 2.20e-06 | steps/s: 1.03 | ETA: 0:14:17 | max_mem: 15644MB
+[2026-12-14 02:39:49] step: 0009140/10000 | act_loss: 0.0293 | und_loss: 0.0000 | lr: 2.10e-06 | steps/s: 1.03 | ETA: 0:13:57 | max_mem: 15644MB
+[2026-12-14 02:40:08] step: 0009160/10000 | act_loss: 0.0284 | und_loss: 0.0000 | lr: 2.01e-06 | steps/s: 1.03 | ETA: 0:13:38 | max_mem: 15644MB
+[2026-12-14 02:40:28] step: 0009180/10000 | act_loss: 0.0267 | und_loss: 0.0000 | lr: 1.92e-06 | steps/s: 1.03 | ETA: 0:13:18 | max_mem: 15644MB
+[2026-12-14 02:40:47] step: 0009200/10000 | act_loss: 0.0322 | und_loss: 0.0000 | lr: 1.83e-06 | steps/s: 1.03 | ETA: 0:12:59 | max_mem: 15644MB
+[2026-12-14 02:40:47] ###########| elapsed_time: 2:29:21| num_und: 0| num_gen: 19
+[2026-12-14 02:41:07] step: 0009220/10000 | act_loss: 0.0302 | und_loss: 0.0000 | lr: 1.75e-06 | steps/s: 1.03 | ETA: 0:12:39 | max_mem: 15644MB
+[2026-12-14 02:41:26] step: 0009240/10000 | act_loss: 0.0278 | und_loss: 0.0000 | lr: 1.67e-06 | steps/s: 1.03 | ETA: 0:12:20 | max_mem: 15644MB
+[2026-12-14 02:41:46] step: 0009260/10000 | act_loss: 0.0307 | und_loss: 0.0000 | lr: 1.58e-06 | steps/s: 1.03 | ETA: 0:12:00 | max_mem: 15644MB
+[2026-12-14 02:42:05] step: 0009280/10000 | act_loss: 0.0344 | und_loss: 0.0000 | lr: 1.51e-06 | steps/s: 1.03 | ETA: 0:11:41 | max_mem: 15644MB
+[2026-12-14 02:42:25] step: 0009300/10000 | act_loss: 0.0274 | und_loss: 0.0000 | lr: 1.43e-06 | steps/s: 1.03 | ETA: 0:11:21 | max_mem: 15644MB
+[2026-12-14 02:42:44] step: 0009320/10000 | act_loss: 0.0255 | und_loss: 0.0000 | lr: 1.35e-06 | steps/s: 1.03 | ETA: 0:11:02 | max_mem: 15644MB
+[2026-12-14 02:43:04] step: 0009340/10000 | act_loss: 0.0340 | und_loss: 0.0000 | lr: 1.28e-06 | steps/s: 1.03 | ETA: 0:10:42 | max_mem: 15644MB
+[2026-12-14 02:43:23] step: 0009360/10000 | act_loss: 0.0269 | und_loss: 0.0000 | lr: 1.21e-06 | steps/s: 1.03 | ETA: 0:10:23 | max_mem: 15644MB
+[2026-12-14 02:43:42] step: 0009380/10000 | act_loss: 0.0334 | und_loss: 0.0000 | lr: 1.14e-06 | steps/s: 1.03 | ETA: 0:10:03 | max_mem: 15644MB
+[2026-12-14 02:44:02] step: 0009400/10000 | act_loss: 0.0234 | und_loss: 0.0000 | lr: 1.08e-06 | steps/s: 1.03 | ETA: 0:09:44 | max_mem: 15644MB
+[2026-12-14 02:44:02] ###########| elapsed_time: 2:32:35| num_und: 0| num_gen: 18
+[2026-12-14 02:44:21] step: 0009420/10000 | act_loss: 0.0280 | und_loss: 0.0000 | lr: 1.01e-06 | steps/s: 1.03 | ETA: 0:09:24 | max_mem: 15644MB
+[2026-12-14 02:44:41] step: 0009440/10000 | act_loss: 0.0296 | und_loss: 0.0000 | lr: 9.51e-07 | steps/s: 1.03 | ETA: 0:09:05 | max_mem: 15644MB
+[2026-12-14 02:45:00] step: 0009460/10000 | act_loss: 0.0293 | und_loss: 0.0000 | lr: 8.91e-07 | steps/s: 1.03 | ETA: 0:08:45 | max_mem: 15644MB
+[2026-12-14 02:45:20] step: 0009480/10000 | act_loss: 0.0308 | und_loss: 0.0000 | lr: 8.34e-07 | steps/s: 1.03 | ETA: 0:08:26 | max_mem: 15644MB
+[2026-12-14 02:45:39] step: 0009500/10000 | act_loss: 0.0319 | und_loss: 0.0000 | lr: 7.79e-07 | steps/s: 1.03 | ETA: 0:08:07 | max_mem: 15644MB
+[2026-12-14 02:45:59] step: 0009520/10000 | act_loss: 0.0337 | und_loss: 0.0000 | lr: 7.25e-07 | steps/s: 1.03 | ETA: 0:07:47 | max_mem: 15644MB
+[2026-12-14 02:46:18] step: 0009540/10000 | act_loss: 0.0326 | und_loss: 0.0000 | lr: 6.74e-07 | steps/s: 1.03 | ETA: 0:07:28 | max_mem: 15644MB
+[2026-12-14 02:46:38] step: 0009560/10000 | act_loss: 0.0302 | und_loss: 0.0000 | lr: 6.25e-07 | steps/s: 1.03 | ETA: 0:07:08 | max_mem: 15644MB
+[2026-12-14 02:46:57] step: 0009580/10000 | act_loss: 0.0300 | und_loss: 0.0000 | lr: 5.79e-07 | steps/s: 1.03 | ETA: 0:06:49 | max_mem: 15644MB
+[2026-12-14 02:47:16] step: 0009600/10000 | act_loss: 0.0266 | und_loss: 0.0000 | lr: 5.34e-07 | steps/s: 1.03 | ETA: 0:06:29 | max_mem: 15644MB
+[2026-12-14 02:47:16] ###########| elapsed_time: 2:35:50| num_und: 0| num_gen: 20
+[2026-12-14 02:47:36] step: 0009620/10000 | act_loss: 0.0275 | und_loss: 0.0000 | lr: 4.92e-07 | steps/s: 1.03 | ETA: 0:06:10 | max_mem: 15644MB
+[2026-12-14 02:47:55] step: 0009640/10000 | act_loss: 0.0329 | und_loss: 0.0000 | lr: 4.52e-07 | steps/s: 1.03 | ETA: 0:05:50 | max_mem: 15644MB
+[2026-12-14 02:48:15] step: 0009660/10000 | act_loss: 0.0298 | und_loss: 0.0000 | lr: 4.14e-07 | steps/s: 1.03 | ETA: 0:05:31 | max_mem: 15644MB
+[2026-12-14 02:48:34] step: 0009680/10000 | act_loss: 0.0275 | und_loss: 0.0000 | lr: 3.78e-07 | steps/s: 1.03 | ETA: 0:05:11 | max_mem: 15644MB
+[2026-12-14 02:48:53] step: 0009700/10000 | act_loss: 0.0350 | und_loss: 0.0000 | lr: 3.44e-07 | steps/s: 1.03 | ETA: 0:04:52 | max_mem: 15644MB
+[2026-12-14 02:49:13] step: 0009720/10000 | act_loss: 0.0333 | und_loss: 0.0000 | lr: 3.12e-07 | steps/s: 1.03 | ETA: 0:04:32 | max_mem: 15644MB
+[2026-12-14 02:49:32] step: 0009740/10000 | act_loss: 0.0267 | und_loss: 0.0000 | lr: 2.83e-07 | steps/s: 1.03 | ETA: 0:04:13 | max_mem: 15644MB
+[2026-12-14 02:49:52] step: 0009760/10000 | act_loss: 0.0327 | und_loss: 0.0000 | lr: 2.56e-07 | steps/s: 1.03 | ETA: 0:03:53 | max_mem: 15644MB
+[2026-12-14 02:50:11] step: 0009780/10000 | act_loss: 0.0339 | und_loss: 0.0000 | lr: 2.31e-07 | steps/s: 1.03 | ETA: 0:03:34 | max_mem: 15644MB
+[2026-12-14 02:50:31] step: 0009800/10000 | act_loss: 0.0271 | und_loss: 0.0000 | lr: 2.08e-07 | steps/s: 1.03 | ETA: 0:03:14 | max_mem: 15644MB
+[2026-12-14 02:50:31] ###########| elapsed_time: 2:39:04| num_und: 0| num_gen: 17
+[2026-12-14 02:50:50] step: 0009820/10000 | act_loss: 0.0282 | und_loss: 0.0000 | lr: 1.87e-07 | steps/s: 1.03 | ETA: 0:02:55 | max_mem: 15644MB
+[2026-12-14 02:51:09] step: 0009840/10000 | act_loss: 0.0366 | und_loss: 0.0000 | lr: 1.69e-07 | steps/s: 1.03 | ETA: 0:02:35 | max_mem: 15644MB
+[2026-12-14 02:51:29] step: 0009860/10000 | act_loss: 0.0286 | und_loss: 0.0000 | lr: 1.53e-07 | steps/s: 1.03 | ETA: 0:02:16 | max_mem: 15644MB
+[2026-12-14 02:51:49] step: 0009880/10000 | act_loss: 0.0224 | und_loss: 0.0000 | lr: 1.39e-07 | steps/s: 1.03 | ETA: 0:01:56 | max_mem: 15644MB
+[2026-12-14 02:52:08] step: 0009900/10000 | act_loss: 0.0265 | und_loss: 0.0000 | lr: 1.27e-07 | steps/s: 1.03 | ETA: 0:01:37 | max_mem: 15644MB
+[2026-12-14 02:52:28] step: 0009920/10000 | act_loss: 0.0281 | und_loss: 0.0000 | lr: 1.17e-07 | steps/s: 1.03 | ETA: 0:01:17 | max_mem: 15644MB
+[2026-12-14 02:52:47] step: 0009940/10000 | act_loss: 0.0284 | und_loss: 0.0000 | lr: 1.10e-07 | steps/s: 1.03 | ETA: 0:00:58 | max_mem: 15644MB
+[2026-12-14 02:53:07] step: 0009960/10000 | act_loss: 0.0277 | und_loss: 0.0000 | lr: 1.04e-07 | steps/s: 1.03 | ETA: 0:00:38 | max_mem: 15644MB
+[2026-12-14 02:53:26] step: 0009980/10000 | act_loss: 0.0289 | und_loss: 0.0000 | lr: 1.01e-07 | steps/s: 1.03 | ETA: 0:00:19 | max_mem: 15644MB
+[2026-12-14 02:53:45] step: 0010000/10000 | act_loss: 0.0291 | und_loss: 0.0000 | lr: 1.00e-07 | steps/s: 1.03 | ETA: 0:00:00 | max_mem: 15644MB
+[2026-12-14 02:53:45] ###########| elapsed_time: 2:42:19| num_und: 0| num_gen: 21
+[2026-12-14 02:53:45] Saving checkpoint to ~/gpu-workspace/track1_beingh05/checkpoints/mono3d_decoupled_stage2_libero_5shot/0010000.
+[2026-12-14 02:54:29] Copied metadata to checkpoint: ~/gpu-workspace/track1_beingh05/checkpoints/mono3d_decoupled_stage2_libero_5shot/0010000/libero_posttrain_metadata.json
+[2026-12-14 02:54:57] Reached total_steps=10000, stopping training.
+[2026-12-14 02:54:57] Done!
